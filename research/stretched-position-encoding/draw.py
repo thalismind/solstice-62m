@@ -1,7 +1,7 @@
 """Draw 48x48 sprites with the 32x32 model, one row for each way of doing it.
 
-    python research/drawing-at-48px/draw.py "owl on a branch, front view" --out owl.png
-    python research/drawing-at-48px/draw.py "red apple, front view" --methods sprite hires --seeds 8 --out apple.png
+    python research/stretched-position-encoding/draw.py "owl on a branch, front view" --out owl.png
+    python research/stretched-position-encoding/draw.py "red apple, front view" --methods sprite hires --seeds 8 --out apple.png
 """
 import argparse
 from pathlib import Path

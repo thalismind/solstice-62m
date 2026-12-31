@@ -1,10 +1,10 @@
-# Drawing at 48 px
+# Stretched position encoding for higher-resolution sampling
 
 *Part of the [Solstice 62M model card](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). More pages: [experiments](README.md), [docs index](../README.md).*
 
 Can the 32×32 model draw a 48×48 sprite without any training? **Short answer: yes, in one piece, if its sense of position is stretched over the larger canvas.** Splitting the canvas into patches was worse in every form we tried.
 
-**The stretched methods are in the ComfyUI nodes** on GitHub, newer than release 0.7.0, as [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites). `generate.py` always draws 32×32. This page is the first test behind that node, on 16 subjects. The code is in [`research/drawing-at-48px`](https://github.com/thalismind/solstice-62m/tree/main/research/drawing-at-48px) on GitHub.
+**The stretched methods are in the ComfyUI nodes** on GitHub, newer than release 0.7.0, as [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites). `generate.py` always draws 32×32. This page is the first test behind that node, on 16 subjects. The code is in [`research/stretched-position-encoding`](https://github.com/thalismind/solstice-62m/tree/main/research/stretched-position-encoding) on GitHub.
 
 ![Six subjects drawn at 32x32 and five ways at 48x48](../../images/experiment-48px-methods.png)
 

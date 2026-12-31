@@ -1,4 +1,4 @@
-# Semantic residual transfer
+# Semantic Residual Transfer
 
 **Question.** A LoRA corrects something the base model gets wrong when you only ask for it in the prompt. Can one small network learn those corrections from many LoRAs, and then correct a style that has no LoRA?
 

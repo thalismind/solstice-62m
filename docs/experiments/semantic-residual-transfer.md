@@ -1,4 +1,4 @@
-# Semantic residual transfer
+# Semantic Residual Transfer
 
 *Part of the [Solstice 62M model card](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). More pages: [experiments](README.md), [docs index](../README.md).*
 

@@ -1,7 +1,7 @@
-"""research/drawing-at-48px on the CPU with a toy model: a 32x32 canvas is exactly the ordinary model and sampler,
+"""research/stretched-position-encoding on the CPU with a toy model: a 32x32 canvas is exactly the ordinary model and sampler,
 patches of one plain field join without a trace, the noise stays noise, and every method draws. No downloads, no GPU.
 
-    python -m pytest tests/test_drawing_at_48px.py -q
+    python -m pytest tests/test_stretched_position_encoding.py -q
 """
 import sys
 from pathlib import Path
@@ -11,12 +11,12 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/drawing-at-48px")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/stretched-position-encoding")]
 import canvas as C  # noqa: E402
 import draw as D  # noqa: E402
 import enlarge as L  # noqa: E402
 import generate as G  # noqa: E402
-from test_recolour_retexture import Backend, Encoder  # noqa: E402
+from test_factorized_diffusion import Backend, Encoder  # noqa: E402
 
 
 @pytest.mark.parametrize("how", ["extended", "stretched"])

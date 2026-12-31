@@ -199,7 +199,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 **Pixel Art Shading Guide** keeps a finished sprite's outline and its light and dark, and a new prompt gives the colour. It works on a sprite you just drew or on your own PNG with a transparent background, and costs the same as a normal draw. Example workflow: `recolour`. It needs [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-nodes) 0.7.0 or newer; if ComfyUI Manager doesn't offer that version yet, install the pack from GitHub.
 
-**How it works:** at each step the guide resets the outline and moves the brightness toward the source's, and leaves the colour to the prompt. It is adapted from Factorized Diffusion ([Geng, Park and Owens 2024](https://arxiv.org/abs/2404.11615)), which splits a picture into parts such as grey and colour and can hold one part while a prompt draws the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#recolour-a-sprite-with-a-prompt), and [what else we tried](experiments/recolour-retexture.md).
+**How it works:** at each step the guide resets the outline and moves the brightness toward the source's, and leaves the colour to the prompt. It is adapted from Factorized Diffusion ([Geng, Park and Owens 2024](https://arxiv.org/abs/2404.11615)), which splits a picture into parts such as grey and colour and can hold one part while a prompt draws the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#recolour-a-sprite-with-a-prompt), and [what else we tried](experiments/factorized-diffusion.md).
 
 - **Prompt:** `<new colour> <subject>, <view>`, such as "red dragon with spread wings, side view". Put the new colour first and leave the old one out.
 - **Start with:** the defaults (`strength` 0.7, `match_brightness` on), and four seeds to pick from.
@@ -216,7 +216,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 **Pixel Art Structure Guide** with a finished sprite on its `source` input keeps the shape and the dark outline, and the prompt fills it with another material. Your own PNG works here too. Example workflow: `retexture`. The `source` input also needs 0.7.0 or newer.
 
-**How it works:** at each step the guide resets the silhouette and the dark edge pixels to the source's, and the prompt draws everything inside. This is our own guide, not Factorized Diffusion. It shares one idea with [that paper](https://arxiv.org/abs/2404.11615): hold a known part and let the prompt draw the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#retexture-a-sprite), and [what else we tried](experiments/recolour-retexture.md).
+**How it works:** at each step the guide resets the silhouette and the dark edge pixels to the source's, and the prompt draws everything inside. This is our own guide, not Factorized Diffusion. It shares one idea with [that paper](https://arxiv.org/abs/2404.11615): hold a known part and let the prompt draw the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#retexture-a-sprite), and [what else we tried](experiments/factorized-diffusion.md).
 
 - **Prompt:** `<subject> made of <material>, <view>`, such as "owl made of ice, front view". Always name the subject, or its features are lost.
 - **Start with:** `shape` `mask`, `strength` 1, `t_end` 0.2 and `exact` **on** (it is off by default), and four seeds to pick from.
@@ -245,7 +245,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 *All at the same display size. `direct` draws a new sprite; the other two keep the design of the 32×32 one.*
 
-The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. In ComfyUI, use [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which is newer than Pixel Art Nodes 0.7.0: until the next release, install the pack from GitHub. [Drawing at 48 px](experiments/drawing-at-48px.md) has the test behind it.
+The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. In ComfyUI, use [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which is newer than Pixel Art Nodes 0.7.0: until the next release, install the pack from GitHub. [Drawing at 48 px](experiments/stretched-position-encoding.md) has the test behind it.
 
 ## Native 16 px sprites
 

@@ -1,4 +1,4 @@
-# Recolour and retexture
+# Factorized Diffusion for sprite recolouring and retexturing
 
 *Part of the [Solstice 62M model card](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). More pages: [experiments](README.md), [docs index](../README.md).*
 
@@ -140,7 +140,7 @@ We chose the cut-offs. An overlap of 0.85 or 0.95 instead gives the same result 
 
 ## Try it
 
-The code is in [`research/recolour-retexture`](https://github.com/thalismind/solstice-62m/tree/main/research/recolour-retexture) on GitHub. It draws the methods in the table side by side, except FlowEdit.
+The code is in [`research/factorized-diffusion`](https://github.com/thalismind/solstice-62m/tree/main/research/factorized-diffusion) on GitHub. It draws the methods in the table side by side, except FlowEdit.
 
 ## Sources
 

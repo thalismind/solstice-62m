@@ -1,7 +1,7 @@
-"""research/recolour-retexture on the CPU with a toy model: the guides hold what they say, the two-prompt methods fall
+"""research/factorized-diffusion on the CPU with a toy model: the guides hold what they say, the two-prompt methods fall
 back to the ordinary sampler when both prompts are the same, and the command draws a sheet. No downloads, no GPU.
 
-    python -m pytest tests/test_recolour_retexture.py -q
+    python -m pytest tests/test_factorized_diffusion.py -q
 """
 import sys
 from pathlib import Path
@@ -12,7 +12,7 @@ import torch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/recolour-retexture")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/factorized-diffusion")]
 import edit as E  # noqa: E402
 import generate as G  # noqa: E402
 import guides as H  # noqa: E402

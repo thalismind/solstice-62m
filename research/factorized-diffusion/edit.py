@@ -1,7 +1,7 @@
 """Recolour or retexture a sprite, next to the methods we compared.
 
-    python research/recolour-retexture/edit.py recolour --old "owl, front view" --new "red owl, front view" --out owl.png
-    python research/recolour-retexture/edit.py retexture --source sprite.png --new "sword made of ice, side view" --out ice.png
+    python research/factorized-diffusion/edit.py recolour --old "owl, front view" --new "red owl, front view" --out owl.png
+    python research/factorized-diffusion/edit.py retexture --source sprite.png --new "sword made of ice, side view" --out ice.png
 
 With --old the source sprites are drawn first, and every method gets a row. With --source (a 32x32 PNG with a
 transparent background) only the shipped method runs. Columns are seeds.

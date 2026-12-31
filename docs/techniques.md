@@ -8,6 +8,8 @@ What Solstice 62M can do beyond a plain prompt, each with a command or workflow 
 | Turn a picture or doodle into a sprite | `generate.py`, ComfyUI, browser | [Picture or doodle to sprite](#picture-or-doodle-to-sprite) |
 | Make a sprite lighter or darker, warmer or cooler | `generate.py`, ComfyUI | [Sliders](#sliders) |
 | Restyle any sprite: tarot card, watercolour, gold, ugly sweater... | `generate.py`, ComfyUI | [Style and holiday LoRAs](#style-and-holiday-loras) |
+| Recolour a finished sprite with a prompt | ComfyUI | [Recolour a sprite](#recolour-a-sprite) |
+| Keep a sprite's shape and make it of ice, gold, flowers... | ComfyUI | [Change the material](#change-the-material) |
 | Idle loops, walk cycles, turnarounds, equipment swaps, enemy tiers, a whole game-jam asset pack | ComfyUI | [ComfyUI techniques](#comfyui-techniques) |
 | 64×64 sprites from the 32 px model (experimental) | `cascade64.py` | [Experimental: 64 px cascade](#experimental-64-px-cascade) |
 | Try it all with nothing installed | browser | [Browser playground](#browser-playground) |
@@ -141,7 +143,7 @@ Every character LoRA is in the [Characters collection](https://huggingface.co/co
 
 ## ComfyUI techniques
 
-These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-nodes) (install it from ComfyUI Manager). Each example image on its [example workflows page](https://github.com/thalismind/comfyui-pixel-art-nodes/tree/main/example_workflows) embeds its graph: drag it onto the canvas. All options are in [docs/nodes.md](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md). The recipes were tuned on the Regular model; Turnaround and Walk Cycle need the native Safetensors models (no ONNX).
+These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-nodes) (install it from ComfyUI Manager). Each example image on its [example workflows page](https://github.com/thalismind/comfyui-pixel-art-nodes/tree/main/example_workflows) embeds its graph: drag it onto the canvas. All options are in [docs/nodes.md](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md). Most recipes were tuned on the Regular model (Recolour and Change the material on Turbo 20-step); Turnaround and Walk Cycle need the native Safetensors models (no ONNX).
 
 ### Idle animation
 
@@ -187,6 +189,35 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 **Pixel Art Enemy Tiers** makes the classic RPG palette tiers of one monster: the main hue is turned to each tier's hue with the shading ramp kept, outlines and eyes unchanged, and an optional effect (flames, aura) drawn around it. Without a model it is pure image processing and needs no GPU; with one, `refine` 0.5 redraws a 4 px ring around the body with the effect. Example workflow: `enemy-tiers`.
 
 - **Turbo:** the recolour does not use the model. The `refine` ring is tested on the Regular model only.
+
+### Recolour a sprite
+
+![A green dragon, then the same dragon in red, blue, purple and yellow](../images/techniques-recolour.png)
+
+*The green dragon is the source. Each of the others is the first seed for its colour, on Turbo 20-step.*
+
+**Pixel Art Shading Guide** keeps a finished sprite's outline and its light and dark, and a new prompt gives the colour. It works on a sprite you just drew or on your own PNG with a transparent background, and costs the same as a normal draw. Example workflow: `recolour`. The node is newer than Pixel Art Nodes 0.6.1: until the next release, install the pack from [GitHub](https://github.com/thalismind/comfyui-pixel-art-nodes).
+
+- **Prompt:** `<new colour> <subject>, <view>`, such as "red dragon with spread wings, side view". Put the new colour first and leave the old one out.
+- **Start with:** the defaults (`strength` 0.7, `match_brightness` on), and four seeds to pick from.
+- **How often it works:** 98% of sprites got the asked colour and kept their outline and shading, over 28 subjects and eight colours (Turbo 20-step, automatic check).
+- **Turbo:** 20-, 10-, 8-, 5-, 4- and 2-step all work with the same settings and at the same rate. So does the Regular model.
+- **Limits:** it changes the whole sprite, skin included, and small details can shift. Yellow is the least reliable colour. Near-black sprites come out too dark in pale colours: lower `strength` to 0.3 for yellow, 0.1 for white or pink.
+- **Which recolour tool?** Enemy Tiers turns one main hue without a model and keeps every other pixel. This one can also colour grey, white and dark sprites, which have no hue to turn. To change one part only, use Equipment swap.
+
+### Change the material
+
+![A brown owl, then the same owl made of ice, green emerald, gold and pink flowers](../images/techniques-retexture.png)
+
+*The brown owl is the source. Each of the others is the first seed for its material, on Turbo 20-step.*
+
+**Pixel Art Structure Guide** with a finished sprite on its `source` input keeps the shape and the dark outline, and the prompt fills it with another material. Your own PNG works here too. Example workflow: `retexture`. The `source` input is also newer than 0.6.1.
+
+- **Prompt:** `<subject> made of <material>, <view>`, such as "owl made of ice, front view". Always name the subject, or its features are lost.
+- **Start with:** `shape` `mask`, `strength` 1, `t_end` 0.2 and `exact` **on** (it is off by default), and four seeds to pick from.
+- **How often it works:** about three times in four, over 28 subjects and eight materials (Turbo 20-step, automatic check). Animals and people do best, at about 85%.
+- **Turbo:** 20- to 4-step work alike with the same settings; 2-step misses slightly more often. The Regular model works too, at about the same rate.
+- **Limits:** everything inside the outline is redrawn, so windows, faces and patterns can move or go. Autumn leaves rarely work, chocolate, brick and water less often than the rest. Weapons and tools work about half the time: the handle often stays wood. Clothed people can keep their own belts, boots and skin.
 
 ### Game-jam kit
 

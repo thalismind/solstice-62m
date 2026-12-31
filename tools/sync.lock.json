@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "4c89d1a58492c7b7627dc333bbfb77c26eca67f9",
+ "revision": "76d5c8c2ea0eb10077e7f9512fe18222371173ec",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -29,7 +29,7 @@
   "docs/prompting.md": "175c0037ba41d0eb43d47b1a1486d7a91fe2b0ab644ccc28df6611982fbe6c8a",
   "docs/runpod.md": "6c0c600d987c465cc67217da31ee0c803f91bd460b4870746f3c3d572c691431",
   "docs/speed.md": "bb20d6b6b16602a3e640aeb7c86a19e8e32d239807769968e026d26aaed8595d",
-  "docs/techniques.md": "2c0955e1929fe8950bfe83beb52d61a21e73121c36f065c1e2d5cd9d8b6baf3d",
+  "docs/techniques.md": "73bc80bed8bc650236413918f07f319c857eae6d99fc9fe3a190b43bcb0005ca",
   "docs/train-your-own.md": "6cfd33294f1f6c66ca58e9fb8ee57d9a0e382e6661a58d48b861bc50b1dcdac8",
   "docs/training-from-scratch.md": "c7784e336a4c843103cffbcfa485ef34bd8792cdd12e3013ce4291dc9465291f",
   "docs/usage.md": "134973f7e9b6954a4e779eac5f6c21a2ea8e481556dfeb3a483673766ca2421a",
@@ -59,6 +59,8 @@
   "images/techniques-game-jam-kit.png": "7bf0a73b953507a98a860dbbe2ca38da6b0cde24def431143e75dc7b838b51ba",
   "images/techniques-idle.gif": "85052ab1fa0006af011fadbe750c64dcb7be6f7febcc9ef5e275663d58c1b7ff",
   "images/techniques-palette.png": "04e45c5e4550904ba91c4a67eb18b58d1857c120282f1e71a7282ce242b58c17",
+  "images/techniques-recolour.png": "129134038ee22367ad04c9a583d990589e18f380d88739762fb8c50ce87f154e",
+  "images/techniques-retexture.png": "b03e8b3d0e0de019c4ce5e07990ea359cf4aa6db44b34151717646e451fceda3",
   "images/techniques-turnaround.png": "5c6bcea93095c10a1f0c548480b7a871ff12aad9ef995f05885540fe57ee6ba9",
   "images/techniques-walk.gif": "ff08f0c526915cd6a0fceec3ccfe0c983b3f5644c655d228eda0c5ebbda7eeb5",
   "lora_queue.py": "d466fa282a15dea5e23f7566672e1c0db508c7f5171c54b4f561e244ea8c5c05",

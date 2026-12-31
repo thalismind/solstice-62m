@@ -56,3 +56,27 @@ The beta (d62-1211) keeps its files and folders in this repository; see [Older r
 ![The 36 everyday prompts on the d62-1211 beta Regular model (top) and the 1.0 Regular model (bottom)](../images/everyday-beta-vs-d62-1224.png)
 
 *Top: the d62-1211 beta's Regular model. Bottom: the 1.0 Regular model (slow EMA at step 332,000). Same prompts, seed 42, 30 Heun steps, guidance 4, nothing cherry-picked.*
+
+## Methods and sources
+
+**Used**
+
+- **Starting point:** the hourglass layout comes from [Nyx Image 36M](https://huggingface.co/Bhoidy/nyx-image-36m) by Bhoidy.
+- **Rectified flow:** the model learns to go from noise to a sprite along straight lines. Liu, Gong and Liu, [Flow Straight and Fast](https://arxiv.org/abs/2209.03003).
+- **DiT blocks:** Peebles and Xie, [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748).
+- **Rotary positions:** Su and others, [RoFormer](https://arxiv.org/abs/2104.09864).
+- **Self-conditioning:** the model also sees its previous estimate of the sprite. Chen, Zhang and Hinton, [Analog Bits](https://arxiv.org/abs/2208.04202).
+- **Classifier-free guidance:** Ho and Salimans, [Classifier-Free Diffusion Guidance](https://arxiv.org/abs/2207.12598). The Regular model leaves it off while the picture is mostly noise. That is the noisy side of the interval in Kynkäänniemi and others, [Applying Guidance in a Limited Interval](https://arxiv.org/abs/2404.07724).
+- **Logit-normal noise levels in training:** Esser and others, [Scaling Rectified Flow Transformers](https://arxiv.org/abs/2403.03206).
+- **Text encoder:** Zhang and others, [Encoder-Decoder Gemma](https://arxiv.org/abs/2504.06225) (T5Gemma).
+- **Optimizers:** [Muon](https://kellerjordan.github.io/posts/muon/) by Keller Jordan and others, and AdamW, from Loshchilov and Hutter, [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101).
+
+**Adapted**
+
+- **The Turbo models:** Salimans and Ho, [Progressive Distillation](https://arxiv.org/abs/2202.00512). One student step learns to land where several teacher steps do. Ours works on rectified flow, doesn't always halve the steps, and adds the colour-palette and outline terms, which are our own.
+
+**Related.** Published earlier by others, though our code names no source for these:
+
+- **The guidance stage of distillation:** Meng and others, [On Distillation of Guided Diffusion Models](https://arxiv.org/abs/2210.03142), also trains one model to match the guided result, with the scale as an input.
+- **Looped blocks:** Dehghani and others, [Universal Transformers](https://arxiv.org/abs/1807.03819), also run the same weights several times and tell the passes apart with an embedding.
+- **Predicting the clean sprite, with the loss on the velocity:** Li and He, [Back to Basics](https://arxiv.org/abs/2511.13720).

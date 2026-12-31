@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "987506dd44083884d08114c2deb684e0a9ccb8b8",
+ "revision": "c0eb5ee189beb9f8071837769a635f0cced67195",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -25,7 +25,7 @@
   "docs/fine-tuning.md": "e2a91483e41837ef43c0a65da3232c191d56bf31ee1caf2872f967a2ee8e58ea",
   "docs/fp8-generator.md": "bed04116f39600734a56a970a876d38728b2485b846da8d406cb591f779de255",
   "docs/gallery.md": "0e02133a4624f5621363ce086604f97574a5438b559e838748c4d82e3d0284b2",
-  "docs/how-it-works.md": "981c98634d38f735bfa1d348ab71f4d2516ceb737aa2a9cd5aca628af8bc0af9",
+  "docs/how-it-works.md": "afcbe068df088dee9e1b6b2eeb066bc7a971cd7a052acfc132126c9e2a34d0b0",
   "docs/lora-quickstart.md": "675c7820c5a8e2eada74a63a0b71e1e84a913050d830c0ddf088c017a58b43aa",
   "docs/older-releases.md": "d443f0c6811a4560236c697492f58dfc7b2bb3307449feba19524cc42cbe9511",
   "docs/prompting.md": "175c0037ba41d0eb43d47b1a1486d7a91fe2b0ab644ccc28df6611982fbe6c8a",

@@ -1,0 +1,103 @@
+--- a/generate.py
++++ b/generate.py
+@@ -8,12 +8,13 @@
+ 
+ Dependencies: torch transformers safetensors numpy pillow
+ ONNX also needs onnxruntime (CPU) or onnxruntime-gpu (CUDA).
+-The text encoder is downloaded from Hugging Face on first use: T5Gemma-2b (the encoder Solstice was trained with,
++The checkpoint and the text encoder are downloaded from Hugging Face on first use (solstice_hub.py): the checkpoint
++defaults to Turbo 20-step of Solstice 62M 1.0, and a file of your own is used as it is. Text encoders: T5Gemma-2b (the encoder Solstice was trained with,
+ gated: accept its terms and log in first) or a Solstice Prism encoder (prism-60m / prism-140m), a small distilled
+ stand-in with the same output, loaded with its repository's own model code from a pinned revision.
+ 
+-    python generate.py pytorch/l62-1204/student-20-step.safetensors --prompt "golden crown" --output crown.png \
+-        --text-encoder prism-60m --batch 8
++    python generate.py --prompt "golden crown" --output crown.png
++    python generate.py pytorch/d62-1224/teacher.safetensors --prompt "golden crown" --output crown.png --batch 8
+ 
+ The command line and generate() use Prism 60M unless --text-encoder / text_encoder= says otherwise.
+ """
+@@ -36,6 +37,8 @@
+ import sys as _sys
+ if _os.path.dirname(_os.path.abspath(__file__)) not in _sys.path:
+     _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
++import solstice_hub
++
+ CONFIG = json.loads((ROOT / "config.json").read_text())
+ S80_CONFIG = "configs/s80-1201.json"
+ TEXT_ENCODER = "google/t5gemma-2b-2b-ul2"   # the encoder Solstice was trained with (training uses it directly)
+@@ -827,12 +830,13 @@
+     return to_images(x[:1])[0]
+ 
+ 
+-def generate(prompt, checkpoint, seed=0, steps=None, guidance=4.0, device="auto", text_encoder=None,
++def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="auto", text_encoder=None,
+              sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None, batch=1, cuda_graph=False,
+              palette=None, init_image=None, strength=1.0, reference_image=None, reference_until=0.5, engine=None,
+              compile=None, settings=None):
+     """Return a 32x32 PIL RGBA image, or a list of `batch` images (seeds seed, seed + 1, ...) when batch > 1.
+-    Checkpoint may be .safetensors or .onnx.
++    Checkpoint may be .safetensors or .onnx; None is Turbo 20-step. Released checkpoints that are not on this computer
++    are downloaded on first use (solstice_hub.checkpoint).
+ 
+     text_encoder: "prism-60m" (default), "prism-140m", "t5gemma", the fp8 encoders "t5gemma-fp8", "prism-60m-fp8",
+     "prism-140m-fp8", or a repo id / folder of either kind.
+@@ -892,7 +896,7 @@
+ def make_backend(checkpoint, device, lora=None, lora_strength=1.0, cuda_graph=False, engine=None, compile=None):
+     """The backend generate() and generate_many() sample with: ONNX Runtime for .onnx, else PyTorch (with Flare,
+     CUDA graphs or torch.compile when asked)."""
+-    checkpoint = Path(checkpoint)
++    checkpoint = solstice_hub.checkpoint(checkpoint)
+     engine = pick_engine(checkpoint, engine)
+     if engine == "onnx":
+         if lora:
+@@ -905,7 +909,7 @@
+     return TorchBackend(checkpoint, device, lora, lora_strength, cuda_graph, engine, compile)
+ 
+ 
+-def iter_generate_many(prompts, checkpoint, seed=0, per_prompt=1, pack=32, steps=None, guidance=4.0, device="auto",
++def iter_generate_many(prompts, checkpoint=None, seed=0, per_prompt=1, pack=32, steps=None, guidance=4.0, device="auto",
+                        text_encoder=None, sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None,
+                        cuda_graph=False, palette=None, engine=None, compile=None, settings=None):
+     """Many prompts, drawn `pack` sprites per pass: yields (index, prompt, seed, image) in prompt order, a pass at
+@@ -943,7 +947,7 @@
+             yield i, p, s, image
+ 
+ 
+-def generate_many(prompts, checkpoint, **kwargs):
++def generate_many(prompts, checkpoint=None, **kwargs):
+     """List of (index, prompt, seed, image) for many prompts; see iter_generate_many for the options."""
+     return list(iter_generate_many(prompts, checkpoint, **kwargs))
+ 
+@@ -1170,7 +1174,9 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("checkpoint", type=Path, help=".safetensors (fp32, bf16 or weight-only fp8) or .onnx model")
++    parser.add_argument("checkpoint", nargs="?", type=solstice_hub.checkpoint_arg, default=solstice_hub.DEFAULT_CHECKPOINT,
++                        help=".safetensors (fp32, bf16 or weight-only fp8) or .onnx model: your own file, or a path in "
++                             "the model repository, downloaded on first use (default: %(default)s)")
+     parser.add_argument("--prompt", help="the sprite prompt (not needed with --tileset or --prompts-file); "
+                         "ComfyUI weights work: (word) x1.1, (word:1.4), \\( for a literal bracket")
+     parser.add_argument("--prompts-file", type=Path,
+@@ -1183,7 +1189,8 @@
+                         help="torch engine: torch.compile the image model. The first pass at each batch size compiles "
+                              "(a minute or more; cached on disk after that), so use it for hundreds of sprites, e.g. "
+                              "with --prompts-file. Not with --cuda-graph")
+-    parser.add_argument("--output", required=True, type=Path)
++    parser.add_argument("--output", type=Path,
++                        help="default: sprite.png, or the folder sprites/ with --prompts-file, tileset/ with --tileset")
+     parser.add_argument("--seed", type=int, default=0)
+     parser.add_argument("--steps", type=int, help="default: the checkpoint's own (30 for the r80-1202 teacher)")
+     parser.add_argument("--sampler", choices=("euler", "heun"),
+@@ -1259,7 +1266,9 @@
+     parser.add_argument("--no-metadata", action="store_true",
+                         help="save PNGs without the A1111-style `parameters` text chunk (prompt, settings, seed and "
+                              "the model / LoRA AutoV2 hashes that Civitai and A1111's PNG Info read)")
+-    args = parser.parse_args()
++    args = parser.parse_intermixed_args()   # the checkpoint may come before or after the options
++    if args.output is None:
++        args.output = Path("tileset" if args.tileset else "sprites" if args.prompts_file else "sprite.png")
+     if args.tileset:
+         return main_tileset(args)
+     if args.prompts_file:

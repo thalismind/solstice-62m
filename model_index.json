@@ -1,0 +1,15 @@
+{
+  "_class_name": [
+    "solstice_pipeline",
+    "SolsticePipeline"
+  ],
+  "_diffusers_version": "0.35.0",
+  "scheduler": [
+    "diffusers",
+    "FlowMatchEulerDiscreteScheduler"
+  ],
+  "transformer": [
+    "solstice_transformer",
+    "SolsticeTransformer"
+  ]
+}

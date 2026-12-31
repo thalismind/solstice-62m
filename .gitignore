@@ -1,0 +1,22 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# weights stay on Hugging Face
+*.safetensors
+*.onnx
+*.onnx.data
+*.pt
+*.pth
+*.ckpt
+/pytorch/
+/onnx/
+/loras/
+
+# output
+/runs/
+/sprite.png
+/sprites/
+/tileset/

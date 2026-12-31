@@ -1,0 +1,144 @@
+Tabby Cat | grey tabby cat with dark stripes and green eyes, sitting, front view, facing the viewer
+Black Horse | black horse with a white blaze and a long tail, standing, side view, facing right
+Brown Bear | brown bear with a pale muzzle and small round ears, standing on four legs, side view, facing left
+Rabbit | white rabbit with long ears and a pink nose, sitting, side view, facing left
+Red Fox | orange fox with a white chest and a bushy tail with a white tip, standing, side view, facing right
+Dairy Cow | black and white cow with a pink udder and two short horns, standing, side view, facing left
+Pink Pig | pink pig with a curly tail and a round snout, standing, side view, facing right
+Sheep | fluffy white sheep with a black face and four black legs, standing, side view, facing left
+Elephant | grey elephant with big ears, a long trunk and two white tusks, standing, side view, facing right
+Frog | green frog with a pale belly and two big eyes, sitting, front view, facing the viewer
+Squirrel | brown squirrel with a big bushy tail, holding an acorn, sitting, side view, facing right
+Grey Wolf | grey wolf with a pale chest and yellow eyes, sitting and howling, side view, facing left
+Octopus | purple octopus with eight curling arms and two white eyes, front view
+Crab | red crab with two raised claws and six legs, front view
+Shark | grey shark with a white belly and a tall fin, swimming, side view, facing left
+Jellyfish | pink jellyfish with a round bell and long trailing tentacles, front view
+Seahorse | yellow seahorse with a curled tail, side view, facing right
+Whale | blue whale with a pale belly and a spout of water, swimming, side view, facing right
+Parrot | red parrot with blue and yellow wings and a curved beak, perched on a branch, side view, facing left
+Flamingo | pink flamingo with a curved neck and a black-tipped beak, standing on one leg, side view, facing right
+Duckling | yellow duckling with an orange beak and orange feet, standing, side view, facing left
+Butterfly | butterfly with orange and black wings and white dots, top view
+Ladybug | red ladybug with black spots and six legs, top view, pointing up
+Bee | yellow and black striped bee with two clear wings, flying, side view, facing right
+Green Dragon | green dragon with two wings, a yellow belly and two horns, breathing fire, side view, facing left
+Unicorn | white unicorn with a pink mane and a gold horn, standing, side view, facing right
+Phoenix | red and orange phoenix with spread wings and a long flaming tail, flying, front view
+Stone Golem | grey stone golem with glowing blue eyes and mossy shoulders, standing, front view, facing the viewer
+Goblin | green goblin with pointed ears, a brown tunic and a wooden club, standing, front view, facing the viewer
+Mimic Chest | wooden chest monster with sharp white teeth and a red tongue, three-quarter view, facing front-left
+Fire Elemental | fire elemental made of orange and yellow flames with two white eyes, front view
+Bat | purple bat with spread wings, two fangs and red eyes, flying, front view
+Mushroom Folk | small mushroom creature with a red spotted cap, two black eyes and tiny legs, walking, side view, facing right
+Ice Slime | pale blue slime with two dark eyes and ice crystals on top, front view
+Giant Spider | black spider with eight legs and red eyes, front view
+Floating Eye | floating purple eyeball monster with a green iris and four small tentacles, front view
+Knight | knight in steel plate armour with a red plume, holding a sword and a blue shield, standing, front view, facing the viewer
+Archer | woman with brown skin and black braided hair in a green hooded cloak, holding a wooden bow, standing, side view, facing right
+Blacksmith | bald man with light skin, a brown beard and a leather apron, holding a hammer, standing, front view, facing the viewer
+Witch | woman with pale skin and long red hair in a black dress and a pointed hat, holding a broom, standing, front view, facing the viewer
+Astronaut | astronaut in a white space suit with a gold visor and a grey backpack, standing, front view, facing the viewer
+Pirate | man with tan skin and a black beard in a red coat and a tricorn hat, holding a cutlass, standing, side view, facing left
+Chef | woman with dark brown skin and short black hair in a white chef's coat and a tall white hat, holding a ladle, front view, facing the viewer
+Farmer | man with light skin and grey hair in blue overalls and a straw hat, holding a pitchfork, standing, front view, facing the viewer
+Ninja | ninja in dark blue clothes with a red headband, holding a katana, running, side view, facing right
+King | elderly king with a white beard, a gold crown and a red robe with white fur trim, standing, front view, facing the viewer
+Mage | woman with brown skin and white hair in a blue robe, casting a spell with glowing hands, side view, facing left
+Miner | man with light brown skin and a brown beard in a yellow hard hat with a lamp, holding a pickaxe, standing, side view, facing right
+Longsword | steel longsword with a leather-wrapped grip and a gold crossguard, pointing up
+Warhammer | iron warhammer with a square head and a long wooden shaft, pointing up-left
+Spear | wooden spear with a steel leaf-shaped head and a red tassel, pointing up-right
+Crossbow | wooden crossbow with a steel bow and a loaded bolt, pointing right
+Katana | katana with a curved steel blade, a black wrapped grip and a round gold guard, pointing up-left
+Kite Shield | steel kite shield with a red cross on a white field, front view
+Leather Boots | pair of brown leather boots with steel buckles, side view, facing right
+Plate Armour | steel plate chest armour with gold trim and leather straps, front view
+Wizard Staff | wooden staff with a glowing blue crystal at the top, upright
+Quiver | brown leather quiver with five arrows with red feathers, front view
+Spiked Mace | iron mace with a spiked round head and a wooden handle, pointing up-right
+Horned Helmet | iron helmet with two curved white horns and a nose guard, front view
+Ruby Ring | gold ring with a large red gem, front view
+Emerald | faceted green emerald with a white shine, front view
+Coin Pile | pile of gold coins with a white shine, front view
+Magic Scroll | rolled parchment scroll with a red wax seal and a blue ribbon, diagonal, pointing up-right
+Amulet | gold amulet with a purple gem on a gold chain, front view
+Hourglass | wooden hourglass with yellow sand in the top and bottom, front view
+Lantern | iron lantern with a glowing yellow flame behind glass and a ring handle, front view
+Skull | white skull with dark eye sockets and a cracked forehead, three-quarter view, facing front-left
+Candle | white candle with a lit orange flame and melted wax in a brass holder, front view
+Magic Wand | brown wooden wand with a gold star at the tip and yellow sparks, pointing up-right
+Poison Vial | small glass vial of bubbling green liquid with a cork, front view
+Rune Stone | grey stone tablet with a glowing blue rune carved in it, front view
+Burger | burger with a sesame bun, a brown patty, yellow cheese, green lettuce and red tomato, side view
+Fried Egg | fried egg with a yellow yolk in a black frying pan, top view
+Taco | taco with a yellow shell, brown meat, green lettuce and red tomato, side view
+Pancakes | stack of three pancakes with a square of butter and brown syrup on a white plate, side view
+Cupcake | cupcake with white frosting, colourful sprinkles and a red cherry in a blue paper case, front view
+Cheese Wedge | wedge of yellow cheese with round holes, three-quarter view
+Bread Loaf | golden brown loaf of bread with three cuts on top, three-quarter view, facing front-left
+Roast Chicken | roast chicken with golden brown skin on a white plate, side view
+Dumplings | three white dumplings in a round bamboo steamer with steam rising, front view
+Hot Dog | hot dog in a bun with a zigzag of yellow mustard, side view
+Pretzel | brown pretzel with white salt grains, front view
+Chocolate Bar | brown chocolate bar half wrapped in red foil, front view
+Pineapple | yellow pineapple with a criss-cross pattern and green spiky leaves, front view
+Grapes | bunch of purple grapes with a green leaf and a brown stem, front view
+Bananas | bunch of three yellow bananas with a brown stem, side view
+Carrot | orange carrot with a green leafy top, pointing down-left
+Avocado | half an avocado with green flesh and a round brown pit, front view
+Cherries | two red cherries on green stems with one leaf, front view
+Lemon | yellow lemon with a green leaf and a white shine, side view
+Corn | ear of yellow corn with green husks peeled back, pointing up
+Teapot | blue ceramic teapot with white flowers, a curved spout and steam rising, side view, spout on the left
+Orange Juice | glass of orange juice with ice cubes, a striped straw and an orange slice on the rim, front view
+Honey Jar | glass jar of golden honey with a wooden dipper, front view
+Bubble Tea | clear cup of brown milk tea with black pearls and a pink straw, front view
+Pine Tree | dark green pine tree with snow on the branches and a brown trunk, front view
+Palm Tree | palm tree with a curved brown trunk, green fronds and two coconuts, front view
+Red Rose | red rose with a green stem, two leaves and thorns, front view
+Tulips | three tulips, red, yellow and pink, with green stems and leaves, front view
+Bonsai | small bonsai tree with a twisted trunk in a shallow blue pot, front view
+Clover | green clover with four leaves, front view
+Autumn Leaf | orange maple leaf with a brown stem, pointing up
+Mossy Log | brown wooden log with tree rings on the cut end and green moss on top, three-quarter view
+Crystal Cluster | cluster of purple crystals growing from a grey rock, front view
+Storm Cloud | grey cloud with blue raindrops and a yellow lightning bolt, front view
+Volcano | grey volcano with red lava flowing down and smoke rising, front view
+Crescent Moon | yellow crescent moon with a sleepy face and two small stars, facing left
+Fire Truck | red fire truck with a white ladder on top and blue lights, side view, facing right
+Tractor | green tractor with big yellow rear wheels and a black exhaust pipe, side view, facing left
+Biplane | red biplane with two wings, a propeller and black wheels, side view, facing right
+Submarine | yellow submarine with round windows, a periscope and a propeller, side view, facing left
+Sailing Ship | wooden ship with white sails and a black flag on water, side view, facing right
+Flying Saucer | silver flying saucer with a green glass dome and yellow lights underneath, front view
+Helicopter | blue helicopter with a grey rotor and landing skids, side view, facing left
+Scooter | light blue motor scooter with a brown seat and a round headlight, side view, facing right
+School Bus | yellow bus with a black stripe and six windows, side view, facing left
+Race Car | red race car with a white stripe, a rear wing and black tyres, side view, facing right
+Skateboard | skateboard with a blue deck and four red wheels, side view
+Mine Cart | iron mine cart full of gold ore on a short piece of track, three-quarter view, facing front-left
+Castle Tower | grey stone castle tower with a crenellated top, a wooden door and a red flag, front view
+Cottage | small cottage with white walls, a red tiled roof, a blue door and a chimney with smoke, front view
+Torii Gate | red japanese torii gate with a black top beam, front view
+Stone Well | stone well with a wooden roof, a rope and a bucket, front view
+Market Stall | wooden market stall with a red and white striped awning and crates of fruit, front view
+Bookshelf | wooden bookshelf with three shelves of colourful books, front view
+Bed | wooden bed with a white pillow and a blue blanket, three-quarter view, facing front-left
+Fireplace | stone fireplace with burning logs and a wooden mantel, front view
+Barrel | wooden barrel with two iron bands, front view
+Street Lamp | black iron street lamp with a glowing yellow light, front view
+Fountain | grey stone fountain with two tiers and blue water flowing, front view
+Tombstone | grey rounded tombstone with a crack and green moss, on a patch of grass, front view
+Guitar | brown acoustic guitar with a round sound hole and six strings, upright, pointing up
+Drum | red drum with a white skin, gold rims and two wooden sticks crossed on top, front view
+Trumpet | brass trumpet with three valves, side view, pointing left
+Pickaxe | iron pickaxe with a wooden handle, pointing up-left
+Fishing Rod | wooden fishing rod with a red reel and a hook on the line, pointing up-right
+Watering Can | green metal watering can with a long spout, side view, spout on the left
+Paint Palette | wooden paint palette with five blobs of colour and a brush, top view
+Camera | black camera with a silver top and a large round lens, front view
+Game Controller | grey game controller with a cross pad and four coloured buttons, front view
+Television | old wooden television with a glowing green screen, two dials and an antenna, front view
+Magnifying Glass | magnifying glass with a brass rim and a brown wooden handle, pointing down-right
+Alarm Clock | red alarm clock with two bells on top and a white face, front view

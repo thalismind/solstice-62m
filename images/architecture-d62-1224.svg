@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="730" viewBox="0 0 760 730" role="img" aria-labelledby="title desc">
+  <title id="title">Solstice 62M 1.0 · architecture</title>
+  <desc id="desc">The Solstice 62M 1.0 hourglass (the beta's architecture) takes a noisy RGBA sprite plus its previous clean-sprite estimate and predicts the clean sprite. Four 16×16 DiT encoder blocks lead into eight weight-tied 8×8 core blocks that run three times; the four 16×16 decoder blocks are weight-tied too and run twice. A loop-index embedding (core) and a pass embedding (decoder) are added to the conditioning on each pass. Two DiT blocks over all 32×32 pixels run before the convolutional head; dashed paths mark the two skip connections.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#5b6275"/></marker>
+    <marker id="arrowloop" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1240e0"/></marker>
+    <marker id="arrowdec" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0f8f8a"/></marker>
+    <marker id="arrowsc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b2246b"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="759" height="729" rx="10" fill="#f4f6fc" fill-opacity="1" stroke="#d9deea"/>
+  <g font-family="Inter, DejaVu Sans, sans-serif" font-size="14" fill="#10131c">
+  <text x="28" y="40" font-size="24" font-weight="700" fill="#10131c" text-anchor="start">Solstice 62M 1.0 · architecture</text>
+  <text x="28" y="65" font-size="14" font-weight="400" fill="#5b6275" text-anchor="start">r80p-loop83-d2 · 61.6M params · 28.8 GFLOP/forward · x̂₀ prediction + self-conditioning</text>
+  <rect x="305" y="109" width="340" height="32" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9deea"/>
+  <text x="475" y="130" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">Noisy sprite + previous x̂₀ · 32×32×8</text>
+  <path d="M475 141V155" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="305" y="158" width="340" height="48" rx="6" fill="#d97a06" fill-opacity="0.16" stroke="#d97a06"/>
+  <text x="475" y="177" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">Stem · conv + 2 ConvRes</text>
+  <text x="475" y="193" font-size="13" font-weight="400" fill="#5b6275" text-anchor="middle">32×32 · 128 channels</text>
+  <path d="M475 206V220" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="357" y="223" width="236" height="68" rx="6" fill="#0f8f8a" fill-opacity="0.16" stroke="#0f8f8a"/>
+  <path d="M365 266H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M365 272H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M365 278H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M365 284H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <text x="475" y="242" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">4 DiT · encoder</text>
+  <text x="475" y="258" font-size="13" font-weight="400" fill="#5b6275" text-anchor="middle">16×16 · d384</text>
+  <path d="M475 291V305" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="385" y="308" width="180" height="116" rx="6" fill="#1240e0" fill-opacity="0.16" stroke="#1240e0"/>
+  <path d="M393 360H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M393 366H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M393 372H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M393 378H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M393 384H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M393 390H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M393 396H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M393 402H557" fill="none" stroke="#1240e0" stroke-width="1.4" stroke-opacity="0.28"/>
+  <text x="475" y="327" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">8 DiT · core ×3</text>
+  <text x="475" y="343" font-size="13" font-weight="400" fill="#5b6275" text-anchor="middle">8×8 · d384 · tied</text>
+  <path d="M565 410H580V322H569" fill="none" stroke="#1240e0" stroke-width="1.6" marker-end="url(#arrowloop)"/>
+  <text x="588" y="366" font-size="11" font-weight="600" fill="#1240e0" text-anchor="middle" transform="rotate(90 588 366)">×3 passes</text>
+  <path d="M475 424V438" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="357" y="441" width="236" height="68" rx="6" fill="#0f8f8a" fill-opacity="0.16" stroke="#0f8f8a"/>
+  <path d="M365 484H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M365 490H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M365 496H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <path d="M365 502H585" fill="none" stroke="#0f8f8a" stroke-width="1.4" stroke-opacity="0.28"/>
+  <text x="475" y="460" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">4 DiT · decoder ×2</text>
+  <text x="475" y="476" font-size="13" font-weight="400" fill="#5b6275" text-anchor="middle">16×16 · d384 · tied</text>
+  <path d="M593 507H606V473H597" fill="none" stroke="#0f8f8a" stroke-width="1.6" marker-end="url(#arrowdec)"/>
+  <text x="616" y="492" font-size="11" font-weight="600" fill="#0f8f8a" text-anchor="middle" transform="rotate(90 616 492)">×2 passes</text>
+  <path d="M475 509V523" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="305" y="526" width="340" height="48" rx="6" fill="#d97a06" fill-opacity="0.16" stroke="#d97a06"/>
+  <text x="475" y="545" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">2 DiT · pixel blocks</text>
+  <text x="475" y="561" font-size="13" font-weight="400" fill="#5b6275" text-anchor="middle">all 32×32 pixels · d128</text>
+  <path d="M475 574V588" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="305" y="591" width="340" height="48" rx="6" fill="#d97a06" fill-opacity="0.16" stroke="#d97a06"/>
+  <text x="475" y="610" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">Head · 2 ConvRes + conv</text>
+  <text x="475" y="626" font-size="13" font-weight="400" fill="#5b6275" text-anchor="middle">32×32 · 128 channels</text>
+  <path d="M475 639V653" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="305" y="656" width="340" height="48" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9deea"/>
+  <text x="475" y="675" font-size="14" font-weight="600" fill="#10131c" text-anchor="middle">Clean sprite x̂₀ · 32×32×4</text>
+  <text x="475" y="691" font-size="13" font-weight="400" fill="#5b6275" text-anchor="middle">returned as velocity v = (x_t − x̂₀) / t</text>
+  <path d="M645 182H678V550H649" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
+  <path d="M593 257H630V449H597" fill="none" stroke="#5b6275" stroke-width="1.4" marker-end="url(#arrow)" stroke-dasharray="4 4"/>
+  <path d="M645 680H722V125H649" fill="none" stroke="#b2246b" stroke-width="1.4" marker-end="url(#arrowsc)"/>
+  <text x="738" y="402" font-size="13" font-weight="600" fill="#b2246b" text-anchor="middle" transform="rotate(-90 738 402)">self-conditioning: x̂₀ fed back at the next sampling step</text>
+  <rect x="28" y="109" width="204" height="116" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9deea"/>
+  <text x="42" y="135" font-size="15" font-weight="700" fill="#10131c" text-anchor="start">Frozen T5Gemma-2b</text>
+  <text x="42" y="158" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">64 text tokens × 2304</text>
+  <text x="42" y="181" font-size="13" font-weight="600" fill="#7a4fd0" text-anchor="start">Cross-attention</text>
+  <text x="42" y="203" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">in all DiT stages</text>
+  <path d="M232 184H267V550H301" fill="none" stroke="#7a4fd0" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M267 245H353" fill="none" stroke="#7a4fd0" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M267 330H381" fill="none" stroke="#7a4fd0" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M267 463H353" fill="none" stroke="#7a4fd0" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="28" y="262" width="204" height="166" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9deea"/>
+  <text x="42" y="288" font-size="15" font-weight="700" fill="#10131c" text-anchor="start">Shared conditioning</text>
+  <text x="42" y="313" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">Timestep + pooled text</text>
+  <text x="42" y="334" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">(mean of the tokens)</text>
+  <text x="42" y="360" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">AdaLN in DiT blocks;</text>
+  <text x="42" y="380" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">modulation in ConvRes;</text>
+  <text x="42" y="398" font-size="13" font-weight="400" fill="#1240e0" text-anchor="start">+ core loop embedding</text>
+  <text x="42" y="416" font-size="13" font-weight="400" fill="#0f8f8a" text-anchor="start">+ decoder pass embedding</text>
+  <rect x="28" y="438" width="204" height="135" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9deea"/>
+  <text x="42" y="464" font-size="15" font-weight="700" fill="#10131c" text-anchor="start">Sampling (teacher)</text>
+  <text x="42" y="489" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">30 Heun steps, t = 1 → 0</text>
+  <text x="42" y="510" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">CFG 4 on t ≤ 0.75</text>
+  <text x="42" y="536" font-size="13" font-weight="400" fill="#b2246b" text-anchor="start">x̂₀ input: zeros at the</text>
+  <text x="42" y="556" font-size="13" font-weight="400" fill="#b2246b" text-anchor="start">first step, then fed back</text>
+  <rect x="30" y="590" width="13" height="13" rx="3" fill="#d97a06" fill-opacity="0.16" stroke="#d97a06"/>
+  <text x="52" y="601" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">32×32 pixel stage</text>
+  <rect x="30" y="615" width="13" height="13" rx="3" fill="#0f8f8a" fill-opacity="0.16" stroke="#0f8f8a"/>
+  <text x="52" y="626" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">16×16 token stage</text>
+  <rect x="30" y="640" width="13" height="13" rx="3" fill="#1240e0" fill-opacity="0.16" stroke="#1240e0"/>
+  <text x="52" y="651" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">8×8 token stage</text>
+  <path d="M30 675H43" fill="none" stroke="#5b6275" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <text x="52" y="679" font-size="13" font-weight="400" fill="#5b6275" text-anchor="start">Skip connection</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+# Inference and training. The versions in the comments are the ones used for the releases and the tests.
+# On an NVIDIA or AMD card, install the PyTorch build for it first: https://pytorch.org/get-started/locally/
+torch                   # 2.15, 2.16
+transformers>=5         # 5.24, 5.27
+safetensors             # 0.8
+numpy                   # 2.5, 2.6
+pillow                  # 13.0
+huggingface_hub>=0.25   # 2.4, 2.9

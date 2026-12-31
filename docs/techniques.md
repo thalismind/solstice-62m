@@ -1,0 +1,230 @@
+# Techniques cookbook
+
+What Solstice 62M can do beyond a plain prompt, each with a command or workflow to start from, settings for the Regular and Turbo models, and what to expect. Every command uses the d62-1224 (1.0) files from this repository and runs from its root, except those that load a LoRA trained on the beta, which use the d62-1211 files. They use the default Prism 60M text encoder; add `--text-encoder t5gemma` for the gated encoder Solstice was trained with (see [Text encoders](usage.md#text-encoders)).
+
+| Technique | Where | Section |
+|---|---|---|
+| Draw inside a fixed palette, or lean toward a colour scheme | `generate.py`, ComfyUI, browser | [Palette lock and colour guidance](#palette-lock-and-colour-guidance) |
+| Turn a picture or doodle into a sprite | `generate.py`, ComfyUI, browser | [Picture or doodle to sprite](#picture-or-doodle-to-sprite) |
+| Make a sprite lighter or darker, warmer or cooler | `generate.py`, ComfyUI | [Sliders](#sliders) |
+| Restyle any sprite: tarot card, watercolour, gold, ugly sweater... | `generate.py`, ComfyUI | [Style and holiday LoRAs](#style-and-holiday-loras) |
+| Idle loops, walk cycles, turnarounds, equipment swaps, enemy tiers, a whole game-jam asset pack | ComfyUI | [ComfyUI techniques](#comfyui-techniques) |
+| 64×64 sprites from the 32 px model (experimental) | `cascade64.py` | [Experimental: 64 px cascade](#experimental-64-px-cascade) |
+| Try it all with nothing installed | browser | [Browser playground](#browser-playground) |
+| Teach it your own style or character | `train_lora.py` | [Train your own LoRA](#train-your-own-lora-in-about-2-minutes) |
+
+**Regular or Turbo?** The Regular model (`teacher.safetensors`, 30 Heun steps) is the reference most recipes were tuned on. The Turbo models (20-, 10-, 5- and 2-step) run every technique below unless a section says otherwise, sometimes with different settings; Turbo 20-step is the usual choice. Turbo 2-step is the weakest at anything that steers the sampler, because it has only two steps to steer.
+
+## Palette lock and colour guidance
+
+![One treasure chest drawn from the same seed four times: no palette, PICO-8, Game Boy and the colours of a reference picture](../images/techniques-palette.png)
+
+*No palette, PICO-8, Game Boy, and a palette taken from a reference picture. Same prompt and seed in each.*
+
+**What it does:** draws the sprite inside a palette while it samples, instead of quantising a finished sprite, so the shading and outlines stay coherent. Built-in palettes are `pico8`, `gb`, `nes` and `endesga32`, or give your own `"#rrggbb,#rrggbb,..."`.
+
+```sh
+python generate.py pytorch/d62-1224/student-20-step.safetensors --palette pico8 \
+  --prompt "a potion bottle" --output potion.png
+```
+
+| Mode (`--palette-mode`) | What it does |
+|---|---|
+| `lock` (default) | pulls the sampler toward the palette from halfway through (`--palette-start 0.5`), then snaps every opaque pixel to it. Exact palette colours |
+| `guide` | a soft pull, no snap: the sprite leans toward the palette but keeps in-between colours |
+| `scheme` | give 2-4 colours (`--palette "#c03030,#3050c0"`); the sprite's hues lean toward them, its lightness and shading are kept |
+| `snap` | plain drawing, then nearest colour (what most tools do afterwards) |
+
+| | Regular | Turbo 20 / 10 / 5 | Turbo 2 |
+|---|---|---|---|
+| `lock`, `scheme`, `snap` | defaults | defaults | defaults (`lock` acts like `snap`) |
+| `guide` | defaults | defaults | `--palette-start 1.0 --palette-strength 0.5`, or the lean is barely visible |
+
+- **Game Boy and two-colour palettes** are matched by tone (`--palette-match auto`, the default): each sprite's light-to-dark range is spread over the palette's, so a red apple reads as a light apple in four greens.
+- **Big palettes** (NES, Endesga 32): `--palette-max-colors 6` keeps the six entries each sprite uses most, which looks cleaner.
+- **Palettes with no black:** `--palette-outline 0.2` keeps dark outlines black.
+- **Limits:** a colour the model draws between two entries can land on the "wrong" one (a dark red dragon can lock to PICO-8 brown, more often on Turbo, which draws some colours a little darker). Dithering (`--palette-dither`, `snap` only) adds speckle at 32 px and is not recommended.
+- **ComfyUI:** the **Pixel Art Palette** node (presets, hex lists or a reference picture) plugs into the samplers' `palette` input; example workflow `palette`.
+
+## Picture or doodle to sprite
+
+![A marker doodle of a red mushroom on the 32×32 grid, then the clean sprite drawn from it with the Doodle LoRA](../images/techniques-doodle.png)
+
+*A marker doodle put on the grid, and the sprite drawn from it (Regular model, Doodle LoRA at 0.6, strength 0.7).*
+
+**What it does:** starts from your picture instead of pure noise (image to image), so the sprite keeps its shape, pose and colours but is redrawn clean on the 32×32 grid.
+
+```sh
+python generate.py pytorch/d62-1224/teacher.safetensors --init-image cat-cutout.png --strength 0.7 \
+  --prompt "a tabby cat sitting, side view" --output cat.png
+```
+
+| Input | Regular | Turbo (all step counts) |
+|---|---|---|
+| Coloured picture or doodle | `--strength 0.7` | `--strength 0.85` |
+| Rough pen or crayon doodle | [Doodle LoRA](https://huggingface.co/ThalisAI/solstice-doodle-lora) `--lora doodle.safetensors --lora-strength 0.6`, `--strength 0.7` | LoRA 0.6, `--strength 0.85` |
+| Uncoloured line art | `--strength 0.85 --reference-image drawing.png --reference-until 0.2` | the same, Safetensors files only |
+
+- **Cut the subject out first** (transparent background). A picture with a background becomes a filled rectangle. Pictures over 32×32 are shrunk so the long side spans 28 pixels; a 32×32 picture is used pixel for pixel.
+- **Strength** is how much is redrawn: lower keeps more of your picture (0.55 keeps a sketch looking sketchy), higher gives a cleaner sprite that drifts from it. Turbo models keep more of the picture at the same strength, so add about 0.15 (Turbo 0.85 is close to Regular 0.7). Name the subject in the prompt.
+- **Uncoloured line art** stays white with plain image to image; the reference picture guides the early steps and the prompt's colours fill it in.
+- **Train your own picture-to-sprite LoRA** from pairs of input pictures and finished sprites, the way the Doodle LoRA was made: see [Paired image-to-image training](fine-tuning.md#paired-image-to-image-training).
+- **Limits:** the Doodle LoRA darkens a little; on Turbo below strength 0.8 the sprite comes out dark and soft, worse at LoRA strength 1.0. The Turbo ONNX exports have no input for the reference picture. Image to image runs only `steps × strength` steps, so it is faster than a full draw.
+- **ComfyUI:** Load Image → Connected Corner Chroma Key → **Pixel Art Image To Sprite Grid** → **Pixel Art Edit** (`sdedit`, strength as above); example workflow `doodle-to-sprite`. **Browser:** the playground's Doodle tab.
+- **Other grid sizes:** the Krea 2 pixel-art LoRA draws N×N sprites at 16·N px (512 px for 32×32, 1024 px for 64×64, read out with block centres); see its [card](https://huggingface.co/ThalisAI/Krea-2-Pixel-Art-LoRAs#grid-size-any-n-from-one-lora).
+
+## Sliders
+
+![The Light slider: eight captions from strength -1.5 to +1.5, the base model in the middle](https://huggingface.co/ThalisAI/solstice-light-slider/resolve/main/images/showcase.png)
+
+*The [Light slider](https://huggingface.co/ThalisAI/solstice-light-slider): negative strengths darken, positive lighten; the middle column is the base model.*
+
+**What it does:** one LoRA that moves one property both ways. There is no trigger word: the strength is the control, and 0 is the base model exactly.
+
+| Slider | -1 | +1 |
+|---|---|---|
+| [Light](https://huggingface.co/ThalisAI/solstice-light-slider) | darker, deeper tones | lighter, paler |
+| [Warm](https://huggingface.co/ThalisAI/solstice-warm-slider) | cooler, toward blue | warmer, toward orange and gold |
+| [Scary](https://huggingface.co/ThalisAI/solstice-scary-slider) | cute: rounder, softer, friendly faces (-1.5 cute) | scary: darker, glowing eyes, fangs (+1.5 scary) |
+| [Flatten](https://huggingface.co/ThalisAI/solstice-flatten-slider) | more shading and contrast (the weaker side) | flat: one colour per area, fewer colours, same shapes (use 0 to +1 to flatten; -1.25 to +1.25 tested, -1.5 melts shapes). Regular model only tested |
+| [Grease and Grime](https://huggingface.co/ThalisAI/solstice-grime-slider) | polished: clean and shiny, brighter metal, glossy colours (-1.5 most polished) | grimy: stains, rust spots and dirt in the seams, outline and silhouette kept (use -1 to +1.5; -1.5 to +2 tested). Add rusty, mossy, greasy, dirty or with chipped paint to pick the kind. Regular model only tested |
+| [Wear and Tear](https://huggingface.co/ThalisAI/solstice-wear-tear-slider) | close to the base model | worn: chips, dents and broken edges cut into the outline (use 0 to +1.5; +2 and beyond break into speckle). Regular model only tested |
+
+```sh
+python generate.py pytorch/d62-1224/student-20-step.safetensors --lora light-slider.safetensors --lora-strength -1 \
+  --prompt "red dragon with spread wings, side view, facing right" --output dragon-dark.png
+```
+
+| | Regular | Turbo 20 / 10 | Turbo 5 | Turbo 2 |
+|---|---|---|---|---|
+| Light | -1.5 to +1.5 | -1.5 to +1.5 | -1.5 to +1.25 | -1.5 to +1.0 (pale, outlines lost above) |
+| Warm | -1.5 to +1.5 | -1.5 to +1.5 | -1.5 to +1.5 | ±1.0 is calmer; +1.5 gets busy |
+| Scary | -1.5 to +1.5 | untested | untested | untested |
+
+- **Load it only while you want the change:** with no trigger, any non-zero strength changes every prompt.
+- **Train your own:** `train_lora.py train --data light --neg-dir dark --slider-names dark,light` takes two folders of the same sprites with identical file names and captions, one at each end of the property (a programmatic edit of each sprite works well), and `--data hf:OWNER/NAME` trains straight from a slider dataset repo. See [Double-ended sliders](fine-tuning.md#double-ended-sliders).
+- **ComfyUI:** the **Pixel Art LoRA** node takes strengths from -8 to 8.
+- **All sliders:** the [Tools and Sliders collection](https://huggingface.co/collections/ThalisAI/solstice-loras-tools-and-sliders-6b22fb77bd31ee27b1f27e9c).
+
+## Style and holiday LoRAs
+
+![Twelve captions at one seed under eleven LoRA triggers](../images/lora-showcase.png)
+
+*The same twelve captions and seed in every row: the base model on top, then one LoRA per row at strength 1.0 with its trigger in front.*
+
+**What it does:** a LoRA adds one look to any subject. Load it with `--lora`, put its trigger at the start of the prompt, describe the subject as usual.
+
+```sh
+python generate.py pytorch/d62-1224/teacher.safetensors --lora tarot.safetensors --lora-strength 1.0 \
+  --prompt "tarot card, orange cat with a white chest, sitting, side view, facing left" --output cat-tarot.png
+```
+
+Every style, poster, scene, holiday and subject LoRA, with its trigger, strengths and sheets on its card:
+
+- [Styles and Materials](https://huggingface.co/collections/ThalisAI/solstice-loras-styles-and-materials-6b22fb6f7a7a4481173aaf47)
+- [Posters and Prints](https://huggingface.co/collections/ThalisAI/solstice-loras-posters-and-prints-6b22fb725cba837c9c1c9260)
+- [Scenes and Backgrounds](https://huggingface.co/collections/ThalisAI/solstice-loras-scenes-and-backgrounds-6b22fb747d950870b33d897e)
+- [Holidays and Seasons](https://huggingface.co/collections/ThalisAI/solstice-loras-holidays-and-seasons-6b22fb753b000eb3f528b58c)
+- [Subjects](https://huggingface.co/collections/ThalisAI/solstice-loras-subjects-6b234e49b8d918609ea84409)
+- [Tools and Sliders](https://huggingface.co/collections/ThalisAI/solstice-loras-tools-and-sliders-6b22fb77bd31ee27b1f27e9c)
+
+- **On Turbo** the LoRAs work and are usually stronger: start about 0.25 lower if it overshoots. The Scary slider is untested on Turbo. The Tileset LoRA follows its corner layout only on the Regular model.
+- **One LoRA at a time** with `generate.py`. Each card shows its sheets, its effect on prompts without the trigger, and its training recipe.
+- **Limits:** a style LoRA can leave a colour the prompt names; drop the colour word ("round apple", not "round red apple") if it does. LoRAs fit only the release they were trained on (the 1.0 files at the top of each LoRA repository fit d62-1224).
+- **More:** [every LoRA for Solstice 62M](https://huggingface.co/models?other=base_model:adapter:ThalisAI/solstice-62m-pixel-art), including portraits and characters.
+
+## Characters and portraits
+
+**What it does:** a character LoRA draws one recognisable character (or a small cast) from its name; the Portrait LoRA draws busts (head and shoulders) with an expression and a direction. Load it with `--lora` and put the trigger in the prompt; use the strength in the table (each card gives its range) on the Regular model. For the recipes see [Character LoRAs](character-lora.md).
+
+Every character LoRA is in the [Characters collection](https://huggingface.co/collections/ThalisAI/solstice-loras-characters-6b22fcce621ad018fb2c5742), and the Portrait LoRA is in [Tools and Sliders](https://huggingface.co/collections/ThalisAI/solstice-loras-tools-and-sliders-6b22fb77bd31ee27b1f27e9c). Each card lists its trigger names and outfits. Framing words: `portrait` (face only), `bust` (head and shoulders), `waist-up` and `full body`.
+
+## ComfyUI techniques
+
+These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-nodes) (install it from ComfyUI Manager). Each example image on its [example workflows page](https://github.com/thalismind/comfyui-pixel-art-nodes/tree/main/example_workflows) embeds its graph: drag it onto the canvas. All options are in [docs/nodes.md](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md). The recipes were tuned on the Regular model; Turnaround and Walk Cycle need the native Safetensors models (no ONNX).
+
+### Idle animation
+
+![A black cat idle loop: the upper body bobs one pixel and one eye blinks](../images/techniques-idle.gif)
+
+**Pixel Art Idle Animation** turns one sprite into a 2-4 frame loop: a 1 px motion drawn the way pixel artists do it, plus a model redraw of only the part that should move, every frame in the sprite's own colours. `auto` picks the mode from the prompt: `body` (bob and blink), `flame` (torches, campfires), `liquid` (potions), `float` (ghosts, fairies), `sway` (plants). Example workflow: `idle-animation`.
+
+- **Turbo:** squash, float, flame, liquid and sway work on every Turbo model with the defaults. The blink is weaker: set `blink_strength` 1.0, and on Turbo 5-step and up guidance 8 closes the eyes much more often; on Turbo 2-step it is unreliable.
+- **Limits:** no silhouette changes (no wing flaps); helmets without visible eyes blink little or nothing.
+
+### Walk cycle
+
+![A small grey robot walking to the right, four frames looped](../images/techniques-walk.gif)
+
+**Pixel Art Walk Cycle** makes a 4, 6 or 8 frame walk from one sprite, or from a prompt and seed: side view strides, front and back steps, a hop for slimes. The legs are moved by hand-style shears and only the leg pixels are lightly redrawn, so everything above the hips stays exactly. Cats, dogs and horses move both leg pairs. Example workflow: `walk-cycle`.
+
+- **Turbo:** not tested; use the Regular model.
+- **Limits:** arms do not swing; a cape or weapon reaching the ground counts as a foot. Front and back steps want a standing sprite with visible feet.
+
+### Turnaround
+
+![A knight in silver armour with a red cape drawn from the front, both sides, the back and three-quarter](../images/techniques-turnaround.png)
+
+**Pixel Art Turnaround** draws front, left, right, back and three-quarter views of one character: the front first, then every view from the same seed with only the view words changed, while attending to the front sprite so its colours and details carry over (the back keeps the cape). Connect your own sprite to `front` to turn an existing one. Example workflow: `turnaround`.
+
+- **Turbo:** 20-, 10- and 5-step work with the defaults. On 2-step only one step falls inside the reference window, so the views are close to "same seed only".
+- **Limits:** size is not held between views; backs sometimes get a face; if a view comes out wrong, reroll just that view (`reroll` `back: 1`).
+
+### Equipment swap, extract and paper doll
+
+![A knight with a sword; with a battle axe; his helmet alone; bareheaded; the helmet layered back on](../images/techniques-equipment.png)
+
+**Pixel Art Item Mask** finds where an item is by comparing two captions ("holding a sword" against "holding a battle axe"); **Pixel Art Inpaint** redraws only those pixels; **Pixel Art Item Extract** cuts an item out and completes it as its own sprite; **Pixel Art Paper Doll** layers it back on. Example workflow: `equipment-swap`.
+
+- **Turbo:** same settings and results on 20-, 10- and 5-step; 2-step leaves stray blobs more often.
+- **Limits:** recolours and weapon swaps are reliable; new hats on bare heads are weak; held weapons come back when removed; thin items (staff, whip) extract poorly.
+- **Related:** **Pixel Art Edit** redraws a whole sprite with a new prompt ("..., wearing a long red cape"). On Turbo its `rf_inversion` mode needs fewer pulled steps (`eta_steps` 2-3 on 20-step, 1-3 on 10-step, 1 on 5-step; on 2-step use FlowEdit), and `sdedit` needs about 0.15 more strength, as in image to image.
+
+### Enemy tiers
+
+![A green slime with flames in green, blue, red, purple and gold tiers](../images/techniques-enemy-tiers.png)
+
+**Pixel Art Enemy Tiers** makes the classic RPG palette tiers of one monster: the main hue is turned to each tier's hue with the shading ramp kept, outlines and eyes unchanged, and an optional effect (flames, aura) drawn around it. Without a model it is pure image processing and needs no GPU; with one, `refine` 0.5 redraws a 4 px ring around the body with the effect. Example workflow: `enemy-tiers`.
+
+- **Turbo:** the recolour does not use the model. The `refine` ring is tested on the Regular model only.
+
+### Game-jam kit
+
+![A haunted forest asset pack: a ranger in four views, a torch, four enemies, ten items, the enemies in two more tiers, UI panels and terrain tiles](../images/techniques-game-jam-kit.png)
+
+*One theme file in, one asset pack out: the haunted forest theme on the Regular model.*
+
+**Pixel Art Game Jam Theme** reads a short theme (hero, 3-4 enemies, 8-12 items, two terrain materials, a torch, a UI colour) and one workflow draws the hero's turnaround and idle loop, the enemies with idle loops and two extra tiers, the items with inventory slots, a torch loop, a 16-tile terrain set and 9-patch UI panels. **Pixel Art Asset Pack Export** writes one `atlas.png` and a `manifest.json` (frames, fps, tile corners, 9-patch insets) that a game can load. The pack ships a playable browser demo built from it. Example workflow: `game-jam-kit`.
+
+- **Turbo:** use the Regular model; the turnaround, idle and tileset recipes inside it were tuned there.
+- **Palette lock:** add a Pixel Art Palette node to the samplers' `palette` inputs for a one-palette pack.
+
+## Experimental: 64 px cascade
+
+[Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. It works with the d62-1211 Regular model only; run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
+
+## Experimental: native 16 px sprites
+
+[Solstice 62M 16 px Head](https://huggingface.co/ThalisAI/solstice-62m-head16-experimental) is a small add-on (2.5M parameters) that draws 16×16 sprites straight from text, on the 16 grid with a 1 px outline, around the frozen d62-1211 Regular model. It draws a related sprite, not a copy of the 32 px one, and some come out mirrored. Items, food, buildings and most creatures come out clean; busy shapes speckle and people have no real faces. Run it with `python sample16.py --solstice path/to/solstice-62m --prompt "..."` from that repository. To shrink a sprite you already have, a mechanical reduction is the better tool.
+
+## Browser playground
+
+The [WebGPU Space](https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu) runs Solstice 62M in the browser with nothing to install: every model from Regular to Turbo 2-step, free-text prompts through the small Prism text encoder, palette lock, doodle to sprite (draw on a canvas or upload a picture, with the Doodle LoRA), idle animation, any LoRA file, prompt sweeps, and PNG, sheet and atlas downloads. It defaults to Turbo 20-step; on Turbo use image-to-image strength 0.85, as above.
+
+## Train your own LoRA in about 2 minutes
+
+![The Spectral LoRA: its trigger at strength 0.5 to 1.0 on 16 coloured captions](https://huggingface.co/ThalisAI/solstice-spectral-lora/resolve/main/images/showcase.png)
+
+*The [Spectral](https://huggingface.co/ThalisAI/solstice-spectral-lora) LoRA, one of the LoRAs trained this way: prompts with its trigger turn into see-through spirit forms; [prompts without it](https://huggingface.co/ThalisAI/solstice-spectral-lora/blob/main/images/untriggered.png) stay as the base model drew them.*
+
+[`train_lora.py`](../train_lora.py) trains a style or character LoRA on 20 to 10,000+ of your own 32×32 sprites with a caption each: 1,500 steps in about 2 minutes on a fast card with `--compile reduce-overhead` (10-15 minutes without), in under 4 GB of GPU memory with the text encoder on the CPU and `--batch 4`. These are different setups; [Pick a training setup](lora-quickstart.md#pick-a-training-setup) has the flags and measured numbers for each.
+
+```sh
+python train_lora.py train --model d62-1224 --blocks all+pix --text-encoder mixed --data my-sprites --trigger "my style" \
+  --compile reduce-overhead --out runs/my-style
+python generate.py pytorch/d62-1224/teacher.safetensors --lora runs/my-style/lora.safetensors \
+  --prompt "my style, round apple with a green leaf, front view" --output apple.png
+```
+
+- **Captions describe the subject, not the style**, and the trigger should be plain words the model half-understands already ("verdigris style", not a made-up token).
+- The recipe, time, memory and every option: [Train your own LoRA](lora-quickstart.md) and [Fine-tuning](fine-tuning.md#loras). For one recognisable character: [Character LoRAs](character-lora.md). On a rented GPU: [LoRAs on Runpod](runpod.md).

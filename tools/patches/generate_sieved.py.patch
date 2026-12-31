@@ -1,0 +1,11 @@
+--- a/generate_sieved.py
++++ b/generate_sieved.py
+@@ -135,7 +135,7 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    parser.add_argument("checkpoint", type=Path, help=".safetensors or .onnx model")
++    parser.add_argument("checkpoint", type=G.solstice_hub.checkpoint_arg, help=".safetensors or .onnx model")
+     parser.add_argument("--prompt", help="one prompt (or use --prompts-file)")
+     parser.add_argument("--prompts-file", type=Path,
+                         help="many prompts, one per line (# comments and blank lines skipped)")

@@ -1,0 +1,16 @@
+{
+  "model_type": "solstice",
+  "model_class": "SolsticeGenerator",
+  "release": "toy",
+  "size": "toy",
+  "image_size": 32,
+  "constructor": {
+    "text_dim": 16, "pool_dim": 16, "text_tokens": 8, "text_norm": true, "cond_dim": 32,
+    "outer_blocks": 1, "core_blocks": 1, "outer_dim": 32, "core_dim": 32, "outer_heads": 2, "core_heads": 2,
+    "outer_hidden": 64, "core_hidden": 64, "stem": 16, "channels": 4, "phase_up": false, "ada_rank": 0,
+    "guidance": false, "pred": "x0", "self_cond": true, "pix_blocks": 1, "core_loops": 2, "pix_heads": 2,
+    "pix_hidden": 32, "dec_loops": 2
+  },
+  "text_encoder": {"name": "toy", "frozen": true, "pooling": "mean", "prompt_template": "pixel art, 32px, <caption>"},
+  "sampling": {"solver": "heun", "teacher_steps": 4, "teacher_cfg": 4.0, "guidance_interval_end": 0.75}
+}

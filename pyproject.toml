@@ -1,0 +1,17 @@
+# Settings for the test and lint tools. This is a collection of scripts, not an installable package:
+# install the dependencies with `pip install -r requirements.txt`.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["runs"]
+
+[tool.ruff.lint]
+# Real mistakes only: syntax errors, undefined names, comparisons that can't be right. Most files are copied from the
+# Hugging Face repository, so style changes belong there.
+select = ["E9", "F63", "F7", "F82"]
+
+[tool.ruff.lint.per-file-ignores]
+"benchmark.py" = ["F821"]   # a nested function reads `backend` before the `del` at the end of the outer one

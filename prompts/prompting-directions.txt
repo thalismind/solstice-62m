@@ -1,0 +1,12 @@
+facing left | orange and white corgi dog, standing, side view, facing left
+facing right | orange and white corgi dog, standing, side view, facing right
+facing the viewer | orange and white corgi dog, sitting, front view, facing the viewer
+facing away | orange and white corgi dog, sitting, back view, facing away
+facing front-left | orange and white corgi dog, standing, three-quarter view, facing front-left
+facing front-right | orange and white corgi dog, standing, three-quarter view, facing front-right
+pointing up | steel sword with a brown leather grip and a gold crossguard, pointing up
+pointing up-right | steel sword with a brown leather grip and a gold crossguard, pointing up-right
+pointing right | steel sword with a brown leather grip and a gold crossguard, pointing right
+pointing down-right | steel sword with a brown leather grip and a gold crossguard, pointing down-right
+pointing down | steel sword with a brown leather grip and a gold crossguard, pointing down
+pointing up-left | steel sword with a brown leather grip and a gold crossguard, pointing up-left

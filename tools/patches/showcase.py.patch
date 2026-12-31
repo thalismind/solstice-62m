@@ -1,0 +1,12 @@
+--- a/showcase.py
++++ b/showcase.py
+@@ -191,7 +191,8 @@
+ 
+ def main():
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument("checkpoint", type=Path, help=".safetensors or .onnx model")
++    from solstice_hub import checkpoint_arg
++    ap.add_argument("checkpoint", type=checkpoint_arg, help=".safetensors or .onnx model")
+     ap.add_argument("--out", type=Path, required=True)
+     ap.add_argument("--prompts", default="caption", help="caption | nyx | FILE with 'Label | prompt' lines")
+     ap.add_argument("--seed", type=int, default=SEED)

@@ -1,0 +1,1004 @@
+# Prior-preservation prompts for train_lora.py: the teacher draws one sprite per line, trained without the trigger.
+# By-eye captions from the Solstice training data, one per subject.
+# The default --prior-n 400 uses the first 400 prompts, as before. Prompts 401-1000 were added with the 1.0 teacher
+# (d62-1224); --prior-n 1000 uses all of them.
+dark brown chandelier with four curved arms ending in empty candle cups, unlit, front view
+pile of five gold and tan stars with one dark blue star behind and white sparkles
+dark charcoal circle of two curved arrows with faint grey highlights, chasing each other
+hops vine sprig with pale yellow green leaves and two hanging pale cones, front view
+rolling pin, a pale silver-grey rolling pin with white highlights and two handle ends, pointing up-right
+wooden barrel with an open top and a dark iron band, three-quarter view
+steel sword with a pale blade, gold crossguard and gold pommel, pointing up-right
+dark grey gas canister with a small valve on top, front view
+translucent pink slime blob with a glossy white highlight and darker pink centre, jumping, front view
+pair of tall tan leather boots with a woven snakeskin pattern, side view, pointing right
+muscular pale cream humanoid with grey briefs, arms out, standing, front view, facing the viewer
+tan cloth patch with ragged edges and a silver needle stuck through it diagonally
+pile of cream bones crossed over each other
+blue hot glue gun with an orange nozzle and a glowing orange power light, pointing left
+violet shield shape with a pale shine on a dark purple round badge
+brown horse leaping with its legs stretched, side view, facing right
+pair of sandals with blue straps, brown soles and a gold buckle, three-quarter view, facing right
+torch with a black handle and white smoke and flame at the top, pointing up-right
+yellow sunflower with a dark brown centre on a green stem with broad leaves
+amber, a stack of rough orange-yellow resin chunks piled in a heap with bright highlights
+halved peanut butter sandwich with cream bread, brown filling and yellow banana slices showing, three-quarter view
+white and pink turnip with a round root and a leafy green top, front view
+red radish with a leafy green top and long curling tentacle-like roots, front view
+small brown matte eggplant with a small cap, pointing up-right
+meat skewers, two wooden skewers of browned chunks of meat and pale onion pieces, lying diagonally
+sheathed sword with a dark grey scabbard and hilt tied with red tassels, pointing up-right
+bunch of purple grapes with a green stem and leaf, hanging down
+one whole orange beside an orange half showing juicy segments, with small blue drops, three-quarter view
+petrified wood chunk, a rough warm tan matte piece of wood with a cracked bark texture
+small pile of gold nuggets with pink sparkles around it, glossy highlights, front view
+white euro sign with a hollow stroke and grey shading, flat colour blocks, front view
+curved lemon wedge, a yellow slice with pale pith and a golden orange rind, three-quarter view
+white long-sleeved shirt with red suspenders and a brown waistband, laid out flat, front view
+brown rabbit with long ears and a white tail, running, side view, facing right
+pastel purple paint tray with a pink paint roller and dripping pink paint, front view
+skeleton dragon of pale bones with spread wings and clawed legs, diving, side view, facing right
+green leafy tree with a thick dark grey trunk and scattered red berries, front view
+white knitted shawl with a fringe along the hem and a grey collar, front view
+dagger with a green blade, a black crossguard and a black grip, pointing down-left
+low red brick wall segment with a small crack and orange highlights, three-quarter view
+two teal garments hanging from a rope between two teal posts, front view
+old moroccan woman in a hooded red and cream striped djellaba robe, back view, facing away
+tall thin glass vial with a cork stopper filled with pink and purple liquid, front view
+dark steel grey feathered wing with wide layered feathers, pointing up-right, side view
+dark-haired woman in a pink skirt and gold top, kneeling, three-quarter view, facing front-right
+sabre tooth fossil, a long curved rust brown fang with a glossy highlight, pointing down-left
+red chili pepper with a green stem and purple shading, curved tip, pointing down-left
+broken grey-tan ship's wheel with thin spokes and a gap in the rim, barnacles, front view
+bonfire, bright blue flames burning over a pile of brown logs and dark stones, front view
+three white eggs with pink shading, clustered together
+wooden arrow wrapped in a green vine with a white flower and leaves, pointing right
+raw amber resin drop, a small glossy orange teardrop with a pointed top and light highlights
+arched tarnished silver reliquary box with a dark latticed door marked with a cross, front view
+pruning shears with two silver steel blades crossed over brown handles, blades pointing up, front view
+chilled flute glass of pale gold champagne on a thin stem with white highlights, front view
+tall red crystal gem with pink highlights, pointing up
+brown stone pendant on a thin leather cord, seen edge-on as a narrow oval, side view
+low dark iron fence gate with spiked vertical bars, two crossbars and two hinges, front view
+round wooden shield with a blue gem in the middle and a steel rim, front view
+low pink flower bed box overgrown with green leaves and small pink blossoms, front view
+gold chain necklace with a round orange amber pendant, front view
+orange balloon with a glossy highlight and a dark curly string, front view
+rolled cream parchment scroll with red ribbon ties around the middle and ends, lying diagonally
+pink arrow pointing right with a thin tail and a black outline, front view
+black fired shotgun shell with a tall brass base, front view
+small stack of dark brown layered baklava with a hole in its top, front view
+small ballista bolt with a pale brown head, a brown shaft and pink fletching, pointing up-right
+blue water drop with a pointed top, pointing up
+ring of eight gold dots forming a loading spinner, dark outline
+brass padlock with a steel shackle, open, front view
+round glass flask of pink liquid with a brown cork, front view
+gold cross with a round diamond-shaped frame behind its arms, shiny bevelled gold, front view
+brown wooden pulley wheel with dark spokes and a grey hub, three-quarter view
+winged succubus with dark hair and grey bat wings curled up, front view
+grey fox with a white-tipped bushy tail pouncing in mid-air, side view, facing left
+wooden arrow with a grey steel arrowhead, dark binding and brown feathers, pointing up-right
+round green bush of small leaves
+blue rubber duck with a dark purple beak and a glossy highlight, side view, facing left
+iridescent slug alien with a rainbow bubble shell and two blue eyestalks, side view, facing left
+black horse galloping with its mane and tail flying, side view, facing right
+woman with red hair in a white and grey dress, walking, three-quarter view, facing front-right
+blank cream parchment sheet with a curled top right corner and torn edges
+blank tan parchment sheet with curled ends and a dark brown outline, front view
+curved white ivory claw blade with a brown finger ring and a gold tip, front view
+bald eagle with a white head, yellow beak and brown feathers, perched, side view, facing left
+orange bowling pin with a round body and a slim neck, standing, front view
+wedge of parmesan cheese, tan and golden yellow with speckles and small holes, three-quarter view
+round red cameo pendant with a grey steel knight's helmet in side view, facing right
+moon wand with a pale lilac crescent moon head and a dark purple handle, pointing up-right
+straight red-brown sausage link with a cut end showing a pink round slice, glossy, side view
+grey rounded stone with a rough surface, three-quarter view
+purple domino tile with a black divider bar, violet stripes and brown scuffs, front view
+round brown potato with a speckled rough skin
+dark rusty iron skeleton key with a looped bow, the bit pointing down-left
+clean steel energy shield projector pointing right, projecting a bright glowing white-blue hexagon barrier, three-quarter view
+amber orange triangular gemstone, trillion cut with faceted planes and deep orange shading, front view
+red quilted ice pack pillow with a white snowflake in the middle, front view
+round flowering bush with amber orange flowers and green leaves
+woman with red hair in a white and purple top, front view, facing the viewer
+round dark brown wooden pizza peel with visible wood grain and a short handle pointing up-left
+blank dark tan parchment sheet with burnt ragged edges, front view
+pink plaid cloth shirt with a purple v-neck collar and long sleeves, front view
+tuft of orange autumn grass with dry pointed blades
+cream and pink scallop seashell with ridged ribs and a fan shape, front view
+red-haired woman in a red dress sitting, front view, facing the viewer
+wide copper spaulder shoulder armour made of stacked overlapping plates with gold edges, front view
+gold mouse trap with a yellow checkered base and a grey steel bar, top view
+blue multitool pocket knife with steel blades fanned open above a blue body, front view
+chrysanthemum, a round bright orange flower head with shaggy petals and dark orange shading, front view
+white fox with red markings and nine fanned tails, pouncing, side view, facing right
+dove with a dusty pink-red body, grey wings and pink feet, standing, side view, facing right
+violet fluted stone pillar on a square base, covered in green moss, front view
+red dragon with tan belly, horns and orange wings, long tail, side view, facing right
+red-haired woman in a purple dress kneeling, front view, facing the viewer
+red cloth t-shirt with short sleeves, front view
+red horseshoe magnet with silver tips, opening up
+small tangle of dark brown burnt french fries on a dark wooden board, front view
+spear with a grey steel barbed head and a long brown wooden shaft, pointing down-left
+wide grey tornado funnel with a wide open top and a narrow twisting tail, front view
+curved grey stone arrow with green moss, bending up and pointing left
+pink flamingo walking with a curved neck and a pale beak, side view, facing right
+pale blue translucent bell-shaped jellyfish with hanging tendrils, soft shading, front view
+black dragon with spread wings and a long tail, walking, side view, facing right
+glass jug with a brown cork stopper and a handle, filled with red liquid, front view
+tan fabric sun visor cap with a wide curved brim and a brown band, three-quarter view
+glass potion decanter with bright emerald green liquid and a brown cork stopper, front view
+bronze greatsword with a long straight blade, a bronze crossguard and a green grip, pointing up-right
+small pile of brown logs with a few green sprouts, broken and jumbled, three-quarter view
+snowdrop, a white drooping bell flower on a curved green stem with green leaves, side view
+bone necklace, a brown cord with three cream bone teeth hanging at the bottom, front view
+wok, a round-bottomed pan, brushed stainless steel with a brown wooden handle pointing up-right, three-quarter view
+stacked horizontal dark pink bars on a pale pink diamond badge, muted and faded
+glossy bright red heart with a white highlight, front view
+old woman with grey hair in a long grey gown, walking, side view, facing right
+gold photo frame with a portrait of a dark-haired person, slightly tilted, three-quarter view
+brown stem with spidery yellow and red witch hazel flowers on twigs, three-quarter view
+pirate in a black tricorn hat and a red coat, running, back view, facing away
+stack of green banknotes bound with a gold band with a white sparkle, three-quarter view
+large grey boulder covered in pale blue and white frost, speckled, front view
+round orange-red berry with red shading and a green stem, glossy highlight
+puffed rice grains heaped in a white ceramic bowl, three-quarter view, speckled tan grains
+orange gold ring band, three-quarter view
+short knobkerrie with a brown wooden shaft and a round golden knob, pointing up-right
+large shattered frozen waterfall chunk, broken blue ice pieces among orange autumn leaves, front view
+carving knife with a glossy blue blade with white specks and a blue handle, pointing up-right
+tuft of tall wild grass with light and dark green blades
+jagged grey rubble chunk of rough stone with two small loose stones at its base
+black sci-fi power armour helmet with a glowing red-orange visor and vents, three-quarter view, facing front-right
+orange semi-automatic pistol with a short orange grip and black details, side view, pointing right
+dark blue sleep mask with white stars and a strap, front view
+small tuft of green grass with tiny pink and blue flowers, front view
+round golden biscuit with darker speckles on a piece of folded tan paper
+ragged cream parchment page with rows of dark handwriting
+scratched orange flashlight with a glowing green lens and a small green button, pointing up-right
+two pale green knobbly ginger roots, whole, standing side by side
+sprig of teal glowing herb with six teal leaves on a curved stem, pointing up
+cluster of pale blue ice shards and droplets bursting from the ground
+two black iron caltrops, each with spiked prongs, standing apart, three-quarter view
+long thin rusty brown lockpick with a small hook at the tip, pointing up-right
+winged demon woman with dark hair and brown bat wings, standing, front view, facing the viewer
+small red parrot-like bird perched on a post, side view, facing left
+man in a grey shirt pushing a woman in a wheelchair, side view, facing right
+red prohibition sign, a red ring with a diagonal bar, front view
+white fox with red-tipped fluffy tails and one raised paw, clawing, side view, facing right
+square golden honey cake with thick honey dripping down the sides, front view
+pink strawberry milkshake in a stemmed glass with whipped cream and a striped straw, front view
+pegasus, a white winged horse with a pale cream mane and tail, side view, facing right
+campfire, a burning orange and yellow flame over crossed brown logs
+plump deep red-brown sausage link with twisted ends, glossy, tilted, three-quarter view
+campfire with orange flames burning over logs in a ring of grey stones, three-quarter view
+thin teal vine with two glossy bright cyan lantern fruits and teal leaves
+red toggle switch with a white round knob on the right, front view
+pink die with black pips, three-quarter view, mottled magenta patches
+grey steel riot shield with a viewing slit, brown mud splatters and scratches, front view
+gold ring glowing with orange and yellow flame light on its surface, front view
+root tangle, a small sparse tangle of pale blue roots with a few brown leaves
+white dragonfly with four pale grey wings spread wide and a thin white body, top view
+black glossy drippy slime with a pointed top and a gold coin inside, front view
+small teal tube with a glossy highlight and teal leaves at its sides
+white lamb with fluffy wool, brown spots and brown ears, standing, three-quarter view, facing front-left
+woman with red hair in a white and green dress, standing, front view, facing the viewer
+stone sarcophagus with a dark inside, wrapped in brown straps, weathered, front view
+rusty wheel with a mottled brown and orange rust tyre and hub, chunky tread, three-quarter view
+white candy chunks and crumbs on a crumpled beige wrapper
+small round brown owl with orange eyes and a pale belly, perched, three-quarter view, facing right
+gold ring hanging from a tan twisted cord, front view
+gold round cymbal with a dark handle in the centre and diagonal yellow glare, front view
+rectangular wooden plank tower shield with grey iron corner plates and an iron rim, front view
+juniper shrub with spiky dark green needles and a short brown trunk, front view
+taco with a golden crisp shell and green lettuce, on a crinkled grey paper wrap
+agave, a spiky rosette of frosted blue-green leaves in a terracotta clay pot, front view
+bundle of brown wooden planks tied with a dark brown strap band, three-quarter view
+gold key on a cream rounded square tile, pointing down-left
+shrapnel fragments flying outward, red metal shards with white and orange sparks bursting from a centre
+dark purple cotton candy, a fluffy cloud on a thin brown stick, front view
+blue rock candy, faceted blue sugar crystals on a short wooden stick, the crystals pointing up-right
+man in a white shirt skateboarding, side view, facing right
+olive green base holding two grey-black cells with orange tips, front view
+chestnut brown camping pillow with a dark crease and a contoured dip, matte, three-quarter view
+tall green grassy fern with long thin arching blades rising from a dark base
+pile of cracked pale blue-grey glass shards with sharp edges, lying flat
+black horse with a saddle, grazing with its head down, side view, facing right
+green jewelled crown with pink and red gems, front view
+tarnished oval bronze coin with a bird emblem on the face, worn dark metal, front view
+maroon greatcoat with a black belt, gold buckle and gold buttons, long sleeves, front view
+copper horseshoe with the open ends pointing up, a lucky charm, front view
+mine cart, a brown wooden cart with four grey wheels, full of grey rocks, three-quarter view
+mahogany wardrobe with two doors, dark red-brown wood grain and gold handles, front view
+bright teal trash can with a lid handle, front view
+pair of brown leather boots with tall shafts, front view
+blue spider web with radiating threads and concentric rings and light blue highlights, top view
+cowboy spur, a grey iron heel band with a spiked wheel at each end, side view
+ornate gold chandelier with four candles with yellow flames on curved scrolled arms, front view
+golden yellow round bait tin with the lid open, full of pink worms, glossy, three-quarter view
+white road sign with three brown rocks on its face, on a brown post, front view
+curled tan parchment scroll with rolled ends and lines of brown text
+warrior in a steel helmet and brown fur-trimmed coat, holding a bow, back view, facing away
+small green bus shelter with a flat roof and three dark panels, front view
+golden-yellow bell-shaped lily on a brown stem with two orange leaves
+pale amber drop pendant on a gold cord with a dark insect trapped inside, front view
+clay salt cellar, a round terracotta pot heaped with white salt, front view
+henchman in a black jumpsuit and a black balaclava, three-quarter view, facing front-left
+orange clownfish with white stripes and black outlines, side view, facing left
+lava orb, a dark maroon sphere with a thick bright yellow crescent ring around its core
+gold jewel scarab beetle with a metallic glossy shell and six legs, top view, facing up
+small campfire with orange flames burning in a ring of brown logs, three-quarter view
+brown horse with a black mane and tail standing, side view, facing left
+fresh baguette-style bread loaf, golden brown crust with pale diagonal slashes across the top, side view
+fantasy portal, a swirling purple energy ring with a dark violet centre, front view
+chocolate cereal, dark brown cereal pieces in milk, in a tan bowl, side view
+green emerald crystal with a smaller green emerald beside it, glossy faceted gems
+blue foil wrapped bonbon, a crinkled shiny blue wrapper twisted at both ends, lying diagonally
+round glass paperweight with an orange and red spiral swirl, glossy, front view
+brown wooden shield with a carved cross on the front and a metal rim, front view
+tub tim grob, ruby-red water chestnut pieces in white coconut milk in a round brown bowl
+gold chain necklace with a small round red gem pendant, front view
+bright green fish with fins and a fan tail, side view, facing left
+owlbear, a brown bear with feathered owl head, lying on its side, side view, facing right
+small black cat with glowing white eyes and floating purple wisps, sitting, three-quarter view, facing front-left
+wedge of pale yellow crumbly cheese, three-quarter view, shadow to the lower right
+ruined white wooden bridge with broken railings and a sagging middle, grey shading, side view
+pink jumpsuit with dark dots and two large black pockets, long sleeves and legs, front view
+small dark violet jagged speed streaks
+cream postage stamp showing brown snowy mountains and green slopes, with a perforated edge, front view
+mahjong tile, teal face with dark dots and a dark teal edge, front view
+lavender bush, a leafy green bush covered in lavender-purple flowers, front view
+crumpled teal surgical face mask with pleats and a white ear loop, turned three-quarter view
+red and orange fiery demon wings spread wide with glowing lava cracks, front view
+golden orange strudel roll with a spiral filling at the end, on a beige napkin
+gunslinger in a brown cowboy hat and a long brown coat, back view, facing away
+brown wooden bow with a thin string, pointing up-left
+tentacle made of flame, orange and yellow fire curling up from a pool of lava
+skateboard with an orange deck, wooden edges and two brown wheels, tilted, pointing up-right
+gold hair comb with long teeth and a crown-shaped crest with a small gem
+lumpy grey-brown rock bomb with dark grey mottling and a short brown fuse, front view
+tall dark charcoal arch with blue-grey highlights and dripping streaks, glossy and wet, front view
+medieval mantlet, a steel grey rounded plate with rivets and a dark viewing slot, front view
+golden seated statue on a flat pedestal, orange shading, front view
+dark grey stone with cracks filled with gold veins and small gold sparkles, front view
+willow sapling, a small tan beige tree with soft drooping fronds, front view
+round orange sewing tin with a lid, decorated with a cream flower pattern, front view
+woman with red hair in a yellow outfit lying on her front, side view, facing left
+green thorn bush with dark leaves and many small white flowers, side view
+three stacks of blue poker chips with white edge stripes, glossy, front view
+orange fire orb, a round glowing sphere with a darker orange flame symbol in the middle
+green and tan drink cup with a white lid and a white bent straw, front view
+small steel blue credit card with a gold chip and a glossy sheen, sci-fi, front view
+woman with brown hair in a green dress and white apron, standing, three-quarter view, facing front-left
+red double arrow with bright highlights, pointing up, rising out of a dark metal bowl
+small bright green unripe mango with a bite taken from the right side
+pink bar of soap with white stripes, three-quarter view
+brown speckled goose with orange legs and bill, standing, side view, facing left
+woman with brown hair in a dark grey dress standing, side view, facing left
+white ghost with a rounded body and a wavy tail, floating, front view, facing the viewer
+two crispy strips of bacon in orange and red, lying side by side
+plain grey steel shield with a rounded bottom edge, front view
+black octagon badge with a purple twisting ribbon and two orange orbs
+fiery pickaxe with an orange and yellow flame head and a brown wooden handle, pointing up-right
+string of three tattered golden triangular pennant flags, hanging in a sagging line, front view
+bulb of garlic with pale tan papery skin and a short stem, front view
+medium white-blue crystal shard with pale lavender facets and a glossy surface, pointing up-right
+rose gold braided ring with rope-like pink strands and a knot in front, three-quarter view
+grey stage sandbag with stitched seams, hanging from a grey metal hook on top, front view
+small tilted solar still covered in green leaves with dark glass showing through, three-quarter view
+pale mint green ragged streaks of flame with yellow highlights, a flash
+ginger orange mole with a pink nose, lying low and stretching forward, side view, facing right
+scared cream skull with dark eye sockets, teeth and blue sweat drops, front view
+tan segmented louse with striped ridges and dark brown legs, walking, side view, facing right
+fantasy giant root with twisted golden yellow roots and a crown of blue leaves, front view
+black raven gliding with wings spread, head pointing down-right, side view, facing right
+fantasy standing stone monolith in mossy teal stone with glowing cyan runes, front view
+grey-blue steel bar with a pale highlight stripe, horizontal, front view
+rolled white parchment scroll with curled ends and grey lines across it, front view
+white and grey feathered wing with curled tips, hanging upright, pointing down
+blue euro sign with two white crossbars, flat colour blocks, front view
+red kilt with a white sporran pouch on a chain on the front, front view
+small pile of peach seashells under a white snow cap, front view
+grey-brown field mouse crouching with pink ears and a long thin tail, side view, facing right
+gold pushpin with a round head, orange shading and a short grey needle, pointing down-left
+mossy dark green stone grave cross draped in hanging vines, front view
+pastel fantasy ice crown of light blue icicles with five points and blue accents, front view
+grey armoured figure in a helmet and dark clothes standing, front view, facing the viewer
+pile of crossed steel nails surrounded by glowing yellow and green sparks
+tan tortilla burrito cut in two pieces showing the filling, on a white plate
+gold ring hanging from a thin dark blue cord, front view
+red tomato with a green leafy stem and light highlights, front view
+brown paper parcel tied with crossed string and a cream tag, front view
+old woman in layered indigo robes and a blue head wrap, walking, three-quarter view, facing front-right
+red-haired woman in a white and yellow dress, standing, three-quarter view, facing front-right
+splash of deep purple ink with drips and flung droplets spreading in every direction
+cream bar of soap resting on a folded green checkered towel, three-quarter view
+orange flower bed box with rust patches, orange blooms and green leaves, front view
+black retro laptop computer, open, with a glowing blue screen and dark keys, three-quarter view
+green goblin riding a brown wild boar, side view, facing right
+bone-white knight helmet splattered with red and topped with a red plume, three-quarter view, facing front-left
+pile of rusty brown scrap metal plates and broken pieces, front view
+tank trap, two dark grey steel beams crossed over each other, three-quarter view
+small bright yellow bean bag chair with crumpled brown folds and a round slumped shape
+two bronze ingots, one lying beside the other, copper-orange with brown sides, three-quarter view
+white silk hooded cloak of protection with a dark hood opening, front view
+tasset, an amber orange pleated thigh armour skirt with vertical pleats, front view
+man with black hair in a yellow raincoat, three-quarter view, facing front-left
+two brown eggs, one large in front of a smaller one, side view
+small dark navy pool edged with white frost and snow patches, top view
+pillar coral, a cream and tan cluster of rounded fuzzy columns, front view
+cluster of cream ribbed tube worm stalks with white rims, with orange leaves at the base
+golden-brown dog with a curled tail, standing, back view, facing away
+brown acorn with a scale cap and a black crack running down the shell, glossy
+golden yellow octagonal coin with a darker left edge and a raised rim, front view
+acai bowl, cream bowl filled with dark purple acai topped with olive green seeds, front view
+round flat black disc with tiny dotted holes and a dark grey rim, top view
+orange ball with darker orange horizontal bands and a small brown patch at the lower right
+cylindrical fuse with a blue glass middle and two silver end caps, lying diagonally, pointing up-right
+walnut brown wooden storage chest with gold trim and a gold hasp lock, closed, three-quarter view
+black and dark grey metal oil drum with ridged bands and banded highlights, front view
+worn yellow leather travel journal tied with a crossed brown cord, stained cover, front view
+two orange-brown leather straps with two brass buckles, stacked one above the other
+white egg on a small gold stand, standing upright, cream shell
+pavise, a tall rectangular wooden shield of bright orange planks with brown straps, front view
+pale blue chain necklace with a small cross-shaped pendant, front view
+cloisonne vase, a white enamel vase with a blue floral pattern and gold trim, front view
+burnt orange standing stone with carved spirals and brown mud stains, front view
+steel ray gun in dark grey with yellow and black hazard stripes, side view, pointing right
+swirling dark magic vortex in dark purple and black with glowing red embers, front view
+woman with red hair in a green and white short dress walking, three-quarter view, facing front-right
+violet spellbook with a silver shield emblem on the cover and gold corners, front view
+black feather boa draped in a u shape, with blue-gray highlights and fluffy edges, front view
+hay bale, a black and grey straw bale tied with two strings, front view
+cream toga folded flat into a neat stack, front view
+mushroom with a brown cap and a faceted cream crystal stem, front view
+black and white flash drive on a silver keyring, with the ring at the top-left
+dark horned figure in a long black cloak, standing, back view, facing away
+white speech bubble with a pointed tail at the bottom, holding a blue water drop
+pair of blue clogs with brown insides, standing side by side, top view
+red-haired woman in a long red dress with hands clasped, standing, front view, facing the viewer
+blank black sign board on a wooden post, dark grey edges, front view
+yellow-green lizard with blue spots and four spread legs, top view
+grey geode half with clear white crystals in the middle and a rough grey stone shell
+pyramid of stacked gold bars with small round embossed marks on the top bars, glossy highlights
+pair of mint green bongo drums joined together with white drum skins, front view
+plain grey steel heater shield with a notched top, front view
+cyan rounded square block wearing black thick-rimmed rectangular glasses, front view, facing the viewer
+golden greatsword with a long gold blade, a green grip and a gold crossguard, pointing up-right
+white cyberpunk smart glasses with glowing orange lenses and a white frame, three-quarter view, facing left
+small faceted lilac crystal cluster with pointed violet crystals and white leaves at the base
+round purple badge on a black strap with brown patches, front view
+orange sleeveless waistcoat with dark dots, brown collar and buttons down the front, front view
+blue-skinned woman in a pale blue dress with brown hair, standing, three-quarter view, facing front-left
+blood dagger with a red serrated blade and a dark red crossguard and hilt, pointing right
+lilac knitted scarf with a purple top and fringed ends, hanging down, front view
+purple and white turnip with a green leafy stem and a small pointed root, front view
+tan mushroom with a wide flat-domed cap and a thick cream stem, front view
+red boxer shorts with white side stripes and a white waistband, laid out flat, front view
+wooden skewer of grilled meat and mushrooms, pointing up-right
+curved steel scimitar with a pale blade and a short brown hilt, pointing up
+golden tan saltine cracker with white salt sprinkles and a broken corner, tilted top view
+stack of flat dark grey charcoal bricks piled in rows
+peeled raw potato, smooth pale yellow and oval, three-quarter view
+bunch of green spring onions with white bulb ends
+pile of pale tan maggots, wriggling larvae heaped together, front view
+green bean bag chair with creased folds and white stuffing spilling from a torn side, slumped
+gold key with a diamond-shaped bow set with a green gem, the bit pointing down
+pink wrench with a light pink body, open jaw pointing up-right, handle pointing down-left
+gold ring hanging from a brown rope, front view
+brown wooden barrel with gold bands, filled with gold coins heaped on top, front view
+black cat with an arched back and raised fur, hissing, side view, facing right
+woman with long black hair in a dark brown robe, standing, side view
+rectangular oak wall plaque with wood grain and a dark nail in each corner, front view
+purple wooden dock pier section with dark planks, two tall posts and wide legs, front view
+long cream white convertible car with a dark windshield and an orange headlight, facing front-right
+large dark red spiky burst with a brighter red core and many pointed rays
+dark hooded figure in a black cloak holding a brown bag, standing, three-quarter view, facing front-right
+round golden tan crumbly sugar cookie with a cracked surface, top view
+mound of black ash with glowing orange embers
+two golden wheat ears with a few loose grains, bent stalks, pointing up
+silver foil blister pack of pills with two columns of four round pill pockets, front view
+bunch of grey-tan feathers with dull brown shading, tied together at the quills, pointing up-right
+ochre terracotta pot with two handles and a cream zigzag band around the middle, front view
+ivory white die with black pips on three visible faces, three-quarter view
+light grey round glass paperweight with grey horizontal bands and a glossy white highlight, front view
+double-headed steel war axe with two grey blades, a spike on top and a gold-banded brown handle, front view, pointing up
+tall slender grey stone tower with a crenellated top, a high window and a wooden door, with black birds around it, front view
+scribe, man with long white beard in a brown robe, sitting on a stool writing on a scroll with a quill, side view, facing left
+cream otter with tan shading, standing upright on its hind legs, front paws on its chest, front view, facing the viewer
+red dragon with folded wings tumbling through the air, side view, facing right
+qilin, a mythical scaled beast with a gold mane, two brown antlers, red scales with a gold swirl and a bushy tail, side view, facing left
+blue-grey yeti with a shaggy white chest and pink flower crown, raising a green flag marked "g", front view, facing the viewer
+crypt door, a pointed stone arch with brown wooden double doors, a green glowing keystone and green glowing edges, front view
+orange water bomber plane with a propeller, two wings, a grey belly tank and landing gear down, front view, facing the viewer
+heater shield with purple and cream diagonal stripes and a silver rim, front view
+gold-banded steel war hammer with a red jewel in its square head and a wooden handle with a red jewel pommel, side view, pointing up-right
+green bowling ball with three black finger holes and a dark green shade, front view
+whitebait fritter, a golden pancake with a browned rim, silver fish fanning across the top and a broad lemon wedge on the left, three-quarter view
+slender aqua glass shard with two pointed ends, a long dark central facet and bright white streaks on the left, front view
+round grey stone paperweight with a smooth polished dome, top view
+kimono, a red japanese robe with short wide sleeves and a cream sash, laid out flat, front view
+coat of arms, a heater shield split gold and brown with two crossed steel swords with gold hilts, front view
+maroon sailing ship with white sails, gold windows and a red hull, side view, facing right
+man with a grey moustache in a white cycling jersey and shorts, chequered helmet and dark shoes, one arm raised, front view, facing the viewer
+white goose with orange feet carrying three red and green gift boxes with gold ribbons, walking, side view, facing right
+glossy navy blue and white batting helmet with an ear flap and a brim, three-quarter view, facing front-right
+dancing couple, woman in bright blue facing right, bald grey-bearded man facing front-left, with lit gold candelabra and mop pointing down-left, three-quarter view
+hand in a pink lace glove making a rock-on sign, index and little fingers raised, two fingers folded, thumb stretched left, front view
+medusa, a woman with green skin and green snakes for hair in a long cream gown with gold trim, standing, front view, facing the viewer
+elf sorceress with blonde hair, purple hat and robe, casting, gold staff at left, white burst at her hand, front view, facing the viewer
+russet raccoon with upright striped tail and ridged bronze helmet, vacuuming with yellow nozzle pointing down-right, three-quarter view, facing front-right
+nasi campur, a mound of white rice with small portions of brown meat on the left, green vegetables at the upper right and orange sambal around it, on a green ceramic plate, three-quarter view
+brown-haired engineer in gold-edged turquoise plate, kneeling with a wide-mouthed steel blunderbuss pointing right, front view, facing the viewer
+smartphone in a navy blue case with a bright blue glossy screen and a home button, front view, facing the viewer
+ski poles, a long gold pole with a brown leather grip and a tiny gold bell, pointing down-left, side view
+janitor in a grey cap and grey coveralls holding a straw mop on the right, standing, front view, facing the viewer
+balafon, red sunburst bars over round orange gourds with a cream end at the left and gold trim, side view, facing left
+cream and gold altar with a blue crystal and two blue flames on top and a blue gem on the front, front view
+dark brown hand with crossed fingers, middle finger over the index finger, other fingers folded, five fingers, front view
+red skeleton devil with curved horns, an open mouth with sharp teeth and a ribcage, front view, facing the viewer
+green moth with cream fuzz, a black baseball cap and black tie, perched on a broad green leaf, side view, facing left
+red lifeguard truck with a board rack on the roof, faded paint and a tall grille, front view, facing the viewer
+green goblin rider on a black giant boar with tusks, side view, facing left
+brown-haired garbage collector in an orange reflective vest, grey-blue overalls and yellow gloves, gripping a large dark wheeled bin, side view, facing right
+nubian house, a bright blue mud-brick house with a rounded vault roof and a painted white pattern around the door, front view
+scratched orange intake manifold with four curved runners and a round opening, three-quarter view, facing front-left
+brown seagull holding a bamboo fishing rod beside a golden brown swan, side view, facing each other
+plague doctor with wide brown hat, belted robe and cream beaked mask, holding an upright knotted-head wooden staff, three-quarter view, facing front-right
+green slime, a glossy dome-shaped jelly with vertical ridges and a wavy base, front view
+old woman with grey hair, gold neck rings, a blue and white striped shawl and a dark grey skirt, standing, front view, facing the viewer
+check mark made of four rounded blocks in blue, pink, green and yellow, short left arm and long right arm, front view
+coconut palm with green fronds and a curved brown trunk, side view
+innkeeper, a bald bearded man in a white apron, holding a foaming wooden tankard in each hand, three-quarter view, facing front-right
+red and white banded snake with a round head, black eye and a coiled body, side view, facing right
+white-bearded wizard in a blue pointed hat and robe, holding a wooden staff with a blue orb, casting yellow sparks, three-quarter view, facing front-right
+russet panda in a black motorcycle helmet, carrying a white feather quill, sitting on its haunches, three-quarter view, facing front-right
+slim gold goblet with a narrow bowl, a thin stem and a round base, front view
+two brown burlap sacks of white flour standing side by side, open at the top, front view
+shaggy brown emu with pale plumage, a dark neck and long dark legs, preening, side view, facing left
+cannon with a pale grey metallic barrel on a grey carriage with two grey wheels, three-quarter view, pointing right
+gold piranha in a steel viking helmet with white horns and a striped blue and white scarf, holding a white paper airplane, front view
+wide clear glass candy dish with a knobbed lid on a short pedestal, filled with blue and olive candies, front view
+frost longsword with a pale ice-blue steel blade, ice crystals along its edge, a brown leather grip and a grey crossguard, pointing up-right, side view
+silver wafer with a grid of tiny gold chips and a flat edge, three-quarter view, facing front-right
+olive-green zombie with a beige shirt and brown trousers, recoiling with arms out, mouth open and pale head marks, front view, facing the viewer
+small knight in silver plate armour and a blue cape, with a swept blue plume, crouching low, steel sword pointing down-right, side view, facing right
+philosopher's stone, a large glowing red gem on a purple velvet cushion with gold tassels, front view
+small white-blue bead with a thin pale blue beam in a diagonal line, beams pointing up-right and down-left, front view
+bust of a heavyset older woman with pale skin and long white hair in a black off-shoulder top, three-quarter view, facing front-right
+glossy red heart with two white highlights and dark red edge shading, front view
+brown wooden caltrop with four broad tapered points in an x and a round white pearl in the middle, front view
+red-haired berserker, adult man with a beard in a brown fur mantle, sitting, front view, facing the viewer
+blue bird in a purple velvet cap, carrying a silver bucket of fish on its back, perched, three-quarter view, facing front-left
+red and white truck with a red emblem, side view, facing left
+churros, two long ridged golden fried dough sticks dusted with sugar, on a small white dish, three-quarter view
+green frogman in a dark hooded cloak and armour with a gold trident, attacking, side view, facing right
+green wire whisk with a striped green handle and white highlights, front view, pointing up
+rolled cream parchment with a wide red band and low red bow, spiral end at left, lying sideways, side view
+gun flash, a small yellow and orange burst of fire leaving a short dark grey barrel on the right, side view, flame pointing left
+construction worker in a yellow hard hat and shirt with a pen behind the ear, blue trousers and a backpack, walking, three-quarter view, facing front-right
+bowie knife with a broad steel-grey blade, a dark s-shaped guard and a brown handle, side view, pointing down-left
+grey and white seagull in a green kimono, working on an orange pumpkin with a jagged carved mouth, side view, facing right
+spider crab, a white crab with orange spots and long jointed legs, resting on a patch of sand, front view, facing the viewer
+head of a skeletal raven with a cracked cream skull, a long grey beak and dark navy feathers, three-quarter view, facing right
+yellow lightning bolt on a dark round badge with a purple rim, front view
+bowl, a small grey-white bowl full of white powder with a spoon, side view
+gold slot machine with three reels showing sevens, a red lever and a coin tray, three-quarter view, facing front-right
+flame spear with a long wooden shaft, a wide leaf-shaped blade engulfed in red and yellow fire and scattered embers, side view, pointing up-right
+black satin cocktail dress with a flared skirt on a mannequin with a gold stand, front view
+patched forest green self-propelled gun on a truck with a missile rack, red fuel cans and a gun barrel, three-quarter view, facing front-left
+charcoal-grey sheer beach cover-up, hanging on a wooden hanger, front view
+orange orangutan in a white lab coat, holding a grinning skull in one hand, standing, side view, facing left
+sate, three dark glazed meat skewers on a round black metal charcoal grill with tall orange flames, front view
+orange fantasy crown with five pointed spikes tipped dark red and a green base band, front view
+floating eye monster with a tall rounded dark purple body, six pink bumps and a white-rimmed violet eye, front view, facing the viewer
+horned dark iron knight with glowing orange eyes holding a huge hammer raised at the right, sitting, front view, facing the viewer
+red cloth sack bag tied at the neck with a brown cord with a dangling end, front view
+tall brown wooden double door with vertical planks, four iron hinges, two dark handles and a flat lintel, front view, facing the viewer, closed
+kelewele, a tan paper cone of golden fried plantain pieces, three-quarter view
+small red metal trash bin with a handled lid and vertical ridges, front view
+short wide brown paper grocery bag with two handles and a dark side panel, side view
+small green tree with a round puffy crown on a narrow trunk, front view
+orange fox with a white-tipped bushy tail and cream chest, sitting upright with its head turned right, side view, facing right
+dark blue-grey lizard-like creature with a tan belly, a raised curled tail and a heavy body, walking, side view, facing left
+green rose bush with thorny stems and many red full roses, front view
+wooden signpost with a dark brown framed board showing an open tan hand with five fingers, front view
+dryad woman with long green hair, white flower crown and green leaf dress, running, side view, facing right
+pure white gecko with pale blue shading, four splayed legs and a curled tail, top view, facing right
+glowing green magic bolt with a round black core and broad streaming tail, front view, pointing down-right
+sun bear, a stocky dark brown bear with a pale tan muzzle, folded neck and raised forepaw, walking, side view, facing left
+adult man with long red hair, white shirt and red overalls, holding a flame in each hand, casting a spell, three-quarter view, facing left
+waist-up satyr with tousled brown hair, dark horns and bare chest, playing golden-brown panpipes with both hands, three-quarter view, facing front-right
+wide gold crown with five points, brown lining and a blue gem in the centre, front view, facing the viewer
+mace with a black iron star-shaped spiked head and a brown wooden handle, pointing up-left, side view
+two grilled meat pieces with green chimichurri and orange flecks on top, on a black slate, three-quarter view
+red brick tower house with a crenellated top, a grey chimney, a stair at the left, a woodpile and lit paper lanterns, front view
+shiny white and red police helicopter with a dark glass cockpit, landing skids, a red tail fin and a long rotor, three-quarter view, facing front-left
+round orange cheese puff snack with a bumpy surface and yellow highlights, front view
+orange goldfish with an open mouth, pink flower lei and dark blue steel viking helmet with two ivory horns, leaping, side view, facing left
+dagger with a silver blade, a curved gold guard and a brown handle with a gold pommel, pointing down-left, front view
+person in a black flat cap and long coat sitting in a spoked wheelchair, holding a steel submachine gun pointing right, three-quarter view, facing front-right
+cream reindeer with brown antlers wearing a green turban, balancing a big slice of pizza on its head, trotting, three-quarter view, facing front-right
+black spellbook with a cream skull emblem on the cover, gold corner caps and thick cream pages, front view
+brick red apartment building with four rows of dark square windows, a brown door and a darker right wall, front view, with a small shadow
+man with tan skin and slicked grey hair in a green bathrobe and big earmuffs, marching and playing a ukulele, side view, facing left
+grey spotted kangaroo carrying a white woodpecker in a woven basket on its back, front view, facing the viewer
+lamia, green-haired woman with a gold headband and a red and tan snake body, bare midriff, one arm out right, three-quarter view, facing front-right
+small bandaged mummy pharaoh with a blue and gold striped headdress and a dark eye band, standing, front view, facing the viewer
+old woman with grey hair in a cream cuirass, holding a curved steel sword down at her side, three-quarter view, facing front-right
+orange monarch butterfly with black veins and white-spotted black borders, wings spread, resting, front view, facing the viewer
+red and white peaked cap with a red cross on the front and a black visor, front view
+rounded nugget with a cream and brown checkered surface, three-quarter view
+plump man with fair skin and grey hair in a red and blue jester's costume with a jester hat, waving, front view, facing the viewer
+waist-up grey-bearded cleric in a cream robe with a gold cross and long stole, raising both open hands, front view, facing the viewer
+raw slag lump, a rough pitted dark grey and black chunk with brown edges, three-quarter view
+sci-fi warrior in gold-trimmed steel plate, braced low with a steel hammer pointing up, its square head glowing cream, three-quarter view, facing front-right
+orange tabby cat curled asleep with a striped tail along its belly and a pink nose between its paws, side view, head facing the viewer
+blue round medal with a white star in the middle, surrounded by a gold laurel wreath tied with a ribbon, front view
+flat amber and violet patchwork cushion made of four rounded patches with a gold trimmed edge, three-quarter view from above
+brown right hand with five digits, three raised fingers, curled little finger, folded thumb, silver ring and tattooed wrist, front view, palm toward the viewer
+man with golden tan skin and wavy shoulder-length brown hair in a green apron, green gloves and cream fuzzy slippers, holding a giant red and white lollipop, standing, front view, facing the viewer
+gold magic oil lamp with a long level spout, domed lid, pedestal foot and loop handle, side view, pointing left
+man with white hair and a white moustache in a black tuxedo and white shirt, aiming a wooden bow pointing left, side view, facing left
+square wooden hanging shop sign with cream text on a brown board, hung from a wooden bar, front view
+black-clad ninja with a red sash running with a bent back, side view, facing right
+old rusty horizontal air compressor tank with a belt, a big flywheel and a drain valve, side view
+wide tarnished bronze ring with pale gold highlights and a doubled brown cord wrapped around the top, front view
+muscular woman in a dark blue cloak and blue mask, holding a blue-orb staff, arm reaching right, standing, front view, facing the viewer
+diya oil lamp, a blue bowl with orange flowers and one lit flame, front view
+pastel white and lilac ice crown with tall pointed spikes and a pink gem, front view
+round bush with dense green foliage covered in white daisies with orange centres, front view
+auburn-bearded bus driver in a green uniform with gold shoulder tabs and pocket trim, cream collar and dark tie, bust, three-quarter view, facing front-right
+giant brown ant with long antennae and six legs, walking, side view, facing right
+pale blue crystal spade card suit symbol with a short stem, faceted and glassy, pointing up, front view
+bright cyan spiky cone-shaped plant with blue leaves at the base and white-blue flecks floating above, front view
+black melting blob creature with orange ember speckles and closed sleepy eyes, spreading at the base, front view, facing the viewer
+frostleaf sprig, a brown twig with pointed pale blue leaves and white tips, tip pointing up-right, front view
+carved white-painted wooden tinker's wagon with an arched dark door and an orange pot, front view, facing the viewer
+baseball glove, a black leather baseball glove with laced fingers, three-quarter view, facing front-right
+heavyset red-haired highwaywoman with an eyepatch, gold-edged black tricorn, black cloak and gold waist chains, front view, facing the viewer
+dark knight in spiked red plate armour holding a jagged steel sword pointing down-left, side view, facing left
+blue ladybug with black spots and two raised antennae, hugging a chocolate cupcake in a dark brown wrapper, three-quarter view, facing front-right
+white paper towel roll standing upright with a brown cardboard core showing on top, front view
+stone-tipped spear with a thin wooden shaft, a grey stone point and a rope-wrapped binding, side view, pointing up-right
+huge ape-like alien with a thick mane in spiked gold plate armour, holding a heavy grenade launcher, walking, three-quarter view, facing front-right
+tarnished olive-brown cloth sack with a dark red swirl mark, patches and a loosely tied top, front view
+pink ibex with curved horns in a big navy blue police cap, holding a sunflower in its mouth, walking, side view, facing right
+brown mutant brute with a red open mouth, carrying a huge spiked club on the shoulder, three-quarter view, facing front-right
+pile of two roast meat drumsticks with white bone ends on a round white plate, three-quarter view
+pale blue plastic pill organiser with clustered square compartments and small blue, pink and green details on the lids, three-quarter view, facing front-right
+flock of small brown and cream birds with orange beaks packed together, side view, facing right
+tan husky with a cream muzzle and curled tail, in brown overalls with a tall steel shield between its paws, lying down, side view, facing right
+katana, a long steel blade with a black grip and a small gold guard, side view, pointing up-right
+silver referee whistle with a black cord loop and a worn grey mouthpiece at the lower left, side view, pointing down-left
+footballer with tousled brown hair, a light blue and white striped jersey with black collar, black shorts and white socks, front view, facing the viewer
+ruffed grouse with a grey scaled chest, brown striped wings and a long tail, standing, three-quarter view, facing front-left
+dark-skinned king in gold crown, blue tunic and ermine cape, behind a pumpkin-filled wheelbarrow with brass trumpet pointing left, front view, facing the viewer
+grey-green metal supply crate with glowing green stripes, seen from a slight angle, sci-fi, front view
+armoured knight with a blue plume, steel plate armour, blue shield with a gold cross at left, standing, front view, facing the viewer
+tan dome-shaped shelter with a dark opening and a small tower with a brown roof, front view
+man with thick black bangs, red drawstring hoodie, blue jeans and white sneakers, standing with arms down, three-quarter view, facing front-right
+zinnia, a black flower with many layered petals and an orange centre, on a short green stem, front view
+muscular dark brown skinned adult hand pinching with thumb and index finger, other fingers curled, side view
+ice phoenix, a bird of blue ice with pale icy wings spread up, a dark body, crest and frosty tail, walking, three-quarter view, facing front-left
+conical flask, a clear glass conical flask with a narrow neck, three-quarter view, facing front-left
+black and yellow hopper car with a yellow load in the open top, ribbed black sides, a ladder at the right and buffers, side view
+red cloud shaped like a swirled puff with pink highlights, front view
+large round earth-covered lodge with a log entrance, a smoke hole and a grassy dome, front view, facing the viewer
+broad bare-chested barbarian man with swept brown hair, a thick beard, steel bracers and a red fur cloak, standing, three-quarter view, facing front-left
+weed with narrow green leaves, small yellow flowers and sparkling dew drops, three-quarter view
+elderly woman with olive skin and silver braids in a long sparkling yellow gown and a wide sombrero, blowing a big soap bubble, three-quarter view, facing front-right
+surprised woman's face, black updo, red flower at the top right and a small open mouth, front view, facing the viewer
+sewing machine, white modern sewing machine with two round dials and a thread spool on top, front view
+box jellyfish, a cream jellyfish with a square bell dotted with brown spots and thin grey tentacles, front view
+square brass lantern with a round ring handle and warm yellow glass behind crossed bars, three-quarter view, facing front-right
+brown-skinned succubus woman with curled ram horns, a white hair bun and spread dark purple bat wings, reclining on her side, back view, facing away
+pink water cooler with a light blue jug on top, brown stains and a base with a small tap, front view
+dark brown skinned hand with a gold ring on the index finger pointing right, three fingers curled and thumb tucked, side view
+tiny pixie with yellow hair in a topknot, translucent wings and a green dress, sitting, three-quarter view, facing front-left
+yellow retractable tape measure with a black case and a metal tape pulled out, three-quarter view, pointing down-left
+brass rope dart, a pointed dart on a long coiled rope and a wooden handle, uncoiling to the right, side view, pointing up-right
+man with dark brown skin and grey hair in a ponytail in a black turtleneck and brown blazer, hand up, two fingers, front view, facing the viewer
+heavyset man with golden tan skin, messy dark hair and stubble in yellow waterproofs, skateboarding while holding a sword in a scabbard, side view, facing right
+terracotta clay vase with a rough chipped rim, front view
+grey horse in a tiny light blue beret carrying a golden monkey in a small cart on its back, standing, three-quarter view, facing front-right
+black deer with antlers wearing a dark red fez with a black tassel, taking a bubble bath in a white claw-foot tub, front view, facing the viewer
+reddish brown deer wearing pink earmuffs, trotting, side view, facing left
+round gold coin with an embossed four-pointed star and dark speckles, front view
+musketeer, a man in a beige doublet, a short cape and a black plumed hat, holding a musket pointing up, standing proudly, three-quarter view, facing front-left
+maypole, a thin pole with long pastel ribbons in pink, blue and yellow blowing to the right, front view
+grey and black anteater standing on its hind legs holding a wedge of yellow cheese, side view, facing left
+tall glass of red wine on a thin stem, front view
+deep blue ocean planet with one small green island and a thin pink ring, front view
+small white ghost with a pale grey tail, two dark eyes and a tiny dagger at its side, three-quarter view, facing front-left
+squat dark wooden observation tower with a pointed roof, a ball in the middle, cross-braced legs and ivy on the right, front view
+guacamole, a chunky green avocado dip with red tomato pieces and onion, in a brown wooden bowl, three-quarter view
+woman with red hair in a tan desert uniform, aiming a long wooden rifle with a leg forward, side view, facing right
+small orange marble bust of a head and shoulders with wavy hair, on a short base, front view, facing the viewer
+woman in a steel sallet helmet and dark clothes holding a steel halberd raised on the left, waist-up, three-quarter view, facing front-left
+brown water strider insect with long thin legs spread out, standing on a blue water ripple, front view, facing the viewer
+red arcade cabinet with orange flames painted on its side, blue screen and yellow buttons, front view, facing the viewer
+tall cyan number "9" with darker blue shading and a glossy highlight, front view
+grey and blue long cylindrical drill vehicle with a disc of teeth at the front, wheels and a tail of pipes, three-quarter view, facing front-right
+tamagoyaki, a thick rolled yellow omelette with a pale swirled layer on its side, three-quarter view
+sigil sword with a steel blade with glowing blue symbols, a bronze guard with a blue gem and a ruby pommel, side view, pointing up-right
+oval black olive with a short brown stem topped with an orange cap, glossy, front view
+black rack server with a grille, two drive bays and small green lights, front view, facing the viewer
+green frog-like man with a gold chain, a red robe, grey headphones and a wide mouth, front view, facing the viewer
+skull-faced knight in navy steel plate armour with two pale horns, broad gauntlets and a gold buckle, stepping forward, front view, facing the viewer
+green bumper weight plate with a round hole in the centre, three-quarter view, facing the viewer
+green cactus golem with a rounded body, short arms and dark eyes sitting on the ground, front view, facing the viewer
+single spiky star-shaped sugar candy in pastel pink, green and yellow on a round wooden board, front view
+small cream candle with a lit orange flame and melted drips, upright, front view
+red japanese torii gate with two pillars and a curved top beam on grey stone bases, front view, facing the viewer
+ramen, a red bowl of noodles in broth with a dark seaweed sheet, a halved egg and green onion, three-quarter view
+copper handheld digital altimeter with a screen, round buttons and a small top knob, front view, facing the viewer
+long blue fish with a high striped back, pale belly, pale lower fin and wide forked tail, side view, facing left
+slim brown walnut cello on a thin stand with a long neck and a pale tailpiece, front view, standing upright
+woman with tan skin and a brown side braid in a green jacket and shorts, jumping with a fist raised, front view, facing the viewer
+stir fry in a deep black iron wok with orange chunks and strips of green vegetables, three-quarter view, wooden handle pointing up-right, on a white plate
+old cracked woven basket with a faded cream bow and a few chipped pale eggs, front view
+brown-skinned man in a lime green parka with cream fur trim and blue trousers, sitting on a round green stool, three-quarter view, facing back-right
+orange bearded dragon with a cream chin and pink earmuffs, conducting with a black baton pointing up-right, side view, facing right
+waist-up swimmer with dark brown skin and long red hair, in a charcoal wetsuit and dark cap with blue goggles, three-quarter view, facing front-left
+priest with black hair and a tall blue pointed hat, walking in a flared blue robe with purple trim, three-quarter view, facing back-right
+gold french horn with a coiled tube and a flared bell, side view, bell facing right
+coiled red rope in a round stack, three-quarter view
+red parrot in a tiny cream party hat perched on a sitting black bear with a broad tan muzzle, three-quarter view, facing front-right
+archer in a pointed steel helmet and fur-trimmed brown coat, wide stance, drawing a tall wooden bow, three-quarter view, facing right, bow pointing right
+cream llama bathing in a white claw-foot tub with gold feet and pale blue foam spilling over the right rim, front view, facing the viewer
+pile of six white dice with black pips, three-quarter view
+sci-fi solar panel on a short grey post, rusty blue frame, navy cell grid, green light at the top, three-quarter view, facing front-right
+brown seal holding a glowing blue sword in its mouth, floating, side view, facing left
+woman with fair skin, pointed ears and long black hair, in layered scale armour and a deep blue cloak, holding a tall spear and an oval brown shield with a steel boss, kneeling, front view, facing the viewer
+round-crowned green leafy tree with a brown trunk and a small green sapling beside it, front view
+small red dragon with two cream horns, a cream wing and belly, curling its tail upward and squeezing its eye shut, side view, facing left
+blue anglerfish with a wide toothy mouth, a lantern on a curved stalk, a white belly and light blue fins, side view, facing right
+broad-shouldered man with brown skin and a long brown braided beard, in a grey hooded travelling cloak over robes, holding a gnarled wooden staff, standing, three-quarter view, facing right
+copper mace with a short shaft, a heavy faceted head and a round copper butt, a white sparkle, side view, pointing up-right
+dark grey iron support post with a flared top and base and white cobwebs stretched across its middle, front view
+soldier in a steel helmet and grey breastplate with dark red clothes, standing, back view, facing away
+woman with a brown ponytail and brass goggles on her head in a cream tank top, brown belt and gloves and dark trousers, holding a steel wrench, standing, three-quarter view, facing front-left
+thin broken sandstone town tower with a pointed spire, a doorway at the base and buttresses, front view
+samosa, a triangular fried pastry with folded edges, dark brown with glowing amber cracks, front view, standing upright
+ice bucket, a purple plastic bucket with a lid and a white wire handle on the right, front view
+white-haired necromancer in a dark robe casting a spell with a glowing purple orb at the chest, pointing right, side view, facing right
+taiyaki, a golden-brown fish-shaped cake with a scaled body and tail fin, half wrapped in white paper, side view, head at left
+iron sword with a grey blade, a dark grey crossguard, a brown grip and a round grey pommel, side view, pointing up-right
+ranger, muscular man with short blonde hair in a worn brown leather coat over a bare chest and dark blue trousers, holding a curved knife low at the left, standing, front view, facing the viewer
+bearded merchant in a red cap with a white feather and a large pack with one arm out, three-quarter view, facing front-right
+light pink fudge block with white swirls on a wide scalloped paper doily, three-quarter view
+black and white zebra, galloping, side view, facing right
+dryad woman with green bangs, two pale flowers, a leaf dress with a pointed hem and brown branches, standing, front view, facing the viewer
+white heart monitor with a green pulse line on a dark screen, on a wheeled stand, three-quarter view, facing front-left
+large adult hand with dark brown skin and black nails, index finger pointing right, other fingers curled, thumb tucked, side view
+shieldmaiden, a woman with long blonde braids in a brown leather and fur tunic, holding a round blue and red shield, three-quarter view, facing front-right
+muscular woman space pirate with a red robotic eye and a long dark coat, walking, front view, facing the viewer
+man with a full brown beard and green feathered hat, standing and playing a red accordion with white keys, front view, facing the viewer
+small tan hobgoblin with big ears, a mossy green cap and a toothy grin, crouching over a brown pot, three-quarter view, facing front-left
+orange carved pumpkin with a glowing yellow crescent moon cut-out and green leaves, front view
+short elderly green-skinned man with dark hair, arms crossed, green trousers and brown shoes, standing, front view, facing the viewer
+brown-skinned cowboy in a brown leather vest over cream sleeves and a short red cape, pressing a black barbell overhead, front view, facing the viewer
+whole baked silver fish with green herbs and two lemon slices, on a pale blue-rimmed white plate, head at the left, three-quarter view, facing left
+closed gold treasure chest with horned gold lid ornaments and a large purple gem on the front, front view, facing the viewer
+nine of diamonds, upright cream playing card with two columns of four red diamonds and one between them near the top, front view
+orange potion in a round glass flask with a brown cork on a wooden cradle stand, front view
+porcelain doll with a yellow ruffled dress, brown hair and a big yellow parasol held at her right side, standing, front view, facing the viewer
+road barricade with yellow and black diagonal stripes on a brown wooden frame with two legs, front view
+bearded lumberjack in a red plaid shirt, blue jeans and brown boots, shouting with a fist raised and small sparks around, three-quarter view, facing front-right
+whole nutmeg, a slanted brown oval with a golden highlight and curved darker grooves, front view
+talwar, a curved steel sword with a wavy edge, a dark grey grip and a disc pommel, side view, pointing left
+folding wheelchair with a maroon seat and back, a chrome frame, two big spoked wheels and push handles, three-quarter view, facing front-left
+pink flamingo with a curved neck, head lowered and one leg bent, side view, facing right, standing
+black mailbox with a red flag raised, old, worn and rusty, on a wooden post, three-quarter view, facing front-left
+orange and black striped cat-like creature sleeping curled up, side view, facing right
+sci-fi laser rifle with white and blue metal casing, a glowing cyan barrel panel and two blue vents underneath, side view, pointing right
+clump of dark purple fountain grass with pale pink feathery plumes, front view
+spotted brown elk with branching tan antlers sipping through a striped straw from a tall chocolate milkshake glass, side view, facing left
+pink stethoscope with a round pink chest piece at the lower left, black ear tips and looped tubing, three-quarter view, facing front-left
+silver-grey firework rocket with a white pointed nose, a pale paper body and a brown wooden stick, side view, pointing up-right
+white swan with wings spread, an orange and black beak and black feet, side view, facing right
+muscular man with dark brown skin and a shaved head in an orange hi-vis vest, blue jeans, a bee antennae headband and yellow roller skates, skating, side view, facing right
+villager with a white turban, off-white tunic and trousers, brown sack on the back, walking, back view, facing away
+white round spider-legged robot with one large cyan eye, a yellow cap on top and thin grey legs, front view, facing the viewer
+white cloud with a black outline and pale blue shading underneath, front view
+small purple glossy floppy disk with a grey shutter and a wide white label with grey writing lines, front view
+white-bearded man in white sportswear with a dark waistband, racket across his shoulder pointing up-left, side view, facing right
+smoky grey glass snow globe with a dark castle inside and snow flecks, on a dark base, three-quarter view, facing front-right
+woman in a long white ao dai and a wide straw hat, walking, three-quarter view, facing front-right
+bearded blacksmith with a red headband, a brown apron and bare-armed, holding a steel hammer on the right, standing, three-quarter view, facing front-right
+tv stand, a glossy white cabinet on short brown legs, with brown chipped paint patches, front view
+heavyset brown-skinned surgeon in green scrubs, tied cap and pale mask rides a grey scooter with two red-and-yellow maracas, side view, facing right
+man with a red beard in a khaki explorer's jacket and sparkling tiara, marching and playing a guitar, three-quarter view, facing front-left
+black eagle in a peaked grey newsboy cap and red overalls with gold clasps, holding a gold trumpet pointing down-right, three-quarter view, facing front-right
+bald man with a moustache in a cream apron over a grey shirt, holding a wooden tankard, waist-up, front view, facing the viewer
+mini lemon tart with yellow filling and a red raspberry on top, in a pastry case, on a green plate, front view
+purple and teal swirling gas giant with bright icy rings, front view
+stocky man in blue overalls wearing a pink pig mask, holding a cleaver in his raised hand, front view, facing the viewer
+brown and white bulldog in a white football helmet with red marks and chain mail armour, silver pocket watch, front view, facing the viewer
+dark brown hand with a visible thumb and curled fingers gripping a round magnifying glass with a blue lens, three-quarter view, pointing up-left
+glass of deep amber beer with a curved shape, a white foam head and a glossy highlight, front view
+yellow mimosa twig with clustered round blossoms along a thin brown stem, three-quarter view, pointing up-right
+man with dark brown skin and grey hair in a ponytail in a green and red armoured suit with a glowing chest panel, surrounded by pink sparks, three-quarter view, facing front-left
+undead warlock with green-grey skin and yellow eyes in red and gold robes with gem-studded shoulder pads, holding a spellbook and purple flame, crouching, front view
+blue parrot with a dark green bow perched on the head of a man with reddish brown skin and a red beard, close-up, side view, facing right
+round glass potion bottle of swirling orange and red fire with a bright glowing centre and a gold stopper, front view
+pastel pink wooden gallows with a post, diagonal brace and a thick beam, a pale noose hanging from the beam, front view
+dolmen, an ancient stone structure with two narrower grey-brown upright slabs and a wide flat top slab, front view
+tarnished silver box with a large round red gem on the lid, a dark horizontal band and a square gold clasp, front view
+round brown wooden table with a thick top and a pedestal with three curved feet, three-quarter view
+green frog with yellow spots on its back, sitting, three-quarter view, facing front-left
+black ninja rabbit with a red headband and mask, narrow exposed eye and brown pouch, leaping with hind legs extended, side view, facing right
+navy blue bear face with a light blue muzzle and round ears, smiling, front view, facing the viewer
+olive green insectoid alien with two antennae and four arms spread out, standing, back view, facing away
+blue-skinned warrior with white hair, gold crown, red trousers, holding a sword pointing down-right, standing, three-quarter view, facing front-right
+round red fire alarm bell with a gold centre and a dark mark on the centre, front view
+golden sphinx with a lion body, feathered wings and a blue and gold striped headdress, sitting, front view, facing the viewer
+tan yarn slug with rosy cheeks and a tapered tail, holding a steel ladle pointing up-left, three-quarter view, facing front-right
+stout dark brown-skinned man with an auburn mullet and turquoise tracksuit, standing feet apart in chunky mint sneakers and white socks, three-quarter view, facing front-left
+carved dark wood throne with a tall pointed back, a maroon velvet cushion and padded back and wide armrests, front view, facing the viewer
+blue kappa in a broad straw hat and straw cape, holding a wooden staff pointing up on the left, front view, facing the viewer
+strongman hero, huge brown-skinned man in an orange and green long coat, landing in a crouch with one fist on the ground, front view, facing the viewer
+armoured super soldier in bulky white and red powered armour, helmet with a silver mirrored visor, holding a heavy machine gun, three-quarter view, facing front-right
+waist-up portrait of a stocky bare-chested man with dark brown skin, short black hair and stubble, arms crossed, front view, facing the viewer
+oyakodon, a dark brown bowl of egg and chicken pieces over rice with a green garnish, top view
+brown ant with six legs and two antennae, three-quarter view, facing front-right
+dark red fox in a blue bucket hat, holding a yellow rubber duck in its front paws, sitting upright, front view, facing the viewer
+green magic circle, round dark green ring with a six-pointed star pattern and leaf shapes, top view
+cream bone six-sided die with black pips, showing a front face and a right face, three-quarter view, brown shading
+rusty grey tin cup with a handle on the right holding green tea with a green sprig and a tea bag hanging down, front view
+water strider, a brown insect with a long body and long thin legs spread out wide, top view
+a black rear-view mirror on a short stalk with a round pivot, front view
+large lime green star fruit, five-pointed with a pale core, front view
+pupusa, a thick round corn flatbread filled with melted cheese, pink pickled cabbage on the side, on a dark plate, front view
+seder plate, a small black plate with green herbs, a boiled egg and a bone, three-quarter view
+oversized slab sword, a thick bronze slab with a round hole in the middle and a leather strap, side view, pointing up-right
+square brown stamp with a perforated cream edge and a dark red dragon emblem, with a second stamp stacked behind it, front view
+white-haired older woman in a red sarafan dress and gold-trimmed kokoshnik, reclining on one elbow with one arm extended, three-quarter view, facing front-right
+overgrown green throne covered in moss and vines, with a high back and rounded armrests, front view, facing the viewer
+adult man with tan skin and a moustache in a straw sombrero and a rainbow-striped serape over white clothes, arms crossed, front view, facing the viewer
+string of holiday lights with two purple frosted bulbs on a dark green wire, white frost on the bulbs, front view
+black ribbed intake manifold with a round opening on the right, three-quarter view, facing front-right
+lanky man with silver hair and a beard in a green apron and a pink tutu, bouncing on a pogo stick, three-quarter view, facing front-right
+broken cream arrow bleeding red, pointing down-right, beside a cracked dark red heart, black outline, front view
+stubby vacuum tube with a rounded black cap, grey glass, red contacts and a dark plastic socket with short pins, front view
+frost axe with an icy blue head with icicles, a bone haft with brown binding, lying horizontally, side view, pointing right
+gnoll with a tan hyena head, grey armour, red scarf and loincloth, steel sword held up beside its head, three-quarter view, facing front-left
+three overlapping pale blue-grey person silhouettes on a dark round badge, front view
+white chess bishop with a gold slit and a pointed top, on a round base, three-quarter view, facing front-left
+brown-skinned man with receding grey hair, burgundy suit and long mint tie, standing with hands in pockets, three-quarter view, facing front-right
+scotch egg, a boiled egg wrapped in sausage meat and golden breadcrumbs, cut in half showing a yellow yolk, front view
+closed gold and red treasure chest with a small crown on the lid and a red gem, three-quarter view, facing front-right
+tarot card showing two golden cups on a pale blue sky and brown ground, tilted right, front view
+zombie soldier in rotting dark green armour holding an axe raised at right, marching, front view, facing the viewer
+superhero costume, muscular bald man in an orange outfit and yellow boots with a flowing yellow scarf, front view, facing the viewer
+grey werewolf with a silver monocle, pointed ears and a curled tail, marching with a potted green cactus, side view, facing left
+crystal sword with a blade of clear faceted crystal, a short bronze guard and an orange wrapped grip, side view, pointing up
+glowing turquoise artifact cube with a worn cracked surface and a ring around its middle, tilted, floating, three-quarter view
+black and white narwhal wearing a green fez with a black tassel and a black bow tie, floating, side view, facing left
+garuda, red bird-man with a golden beak, raised golden wings and a long gold feathered tail, front view, facing the viewer
+bone dice, a cream cube with black pips, three-quarter view
+head and shoulders of a bald old man with heavy eyelids, a long pointed white beard and brown robe, front view, facing the viewer
+risotto, creamy white rice with dark mushrooms, in a white bowl, three-quarter view
+brown baboon with a dark muzzle, a red nose and a pale ruff walking on all fours, three-quarter view, facing front-right
+adult man with a gold headband and white feathers, bead necklace and bare chest, seated on a wooden seat, side view, facing left
+golden orange glossy gumdrop on a beige napkin, three-quarter view
+waist-up green orc woman with a thick dark ponytail, grey iron backplate, pointed shoulder guard and brown belt, three-quarter view, facing back-left
+farmer in a wide straw hat and blue overalls, holding a steel pitchfork with three tines pointing up, front view, facing the viewer
+old woman with grey hair in a white floral robe holding a folding paper fan, front view, facing the viewer
+blue dragon-like horse sleeping curled up with orange and yellow flames around its back, side view, facing right
+small steel shovel with a pointed grey blade and a wooden shaft with a brown handle grip, tilted, side view, pointing down-left
+gold goblet with a cream frosting rim and a short stem, front view
+golden drip, a round golden blob on a thin stem with drips down the sides, front view
+red panda in blue denim overalls with gold buttons, sitting with a grey mallet over its shoulder, striped tail on the right, front view, facing the viewer
+rusty revolver with a wooden grip and a cylinder, side view, pointing right
+ikebana arrangement with green leaves and red flowers in a shallow blue dish, front view
+brown spider with eight legs wearing a big crinkled silver foil cone hat, perched on a dry brown leaf, three-quarter view, facing front-right
+wooden staff with a green gem held in a ring of twisted roots at the top, standing upright, front view
+grey seal with a pale belly and flippers, lying on its belly, side view, facing right
+man with a scar over one eye in a grey hoodie and dark trousers, covering his mouth with a hand, front view, facing the viewer
+snowy white robin in a red baseball cap and yellow rain boots, holding a bamboo fishing rod in its beak, three-quarter view, facing front-left
+steel greatsword with a dark blade, a gold crossguard and a reddish-brown grip, pointing up-right, front view
+sci-fi earpiece with a glossy black rounded body and a curved ear hook arching to the right, white glint on the left, side view
+curved cream horn with a brown leather base and a glossy highlight, side view, tip pointing up-right
+grey steel rectangular baking dish with dark brown soot stains inside, three-quarter view
+red apple with a bite exposing pale yellow flesh on the left, a brown stem and one green leaf angled left, front view
+hand in a blue wool glove making a peace sign, index and middle fingers raised apart, ring and little fingers curled, front view
+sci-fi satellite with a white dish on top, an orange body and two blue solar panels, three-quarter view, floating
+brown wooden wheel with eight spokes and a dark iron rim, front view
+black electronic synthesizer keyboard with a row of pink keys, a green screen and red buttons and knobs, front view
+viking warrior with a brown beard, horned steel helmet, dark brown cloak and steel axe blade pointing right, three-quarter view, facing front-right
+wraith in a purple hooded cloak with glowing cyan eyes in a black hood and a teal lantern held at the lower left, floating, with blue specks at the right, three-quarter view, facing front-left
+blue-grey gargoyle statue with spread wings, crouching, covered in green moss, front view, facing the viewer
+siu mai, a round bowl full of golden siu mai dumplings topped with orange dots, top view
+white pocket music player with green screen, rainbow clip down the left edge and thin cracks, tilted, three-quarter view, facing front-right
+purple cloth-bound spellbook with a gold sun emblem and gold corners, a blue bookmark ribbon, closed, three-quarter view
+town guard in a flared steel helmet, white-bordered blue tabard with a white cross, steel-tipped spear pointing up, front view, facing the viewer
+short sword with a pale cream blade, a bronze crossguard and a brown grip with a round pommel, pointing down-left, side view
+teal laundry detergent jug with a white cap and a pale blue label, a handle on the right, front view
+white lumpy stone chunk with pale grey-blue shading on its left side, three-quarter view
+man in a black frock coat and black top hat with brown boots, standing, back view, head turned right
+small grey desk lamp with a flexible neck, a round base and a bright bulb, three-quarter view, facing front-left
+glass bottle of yellow liquid with a cork and a cream cloth wrapped around it, front view
+geode slice with a dark purple crystal-lined centre and a grey and purple rim, front view
+nettle sprig with a brown stem running diagonally and three green leaves, pointing down-right, side view
+bearded miner in a yellow lamp helmet, brown pack and belted trousers, holding a short iron pickaxe pointing down-right, three-quarter view, facing front-right
+pink axolotl sitting with feathery gills, a small smile and a curled tail, front view, facing the viewer
+shoji screen with a dark wooden frame and white paper panes in a grid, front view
+kadomatsu, two tall green bamboo stalks with pink plum blossoms on a straw rope base, front view
+decorated cream stone jain temple with a golden finial, a carved gate and a stepped base, front view
+pile of black rubber tyres with glossy grey highlights, stacked together, three-quarter view
+tan possum with a cream face and black ears sitting back to back with a grey flying squirrel looking right, side view, facing left
+oval wooden signboard with nails on a short post, front view
+black envelope tied with a gold band and a red wax seal, tilted, front view
+curved steel scimitar with a notched silver blade, a brown grip and a gold hand guard, front view, pointing up-right
+laser tripwire emitter with a tall black steel wall plate, thick beveled housing and a deep red lens, three-quarter view, facing front-right
+fufu, a smooth round white dough ball in red-orange pepper soup in a terracotta bowl, three-quarter view
+green goblin with a red bandana and pointed ears, hurt with one closed eye and an open mouth, white marks on the face, brown loincloth, front view, facing the viewer
+meatloaf slices with gravy and mashed potato on a black grill over glowing coals, front view
+low teal lawn chair with a white frame and tan wooden arms, side view, facing right
+purple kraken, an octopus with a gold laurel wreath, holding a black cup of tea in its tentacles, front view, facing the viewer
+battered gold armoured boot with a thick dark sole, side view, facing right
+round orange baked biscuit with dark brown dots and specks and a darker edge, front view
+loaded baked potato, a brown baked potato with a golden cheese top, on a round wooden board, grey fork at the right, three-quarter view
+black striped tiger with white cheeks and toes, blue snorkel mask and brown violin in its mouth, standing upright, three-quarter view, facing front-right
+dhole, an orange wild dog with a white chest and bushy black-tipped tail swept upward, running, side view, facing right
+cork oak, a small tree with a twisting grey trunk and a flat olive green crown in a round copper pot, front view
+steel heater shield with a pale grey rim, a dark blue face and a gold zigzag lightning bolt, front view
+bald man with a grey moustache in a black tuxedo with a white flower in the lapel, front view, facing the viewer
+taco, a large yellow crisp shell folded around brown beef, melted yellow cheese and red tomato, open side facing left, three-quarter view
+woman in a grey kimono, dark sash and broad straw hat, holding a steel katana pointing down-left, standing, front view, facing the viewer
+town crier, a man with very dark brown wavy shoulder-length hair in a beige coat with gold trim, a black tricorn hat and breeches, standing, back view, facing away
+coconut, a small pile of three round brown coconuts stacked with one on top, front view
+talking drum with a brown wooden body, a cream drum head and a small gold ring, lying on its side, side view, facing right
+brown leather holster holding a pistol with a brown grip at the upper left and a grey barrel at the top right, side view
+ravioli, square stuffed pasta in red tomato sauce, half eaten on a white plate, three-quarter view
+grey sugar glider in a red bow tie, carrying a double burger, standing on its hind legs, three-quarter view, facing front-right
+shovel with a brown rounded iron blade and a long blue wooden handle with a loop grip, side view, pointing down-left
+slender woman with pointed ears and long silver hair, in a flowing forest green gown, playing a small harp, front view, facing the viewer
+cracked broken glass christmas bauble with a dull silver surface and a black hole, gold cap, front view
+shieldmaiden woman with blonde hair, a grey heater shield and a red cape, swinging a steel sword raised upright with a pale arc behind it, side view, facing right
+blue salamander in a rounded steel knight's helmet, tail arcing upward behind a tiny brown bicycle, riding, side view, facing right
+two stacked golden ring donuts with thick cream icing dripping over the top donut, three-quarter view
+red-brown sandstone desert planet chunk with a tall plateau, grey clouds and a small grey moon at the top left, three-quarter view
+woman with blonde hair in a green dirndl dress with a white apron and puffed sleeves, waist-up, three-quarter view, facing front-left
+white armoured giant with a white helmet, spiked grey armour plates and a wooden club, standing, front view, facing the viewer
+golden yellow ladybug beetle with an orange line down the shell, six legs and two antennae, top view
+pair of drop earrings with purple diamond-shaped gems on bronze hooks, front view
+satyr with curled horns, bare chest, red loincloth and goat legs, swinging a wooden staff with its knob pointing up-left, side view, facing right
+black jackal in a white motorcycle helmet, lifting a forepaw with a rainbow lollipop in its mouth, three-quarter view, facing front-right
+purple squid with wide white eyes playing a blue ukulele with a brown neck, three-quarter view, facing front-left
+argonaut, a grey-purple octopus with a pale translucent spiral shell on its back and eight arms, front view, facing the viewer
+archaeologist in a wide-brimmed straw hat and khaki clothes with a backpack, standing, back view, facing away
+small orange open oyster shell with yellow stripes and a white pearl in the middle, front view
+dark navy iron key with a heart-shaped bow and a paper tag hanging from it, pointing down-left, side view
+energy shield projector, a grey metal device with a blue lens pointing right, projecting an orange honeycomb hexagon barrier, side view
+small white west highland terrier with a fluffy face, pointed ears and a raised tail, standing on four legs, front view, facing the viewer
+small oak sapling with a brown trunk and four cream and pale yellow leaves, front view
+bust of a pale slim man with short black hair and a bare chest, head turned slightly left, arms at his sides, three-quarter view
+small red imp with tiny wings, horns and a tail, holding a ball of fire on its right, stalking, three-quarter view, facing front-right
+tall green faceted gem with a yellow-green highlight on its top left, front view
+chocolate brown labrador retriever with a broad head, hanging ears and an upturned tail tip, sitting, three-quarter view, facing front-right
+figure in dark steel armour with a gold visor and belt buckle, standing with a raised glowing blue crystal, front view, facing the viewer
+radioactive slime, a glowing bright green blob with two square yellow eyes and a toothy zigzag mouth, front view, facing the viewer
+hooded battle priest in black chain mail with a spiked mace and a scroll, boot on a rubble pile, front view, facing the viewer
+wooden planter box with white daisies and green leaves, front view
+metal ladle with a pale rim, a bent grey handle and molten metal glowing yellow at the center, three-quarter view, pointing up-right
+stocky firefighter in a yellow coat, yellow trousers and a red helmet, swinging an axe raised in one hand, front view, facing the viewer
+maid in a black dress and white apron holding a feather duster beside an old woman in a brown robe holding a bucket, front view
+gold and white beaded headdress with pearls and a mesh net hanging below, front view
+brown ibex with a cream chest and pink beret, standing on a blue magic carpet with gold trim, three-quarter view, facing front-left
+bust of a slim man with very dark brown skin and a black beard, bare chest, shouting, front view, facing the viewer
+cream candle with a lit purple flame, front view
+wight, a gaunt green undead warrior with glowing blue eyes, grey metal shoulder plates and a brown belt, standing, front view, facing the viewer
+purple imp with red bat wings, red horns and a gold trident, standing, front view, facing the viewer
+red paddle steamer with gold trim, a golden paddle wheel at the right, two red flags and a black funnel, side view, facing left
+elf archer with a purple ponytail, pointed ears and a short magenta cape, holding a wooden bow pointing right, three-quarter view, facing front-right
+olive alligator with pale belly, sitting in a checked deerstalker hat, hugging a wooden-handled pickaxe with gold tip pointing down-right, three-quarter view, facing front-right
+blue tropical cocktail in a glass with a red straw and a yellow fruit slice with a green leaf on the rim, front view
+man with a white beard in a tan trench coat and tall golden rubber boots, holding a garden gnome, front view, facing the viewer
+damaged sci-fi neural headset in dark blue with red and green lights, front view
+adult man with tan skin and short dark hair in a striped poncho, sitting, side view, facing right
+short broken marker pole with a small orange flag, standing in a mound of white snow, front view, flag pointing right
+patched teal rubber duck with an orange beak, grey patches and a black pirate hat with a white skull and crossbones, side view, facing left
+green orc mercenary in mismatched leather and iron armour with a huge two-handed sword on his back, three-quarter view, facing front-right
+dip pen with a slim brown wooden handle and a black nib, pointing down-left, side view
+small white paper contract with a dark skull, faint writing lines and a red ribbon seal, front view
+a costumed hero, a broad-shouldered man with dark brown skin in a violet and white long coat, standing, front view, facing the viewer
+tiny white bantam hen with a red comb, a yellow beak and orange feet, running, side view, facing left
+rune bracelet, a black band with a glowing cyan rune gem, front view
+granola bar, a chocolate chip chewy bar with white icing drizzled in stripes across it, three-quarter view
+old man with a white beard, a red and white checked headscarf and a white robe, front view, facing the viewer
+small round green-skinned skeleton with a big skull and visible ribs, standing, front view, facing the viewer
+sci-fi laser pistol with a blue-grey steel body, a dark grip and a glowing red emitter at the front, three-quarter view, pointing right
+dark grey leather belt buckled into a loop with two brass buckles, one on each side, three-quarter view
+orange martial arts jacket with a wide lapel and tan trim, wide sleeves and soft folds, front view
+gold sun-shaped amulet with pointed rays, a round green emerald in the centre and a loop on top, front view
+brown red panda and a brown aardvark dancing together, twirling, side view, facing each other
+old king with a long white beard, a gold crown and a red cloak, holding a red shield with a gold lion, three-quarter view, facing front-right
+nursemaid, woman with deep brown skin and a black pixie cut in a white dress and cap, hands on hips, three-quarter view, facing front-left
+elephant made of brass gears and cogs with a small red gem on its forehead, resting, side view, facing left
+brown deer-like creature with antlers, a cream chest and small folded bird wings, sitting, three-quarter view, facing front-left
+green gorgon with a mass of snake hair and a coiling tail, three-quarter view, facing front-left
+farmer in a broad straw hat, cream shirt and blue overalls, holding an iron pitchfork pointing up at the right, three-quarter view, facing back-left
+woman with a dark ponytail in a yellow jester hat and grey armour, riding a unicycle holding a flute, three-quarter view, facing front-left
+secretary bird with grey and white plumage, an orange face, a black crest, black wing tips and long orange legs, three-quarter view, facing front-left
+bouillabaisse, orange fish stew with two black mussels and a pink prawn, in a brown wooden bowl, front view
+man in a flat-topped black songkok cap, cream shirt with a shaded neckline and gold-and-black batik sarong, standing, front view, facing the viewer
+airline pilot in a navy uniform with gold shoulder stripes and a gold badge on a navy cap, bust, front view, facing the viewer
+black exclamation mark on a dark grey diamond badge, matte and dim, front view
+falchion, a broad single-edged sword with a pale grey steel blade, green crossguard and a navy grip, pointing up-right, front view
+burl, a round knobbly brown burl growing on a short trunk section with roots, front view
+green wind-up toy robot with a square head, red ears, a key on its side and red feet, scuffed, front view, facing the viewer
+woman with grey hair in a brown fur-lined coat with a white fur hood, standing on a patch of snow, front view, facing the viewer
+adult stocky dwarf with a long red beard, brown leather vest and belt, front view, facing the viewer
+bright yellow school bus with a round roof, side windows, a blue rear window and red rear lights, three-quarter view, facing back-left
+golden crown with a dark navy velvet cap, gold arches, a gold cross on top and blue gems, front view
+currant bush, a dense green bush clipped into a square box shape, three-quarter view
+dark navy shield with a bright yellow lightning bolt and a yellow border, front view
+grey capsule hotel with five tiers of square white-framed doors, a dark ground-level entrance and narrow side windows, three-quarter view, facing front-right
+log, a short cut tree trunk piece with light rings on the end and a branch stub, pointing left, three-quarter view
+bearded ranger in a brown hat and a red cape cheering with one arm raised, sword on his back, front view, facing the viewer
+bounty hunter in battered orange armour with a jetpack and a dark helmet, walking, back view, facing away
+giant wasp with yellow and black armoured stripes, a long stinger and pale wings, side view, facing left
+red candle with gold patterns and a lit orange flame, front view
+pink warthog with two cream tusks carrying a grey and white meerkat in a woven basket on its back, side view, facing left
+small round trampoline with a blue frame, a black mat and a yellow and white checkered safety net, three-quarter view
+bright yellow lightning bolt with an orange shaded edge and a dark outline, front view
+pale blue-green oval egg with a white highlight and a smooth shell, front view
+brown and white spotted dog with floppy ears and a raised tail, paddling through light blue water, three-quarter view, facing front-right
+henna-painted hand, dark brown open hand with a dark round henna pattern on the palm and wrist, fingers pointing up, front view
+red-bearded dwarf in a banded steel helmet, green tunic and brown boots, running with a drawn wooden bow pointing right, side view, facing right
+cream domino tile with dark red pips, one on each half, three-quarter view, lying flat
+yellow fluffy dog lying down chewing a white bone, side view, facing right
+pyramid pile of six glossy amber-brown balls with orange highlights, stacked in rows, front view
+bright orange flame shaped like a speech bubble with a yellow exclamation mark in the middle, front view
+dark red leather spellbook with a golden flame emblem on the cover and gold corner caps, front view
+yellow raincoat with the hood down, buttons and pockets, worn by a wooden mannequin on a stand, front view, facing the viewer
+black-bearded man in a green apron and cream floral shirt carrying a huge yellow cheese wheel, waist-up, side view, facing left
+healing potion, a large round glass bottle with a cork stopper and a pale ring at the neck, red liquid, front view
+rusty iron axe with a wide curved blade on the left and a brown wooden handle, side view, pointing up
+mossy olive green skeleton rib cage with curved ribs around a breastbone and dark gaps between, front view
+weathered folding camp chair with a beige canvas seat and back, a red cord under the seat and brown armrests, three-quarter view, facing front-right
+dark-skinned man with one bare shoulder, standing in a gold, green and red checked kente wrap, three-quarter view from behind, facing back-right
+draft horse, black draft horse with feathered white socks and a red ribbon in its mane, side view, facing left
+elf priest man with light brown skin in yellow and blue robes, kneeling with an orb-topped staff, three-quarter view, facing front-right
+man with black curly hair in an orange hi-vis vest and blue jacket, waving a raised hand, back view, facing away
+man with short black hair in a dark windbreaker and olive trousers, standing, a yellow light on his right side, back view, facing away
+slim magic wand with a gold star on a brown wooden shaft with a gold tip, front view, pointing up
+black chainmail shirt with a round neck and bare armholes, matte, front view
+green grandfather clock with a white round face, gold pendulum and a mossy worn wooden body, front view
+plump woman with golden tan skin, a long brown braid and a navy uniform, crouching and holding a glowing device, side view, facing left
+tan snake with a patterned body lying limp on the ground with its head raised slightly, hurt, side view, facing right
+grey stone sacrificial altar with carved runes and a curved dagger lying on top, three-quarter view, facing front-left
+faded gold airship with a large rounded balloon, a wooden gondola and a lit lantern, ropes under the balloon, three-quarter view, facing front-left
+rolling steel blue ocean wave with a white foam crest, curling over to the right, side view
+man in a white face mask, dark blue shirt and brown trousers, leaning forward on black ice skates with arms spread, side view, facing right
+kitsune, a black and gold fox with a white chest sitting, a fan of black and gold tails behind it, side view, facing left
+warrior in brown clothes with a red scarf lying down on the ground, side view, facing right
+beige safari pith helmet with a round button on top, a pale band and a wide brim, front view
+egg roll with bubbly golden fried crust and a dark round folded end, resting diagonally on a grey plate, three-quarter view
+bundle of lavender with purple flowers on the right and green leaves, tied with string, pointing up-right, side view
+black square-cut gem with grey facets set in a gold octagonal frame, front view
+steel dagger with a broad pale bevel, straight gold crossguard, dark brown grip and rounded gold pommel, side view, pointing up-right
+pale swordsman with a black beard and brown bracers, standing beside a planted steel sword pointing down, front view, facing the viewer
+candy-striped fidget cube with pink and white checks, round cream and red buttons on its faces, three-quarter view
+comet with a round glowing white head and a long pale blue and white tail with three pointed tips, side view, tail pointing down-right
+round glass potion bottle with teal liquid, a cork stopper and a teal fern sprig beside the neck, front view
+old woman with blonde waves in a cream singlet and a gold crown, leaning on an accordion with arms crossed, three-quarter view, facing front-left
+tiny ruined clay winter trapper hut with a snowy roof, a round attic window and a dark doorway, three-quarter view, facing front-left
+round buckler shield of brown wooden planks split in quarters with a grey steel rim and four grey spikes, cracked, front view
+adult person in a long black hooded robe, one arm reaching up, front view, facing the viewer
+stocky balding man in blue denim overalls with a square bib pocket, drinking from a white mug, side view, facing right
+small wooden hut with a steep pointed roof, crossed beams at the peak and double plank doors, front view
+yellow-skinned goblin with brown stripes, long pointed ears and a brown loincloth, standing, front view, facing the viewer
+tan swan with an orange bill and folded brown wing, sitting back to back with a black lynx, side view, swan facing left, lynx right
+glass bottle with a brown cork stopper containing a green leafy sprig, front view
+sci-fi robot arm with pink metal segments, a narrow grey ceiling plate and a dark elbow, side view, two-fingered grey claw pointing down
+scimitar, a curved bone-white sword with a gold hilt, pointing up-right, side view
+elven warrior man with long black hair, scale armour, blue cloak, holding a tall spear and an oval shield, three-quarter view, facing front-left
+elderly woman in a red and yellow jester suit, carrying a vacuum cleaner and a huge wrench, walking, three-quarter view, facing right
+stone well with a red tiled roof and a wooden frame, front view
+round turquoise shield with two crossed swords, an iron rim with spikes around the edge and faded paint, front view
+cast iron radiator with fine cooling fins and a white tank on each side, front view, with a small purple shadow underneath
+jian, a straight double-edged sword with a pale blade, red grip and a gold guard with a red jewel, front view, pointing up-right

@@ -1,0 +1,77 @@
+{
+ "repo": "ThalisAI/solstice-62m-pixel-art",
+ "copy": [
+  "*.py",
+  "config.json",
+  "model_index.json",
+  "configs/*",
+  "scheduler/*",
+  "transformer/*",
+  "prompts/*",
+  "prior_prompts.txt",
+  "tests/*",
+  "docs/*.md",
+  "LICENSE"
+ ],
+ "skip": [
+  "pytorch/*",
+  "onnx/*",
+  "loras/*",
+  "*.safetensors",
+  "*.onnx"
+ ],
+ "images": [
+  "images/logo.png",
+  "images/showcase-d62-1224-everyday.png",
+  "images/showcase-d62-1224-student-20-step.png",
+  "images/gallery-d62-1224-student-20-step.png",
+  "images/architecture-d62-1224.png",
+  "images/architecture-d62-1224.svg",
+  "images/distillation-d62-1224.png",
+  "images/schedule-d62-1224.png",
+  "images/everyday-beta-vs-d62-1224.png",
+  "images/lora-showcase.png",
+  "images/character-lora-krea-strength.png",
+  "images/picture-to-sprite-blocked.png",
+  "images/experiment-srt-spectral.png",
+  "images/experiment-srt-stained-glass.png",
+  "images/prompting-colours-d62-1224.png",
+  "images/prompting-directions-d62-1224.png",
+  "images/prompting-short-d62-1224.png",
+  "images/techniques-doodle.png",
+  "images/techniques-enemy-tiers.png",
+  "images/techniques-equipment.png",
+  "images/techniques-game-jam-kit.png",
+  "images/techniques-idle.gif",
+  "images/techniques-palette.png",
+  "images/techniques-turnaround.png",
+  "images/techniques-walk.gif"
+ ],
+ "local": [],
+ "scrub": [
+  [
+   "\\s*\\((?:docs/research/)?[\\w-]+\\.md section \\d+\\)",
+   ""
+  ],
+  [
+   "; docs/research/[\\w-]+\\.md\\)",
+   ")"
+  ],
+  [
+   "\\(user 20\\d\\d-\\d\\d-\\d\\d: ",
+   "("
+  ],
+  [
+   " \\(user (?:scope, )?20\\d\\d-\\d\\d-\\d\\d\\)",
+   ""
+  ],
+  [
+   " \\(docs: [\\w-]+-20\\d{6}\\)",
+   ""
+  ],
+  [
+   " \\(config/captions/[\\w*.-]+\\)",
+   ""
+  ]
+ ]
+}

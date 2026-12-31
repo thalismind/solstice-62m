@@ -1,0 +1,14 @@
+--- a/benchmark.py
++++ b/benchmark.py
+@@ -389,6 +389,11 @@
+     device = torch.device(args.device)
+     if device.type == "cuda" and device.index is None:
+         device = torch.device("cuda", torch.cuda.current_device())
++    import solstice_hub   # released folders are downloaded when they are not here
++    names = args.models or ["*"]
++    args.model_dir = solstice_hub.folder(args.model_dir, [f"{n}.safetensors" for n in names])
++    if args.onnx_dir:
++        args.onnx_dir = solstice_hub.folder(args.onnx_dir, [f"{n}/{v}.onnx" for n in names for v in ("fp32", "bf16")])
+     models = find_models(args.model_dir, args.models)
+     watch = watch or Watch(device, args.allow_process, args.retries, args.pause, allow_pids=args.allow_pid,
+                            all_gpus=args.all_gpus)

@@ -1,0 +1,31 @@
+--- a/train_lora.py
++++ b/train_lora.py
+@@ -117,6 +117,7 @@
+ if _os.path.dirname(_os.path.abspath(__file__)) not in _sys.path:
+     _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+ import generate as G
++import solstice_hub
+ import solstice_metadata as SM
+ 
+ ROOT = Path(__file__).absolute().parent
+@@ -1724,7 +1725,7 @@
+     if a.checkpoint:
+         if a.model:
+             raise SystemExit("give --model or --checkpoint, not both")
+-        TEACHER = Path(a.checkpoint).resolve()
++        TEACHER = solstice_hub.checkpoint(a.checkpoint).absolute()
+         if not TEACHER.exists():
+             raise SystemExit(f"--checkpoint {a.checkpoint}: no such file")
+         header, _ = SM.read_header(TEACHER)
+@@ -1775,9 +1776,8 @@
+     if local.is_file():
+         return local
+     try:
+-        from huggingface_hub import hf_hub_download
+-        print(f"downloading the {model} teacher from {HF_REPO}", flush=True)
+-        return Path(hf_hub_download(HF_REPO, weights))
++        print(f"fetching the {model} teacher from {HF_REPO} (downloaded once)", flush=True)
++        return solstice_hub.checkpoint(weights)
+     except Exception as e:  # noqa: BLE001
+         raise SystemExit(f"--model {model}: {local} is not there and the download failed ({e}). Fetch {weights} "
+                          f"from {HF_REPO}, or give --checkpoint FILE")

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use Solstice 62M, please cite it as below.
+type: software
+title: "Solstice 62M: a small diffusion transformer for native 32x32 pixel art"
+authors:
+  - name: Thalis AI
+version: "1.0"
+date-released: "2026-12-26"
+license: Apache-2.0
+url: https://huggingface.co/ThalisAI/solstice-62m-pixel-art
+repository-code: https://github.com/thalismind/solstice-62m
+keywords:
+  - pixel art
+  - text-to-image
+  - diffusion transformer
+  - rectified flow

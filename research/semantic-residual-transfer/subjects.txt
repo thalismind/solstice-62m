@@ -1,0 +1,129 @@
+# One subject per line. "*" marks the test subjects, which no predictor is fitted on.
+* teapot
+ship
+fox
+owl
+castle
+* moon
+whale
+mushroom
+city skyline
+skull
+* dragon
+tiger
+lighthouse
+flower
+rocket
+* bicycle
+train
+deer
+mountain
+cat
+* helmet
+alien
+lantern
+lamp
+gate
+* key
+kitchen
+spiral galaxy
+bridge
+satellite
+* shield
+house
+balloon
+starship
+snail
+* comet
+nebula
+bucket
+stamp
+butterfly
+* fence
+apple
+aurora
+television
+turtle
+* telescope
+barrel
+star map
+clock
+scarf
+* car
+bow tie
+goblet
+solar eclipse
+flying saucer
+* space probe
+ladder
+potion bottle
+hammer
+hat
+* radio
+boot
+camera
+mask
+poster
+* lunar rover
+observatory dome
+bell
+bear
+telephone
+* drum
+map
+octopus
+pumpkin
+book
+* table
+meteor
+snowman
+guitar
+bowl
+* asteroid
+tree
+robot
+supernova
+scarecrow
+* tent
+astronaut
+wizard
+sun
+shoe
+* knight
+jukebox
+sofa
+penguin
+umbrella
+* candle
+mirror
+bench
+skateboard
+shop sign
+* bird
+moon base
+cup
+dress
+chest
+* chair
+truck
+armchair
+statue
+box
+* crystal
+tower
+dog
+backpack
+constellation
+* crown
+kite
+space station
+door
+flower pot
+* radio telescope
+fish
+black hole
+sword
+space shuttle
+* ring
+airplane
+throne

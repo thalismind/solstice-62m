@@ -2,11 +2,11 @@
 
 *Part of the [Solstice 62M model card](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). More pages: [docs index](README.md).*
 
-Every option of [`generate.py`](../generate.py), picture and doodle to sprite, palette lock, Sieve redraws, the Safetensors and ONNX file variants, and tilesets. The card's [Quickstart](https://huggingface.co/ThalisAI/solstice-62m-pixel-art#quickstart) has the install and first command; every command here runs from the repository root with the Solstice 62M 1.0 (d62-1224) files.
+Every option of [`generate.py`](../generate.py), picture and doodle to sprite, palette lock, Sieve redraws, the Safetensors and ONNX file variants, and tilesets. The card's [Quickstart](https://huggingface.co/ThalisAI/solstice-62m-pixel-art#quickstart) has the install and first command; every command here runs from the repository root with the Solstice 62M 1.0 (d62-1224) files, which download on first use.
 
 ## Options
 
-[`generate.py`](../generate.py) takes a Safetensors or ONNX file and returns a 32×32 RGBA Pillow image with binary transparency; palette quantization is recommended before use (`--palette` does it while sampling).
+[`generate.py`](../generate.py) takes a Safetensors or ONNX file, either your own or a path in this repository such as `pytorch/d62-1224/teacher.safetensors`, which it downloads if you don't have it. Leave it out for the Turbo 20-step model. It returns a 32×32 RGBA Pillow image with binary transparency; palette quantization is recommended before use (`--palette` does it while sampling).
 
 | Option | What it does |
 |---|---|

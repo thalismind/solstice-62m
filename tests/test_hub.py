@@ -55,6 +55,14 @@ def test_local_files_win(hub, tmp_path):
     assert hub == []
 
 
+def test_a_git_lfs_pointer_is_not_a_checkpoint(hub, tmp_path):
+    """A clone made without git-lfs has small text files where the weights belong."""
+    pointer = tmp_path / "repo" / TURBO
+    pointer.parent.mkdir(parents=True)
+    pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:00\nsize 1\n")
+    assert H.checkpoint(TURBO) == tmp_path / "cache" / TURBO
+
+
 @pytest.mark.parametrize("name", ["model.safetensors", "runs/x/teacher.safetensors", "/data/pytorch/x.safetensors",
                                   "../pytorch/x.safetensors"])
 def test_other_paths_are_left_alone(hub, name):

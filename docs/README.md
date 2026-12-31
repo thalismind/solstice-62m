@@ -64,7 +64,7 @@ In this repository today:
 | [`release_model.py`](../release_model.py) | builds the release files from a run: the Regular model from one EMA save or the mean of several (EMA averaging, with `--min-step` refusing saves from before the decay start), bf16 copies, and weight-only fp8 copies (half the bf16 size; see [fp8 generator files](fp8-generator.md)) |
 | [`export_onnx.py`](../export_onnx.py) | exports the Regular, Guidance and Turbo models to fp32, bf16, bf16w and int8 ONNX, with a parity report against PyTorch. See [ONNX export](fine-tuning.md#onnx-export) |
 | [`solstice_probes.py`](../solstice_probes.py) | the evaluation probes `train_model.py --probes` / `--term-probe` runs during training: colour binding, colour and word-order swaps, clothing and object term swaps, and probe sheets |
-| [`model.py`](../model.py), [`solstice_data.py`](../solstice_data.py), [`solstice_textcache.py`](../solstice_textcache.py), [`solstice_metadata.py`](../solstice_metadata.py) | the model, data, text-cache and file-metadata code the scripts share |
+| [`model.py`](../model.py), [`solstice_data.py`](../solstice_data.py), [`solstice_textcache.py`](../solstice_textcache.py), [`solstice_metadata.py`](../solstice_metadata.py), [`solstice_hub.py`](../solstice_hub.py) | the model, data, text-cache, file-metadata and weight-download code the scripts share |
 
 These are being prepared for release so others can fine-tune and customise Solstice:
 

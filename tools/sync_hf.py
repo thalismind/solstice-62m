@@ -1,7 +1,7 @@
 """Keep the shared files here the same as the model repository's on Hugging Face.
 
 The scripts, tests, configs, prompts and docs live in the model repository (ThalisAI/solstice-62m-pixel-art) and are
-copied one way, from there to here. This repository adds its own files (README, research/, tools/, CI, solstice_hub.py)
+copied one way, from there to here. This repository adds its own files (README, research/, tools/, CI)
 and never sends anything back.
 
     python tools/sync_hf.py check               # offline: were any copied files edited here?
@@ -14,7 +14,7 @@ What changes on the way, all of it set in tools/sync.json:
   - weights, ONNX files and images that are not listed are left out;
   - links in docs/ to files that are not here point to the model repository instead;
   - "scrub" removes notes that only make sense in our own workspace;
-  - tools/patches/ holds the few code changes this repository needs (finding weights on Hugging Face).
+  - tools/patches/ holds code changes that only this repository needs. There are none today.
 
 tools/sync.lock.json records the commit that was copied and a SHA-256 of every file as it was written here.
 """

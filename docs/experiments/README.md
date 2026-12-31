@@ -2,7 +2,7 @@
 
 *Part of the [Solstice 62M model card](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). More pages: [docs index](../README.md).*
 
-Ideas we tried on Solstice 62M, with the results, including the ones that didn't work. These are notes, not features: unless a page says otherwise, the release scripts and the ComfyUI nodes don't support them.
+Ideas we tried on Solstice 62M, with the results, including the ones that didn't work. These are notes, not features: unless a page says otherwise, the release scripts and the ComfyUI nodes don't support them. The code for each one is in the [GitHub repository](https://github.com/thalismind/solstice-62m/tree/main/research).
 
 | Experiment | Question | Result |
 |---|---|---|

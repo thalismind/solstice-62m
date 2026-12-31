@@ -19,7 +19,7 @@ CI runs the same four checks. The full test suite takes about 10 minutes on a de
 The model's home is [Hugging Face](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). The scripts, configs, prompts, docs and most tests are published there first and copied here, one way. These files are only here:
 
 - `README.md`, `CONTRIBUTING.md`, `CITATION.cff`, `requirements*.txt`, `pyproject.toml`, `.github/`
-- `solstice_hub.py`, `tools/`, `research/`, and their tests
+- `tools/`, `research/`, and their tests
 
 You can send a pull request for any file. If it touches a copied file, we make the change on Hugging Face and pull it back, so it isn't lost at the next sync.
 
@@ -34,7 +34,7 @@ python tools/sync_hf.py pull               # copy the newest version, then revie
 ```
 
 - **Links** in the docs that point at files kept on Hugging Face (weights, large images) are rewritten to full URLs.
-- **Differences** live in [`tools/patches/`](tools/patches), one patch per script. Today they make checkpoints optional and download them on first use. After you edit a patched script here, run `python tools/sync_hf.py patch FILE`. If a pull says a patch no longer applies, make the edit again and do the same.
+- **Differences** would live in `tools/patches/`, one patch per script, recorded with `python tools/sync_hf.py patch FILE`. There are none today: the scripts are the same in both places. Prefer fixing the script on Hugging Face.
 - **Weights** are pinned in [`solstice_hub.py`](solstice_hub.py). Change `REVISION` when a release changes the weights.
 
 ## Adding a research project

@@ -40,7 +40,7 @@ uv pip install "huggingface_hub>=0.25" transformers safetensors sentencepiece pi
 python - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download("ThalisAI/solstice-62m-pixel-art", local_dir="solstice", allow_patterns=[
-    "generate.py", "model.py", "train_lora.py", "lora_queue.py", "solstice_metadata.py", "config.json", "model_index.json", "configs/*", "prior_prompts.txt",
+    "generate.py", "model.py", "train_lora.py", "lora_queue.py", "solstice_hub.py", "solstice_metadata.py", "config.json", "model_index.json", "configs/*", "prior_prompts.txt",
     "pytorch/d62-1224/teacher.safetensors"])
 PY
 ```

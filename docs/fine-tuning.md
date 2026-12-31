@@ -34,6 +34,7 @@ Every number here was measured unless it says "estimate", "plan" or "not measure
 | [`--val-frac`, `--val-list`, `--eval-every`, `--patience`](#validation-and-picking-a-step) | a held-out set, its loss every N steps (with a numbered save each time) and early stop [off] |
 | `--text-encoder` | the [text encoders to train on](#train-on-several-text-encoders) [`mixed`: T5Gemma fp8, Prism 60M and Prism 140M]; `t5gemma` for the original encoder alone |
 | [`--compile`](#speed-compile-and-the-text-encoder), `--text-encoder-dtype`, `--text-device`, `--precision` | speed and memory [`off`; `t5gemma` in bf16 on the GPU; bf16 autocast] |
+| [`--epoch-shuffle`, `--caption-mix`, `--caption-forms`, `--text-cache`, `--extend-to`](#large-sets-and-long-runs) | shuffled passes, several wordings per sprite, a disk cache of the encoded captions, and going on while the run still learns [all off] |
 | [`--init-lora`, `--start-step`](#continuing-a-run) | continue a run from a saved LoRA |
 | `--save`, `--save-dtype`, `--numbered-save-dtype` | extra saves at given steps; file dtypes [fp32] |
 | [`--neg-dir`, `--slider-names`, `--slider-range`](#double-ended-sliders) | a double-ended slider |
@@ -140,6 +141,29 @@ python train_lora.py train --model d62-1224 --blocks all+pix --layers cross+pixf
 ### Speed: compile and the text encoder
 
 `--compile reduce-overhead` runs the training step through `torch.compile` with CUDA graphs: about 9× faster per step on the card above, with the same validation loss, after a one-off compile at the start. `--compile default` compiles without CUDA graphs. Validation, saving and the LoRA file are unchanged. Each text encoder runs once at the start to encode every caption and is then unloaded; `--text-device cpu` takes that pass off a small card, and `--text-encoder-dtype fp8` shrinks it when you train on `--text-encoder t5gemma`. `--precision fp32` trains without bf16 autocast.
+
+### Large sets and long runs
+
+Four options, each off by default:
+
+- **`--epoch-shuffle`** goes through the set in shuffled passes: every sprite is seen once before any is seen again. Without it, each batch is drawn at random.
+- **`--caption-mix`** trains each sprite on several wordings of its caption, for example a short one and one with its parts in another order. Put the wordings in a JSONL file with one line per sprite, and give each a share in steps of 0.05. `caption` is the set's own caption.
+
+  ```json
+  {"file": "001.png", "short": "red apple", "shuffled": "front view, red apple with a green leaf"}
+  ```
+
+  With `--epoch-shuffle`, a sprite's wordings rotate from pass to pass; without it, they are drawn at random. Validation always uses the set's own captions.
+- **`--text-cache DIR`** keeps the encoded captions on disk (about 0.3 MB per caption and encoder), so a restart or another run with the same captions skips the text encoders. Any change to the captions or the encoder encodes them again.
+- **`--extend-to N`** lets a run that is still learning go on. At `--steps`, the last three validation losses are compared with the three before them. Training continues to N if their mean is lower and one of them is the lowest so far; otherwise it stops there. It needs the constant schedule, a validation set and at least six evaluations by `--steps`.
+
+```
+python train_lora.py train --data my-sprites --trigger "my style" --val-frac 0.05 --eval-every 250 \
+    --epoch-shuffle --caption-mix "caption=0.75,short=0.15,shuffled=0.1" --caption-forms wordings.jsonl \
+    --text-cache runs/text-cache --steps 3000 --extend-to 10000 --compile reduce-overhead --out runs/my-style
+```
+
+They work for plain and character LoRAs, with or without a prior. `--epoch-shuffle` and `--caption-mix` don't combine with sliders, `--set-batch` or paired data.
 
 ### Continuing a run
 

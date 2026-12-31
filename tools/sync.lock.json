@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "1ea68c7d089aac08cbd59ff4acfd68cc40ff0e33",
+ "revision": "9f9fbcac7c052fd3416e3f9703d7634b9a690078",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -20,7 +20,7 @@
   "docs/experiments/README.md": "1797408d208f1bc256feb5b2652485909da984b351db7b608f5d409c536e2faa",
   "docs/experiments/looped-loras.md": "f1519ecd4bed0a2d0951de0e2ff25a6e7164424180747c08e64197718311c2dc",
   "docs/experiments/semantic-residual-transfer.md": "0b24dfbe5f983b188ca04af42bacf5136ac894569a2ae3e07161f3404ea1f35f",
-  "docs/fine-tuning.md": "902cfc25410c8810060c5270bcb22df560648424f284e8e2951d27b90b8e42fb",
+  "docs/fine-tuning.md": "e2a91483e41837ef43c0a65da3232c191d56bf31ee1caf2872f967a2ee8e58ea",
   "docs/fp8-generator.md": "bed04116f39600734a56a970a876d38728b2485b846da8d406cb591f779de255",
   "docs/gallery.md": "0e02133a4624f5621363ce086604f97574a5438b559e838748c4d82e3d0284b2",
   "docs/how-it-works.md": "981c98634d38f735bfa1d348ab71f4d2516ceb737aa2a9cd5aca628af8bc0af9",
@@ -101,6 +101,7 @@
   "tests/test_train_lora_encoders.py": "56d8a294e0b55613dfa2663ab86cca1d8bc7d0c6c447b2599c46ab7b93ad511c",
   "tests/test_train_lora_hf_dataset.py": "a83c8a8ba221d2c21a9c233ee62dd1e7e28934f80f474adcf7042bc33af91161",
   "tests/test_train_lora_layers.py": "1176902b45ea5605b954b497c7bb638d75e6c5d6e897a8fafc39c99a61e57a8a",
+  "tests/test_train_lora_long_runs.py": "40b157c6a0756ed2bcbb7b8e25bf706e54a2c964b247288b66619cc46de651db",
   "tests/test_train_lora_pairs.py": "252bff7d90e86c69eef7d40c21fbb736a9f4bd5795f7a3dd6a86594d2cb2ca20",
   "tests/test_train_lora_prior_dataset.py": "0e8239b5a13b0b076b06718f7160c2ccaf915e75b362ff18d4a05159995066d5",
   "tests/test_train_lora_reduce.py": "326b06ecc7a53d809f761d009dfcbbf46577ad222ca813a47c7a31c80134b079",
@@ -113,7 +114,7 @@
   "tests/test_train_prism.py": "484b8a522ad37939ad866ebbff8c0cf35b47ec42a1a2c07eeabb466e1fcc714a",
   "tests/toy_distill_config.json": "d4067527146d6596e6148b1c6f4d38f23229fc8645922cafff7500166b975459",
   "tileset.py": "6f01370e686f0741ed96e87472d12a718817c5488569d40eb6352c1fa6f0509e",
-  "train_lora.py": "4b26563fd9254c8d08f666d84904c88f51667308cad10690781fff2936883afa",
+  "train_lora.py": "6ca3e1e6cd3f00036c08813cd4c852f9e516837afadc2676205bb101f3a6bfac",
   "train_model.py": "82839a32578541dc131f316c4045292d2ca84510068ed3428f496d675fd24af3",
   "train_prism.py": "b8ba9d9b6d2cd0e689fe64319dca2936a14435f76af8908c3ea7f3e32fa20ae6",
   "transformer/config.json": "e743af9fa2f2c15aafa90ad8abd7900561df0d6f5d4ca728e48bf648efb1b79c",

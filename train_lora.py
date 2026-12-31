@@ -56,6 +56,17 @@ Sliders (--neg-dir): one adapter trained at +1 on the --data sprites and at -1 o
 base. No trigger is needed; each batch is half plus, half minus sprites of the same subjects with the same noise,
 and the prior is not used (it would run with the adapter off and teach it nothing).
 
+Longer runs on large sets (each is off by default):
+--epoch-shuffle goes through the set in shuffled passes, so every sprite is seen once before any is seen again;
+without it each batch is drawn at random. --caption-mix trains each sprite on several wordings of its caption:
+--caption-forms FILE has one JSON line per sprite, {"file": "001.png", "short": "red apple", "shuffled": "front view,
+red apple"}, and --caption-mix "caption=0.75,short=0.15,shuffled=0.1" gives the shares ("caption" is the set's own
+caption). With --epoch-shuffle a sprite's wordings rotate from pass to pass; without it they are drawn at random.
+Validation always uses the set's own captions. --text-cache DIR keeps the encoded captions on disk, so a restart or
+another run with the same captions skips the text encoders. --extend-to N lets a run that is still learning go on:
+at --steps the last three validation losses are compared with the three before them, and training continues to N
+only when their mean is lower and one of them is the lowest so far.
+
 Data: --data is a folder of PNGs, used as they are, or a pack (pack_32.npz + sprites.jsonl, as build_pack.py writes),
 whose stored pixels are used as they are; --data-ids FILE trains on some of a pack's rows. --reduce-colours merge (or
 despill+merge) trains a PNG folder after the colour preparation the base model's sprites had (solstice_colours.py:
@@ -98,6 +109,7 @@ drawing the 400 prior sprites takes about 2 minutes the first time, and 2,000 st
 import argparse
 import copy
 import gc
+import hashlib
 import json
 import math
 import re
@@ -143,6 +155,7 @@ LEAK_TS = (0.2, 0.4, 0.6, 0.8)
 # training device and that device's default dtype (bf16 on a GPU, fp32 on the CPU)
 TEXT_DEVICE = None
 TEXT_DTYPE = None
+TEXT_CACHE = None   # --text-cache: folder of encoded captions
 # --text-encoder: [(encoder, share of the training rows)], names as in generate.py (generate.TEXT_ENCODERS). The first
 # one also encodes for the evaluations, the drawn priors and scan / sheet / leak / reduce.
 ENCODERS = [("t5gemma", 1.0)]
@@ -197,6 +210,7 @@ def mirror_text(s):
 
 
 # --- adapters ---------------------------------------------------------------------------------------
+PLAN_SEED_OFFSET = 15485863   # --epoch-shuffle and --caption-mix draws, likewise
 ENC_SEED_OFFSET = 104729   # the text encoder draws have their own generator (run seed + this)
 B_SEED_OFFSET = 7919   # --init-b draws B from its own generator (run seed + this), so A's draws are unchanged
 
@@ -1501,6 +1515,89 @@ def draw_encoders(encoders, n, gen, group=1):
                            ).repeat_interleave(group)
 
 
+FORM_SLOTS, FORM_STRIDE = 20, 3   # a sprite's place in the caption mix, and how far it moves on each pass
+
+
+def parse_mix(spec):
+    """--caption-mix NAME=SHARE,...: [(name, share)]; shares in steps of 1/20 that add up to 1."""
+    out = []
+    for part in filter(None, (x.strip() for x in spec.split(","))):
+        name, eq, share = part.partition("=")
+        try:
+            share = float(share)
+        except ValueError:
+            raise SystemExit(f"--caption-mix {part}: write NAME=SHARE, e.g. caption=0.75,short=0.25")
+        if not name.strip() or not share > 0:
+            raise SystemExit(f"--caption-mix {part}: every wording needs a name and a share above 0")
+        if abs(share * FORM_SLOTS - round(share * FORM_SLOTS)) > 1e-6:
+            raise SystemExit(f"--caption-mix {part}: shares go in steps of {1 / FORM_SLOTS:g}")
+        out.append((name.strip(), share))
+    if len({n for n, _ in out}) != len(out):
+        raise SystemExit("--caption-mix: a wording is listed twice")
+    if abs(sum(x for _, x in out) - 1) > 1e-6:
+        raise SystemExit("--caption-mix: the shares must add up to 1")
+    return out
+
+
+def read_forms(path, files, names):
+    """--caption-forms: {name: [text per file]} for every wording in `names`."""
+    rows = {}
+    for line in open(path, encoding="utf-8"):
+        if line.strip():
+            row = json.loads(line)
+            rows[row["file"]] = row
+    bad = [f for f in files if not all(str(rows.get(f, {}).get(n) or "").strip() for n in names)]
+    if bad:
+        raise SystemExit(f"--caption-forms {path}: {len(bad)} training sprites lack {' or '.join(names)}, e.g. {bad[0]}")
+    return {n: [str(rows[f][n]).strip() for f in files] for n in names}
+
+
+def form_of_slot(shares):
+    """The wording (index into `shares`) of each of the FORM_SLOTS slots."""
+    return torch.repeat_interleave(torch.arange(len(shares)), torch.tensor([round(x * FORM_SLOTS) for x in shares]))
+
+
+def epoch_plan(n, steps, rows, gen, shares=(1.0,)):
+    """--epoch-shuffle: (sprite, wording) indexes, [steps, rows] each. The set is gone through in shuffled passes, so
+    no sprite is seen k + 1 times before all are seen k times. Each sprite starts at its own slot of the caption mix
+    and moves on every pass, so it gets every wording in turn and any stretch of the run keeps close to the shares."""
+    phase = torch.randperm(n, generator=gen) % FORM_SLOTS
+    draws = steps * rows
+    idx = torch.cat([torch.randperm(n, generator=gen) for _ in range(-(-draws // n))])[:draws]
+    slot = (phase[idx] + torch.arange(draws) // n * FORM_STRIDE) % FORM_SLOTS
+    return idx.view(steps, rows), form_of_slot(shares)[slot].view(steps, rows)
+
+
+EXTEND_EVALS = 3
+
+
+def still_learning(evals):
+    """--extend-to: is the validation loss still falling? The mean of the last 3 evaluations is below the mean of the
+    3 before them, and one of the last 3 is the lowest of the run."""
+    v = [float(r["val"]) for r in evals]
+    k = EXTEND_EVALS
+    before, last = sum(v[-2 * k:-k]) / k, sum(v[-k:]) / k
+    return dict(extend=last < before and min(v[-k:]) < min(v[:-k]), mean_before=round(before, 6),
+                mean_last=round(last, 6), best_before=min(v[:-k]), best_last=min(v[-k:]))
+
+
+def check_run_options(a, start=0):
+    """--caption-mix, --epoch-shuffle and --extend-to: settings that do not fit together stop before any loading."""
+    if bool(a.caption_mix) != bool(a.caption_forms):
+        raise SystemExit("--caption-mix and --caption-forms go together")
+    if (a.caption_mix or a.epoch_shuffle) and (a.neg_dir or a.set_batch or is_pair_folder(a.data)):
+        raise SystemExit("--caption-mix and --epoch-shuffle do not combine with sliders, --set-batch or paired data")
+    if a.extend_to:
+        if a.extend_to <= a.steps:
+            raise SystemExit(f"--extend-to {a.extend_to} must be above --steps {a.steps}")
+        if schedule_name(a) != "constant":
+            raise SystemExit("--extend-to needs the constant lr schedule: the others finish their decay at --steps")
+        e = a.eval_every
+        if not e or a.steps % e or a.steps // e - start // e < 2 * EXTEND_EVALS:
+            raise SystemExit(f"--extend-to needs --eval-every with at least {2 * EXTEND_EVALS} evaluations, the last "
+                             "one at --steps")
+
+
 class Texts:
     """Every caption encoded once with each frozen text encoder (`encoders`: names; default: the first of ENCODERS).
     The encoders load one at a time and each is freed before the next, so the peak is the largest one's, and none is in
@@ -1515,7 +1612,7 @@ class Texts:
         names = list(encoders or [ENCODERS[0][0]])
         if len(names) > 1:
             self.check(names)
-        self.sets = [self.encode(n, TEXT_DTYPE if len(names) == 1 or n == "t5gemma" else None) for n in names]
+        self.sets = [self.cached(n, TEXT_DTYPE if len(names) == 1 or n == "t5gemma" else None) for n in names]
 
     @staticmethod
     def check(names):
@@ -1526,6 +1623,25 @@ class Texts:
                 G._is_prism(repo, revision)
             except Exception as e:  # noqa: BLE001
                 raise SystemExit(encoder_error(name, e))
+
+    def cached(self, name, dtype):
+        """encode(), through the --text-cache folder when one is set. A file is named by a hash of the encoder and its
+        revision, the dtype, the device type and every caption, so a change in any of them encodes again. An encoder
+        given as a local folder is not cached (its files can change)."""
+        if not TEXT_CACHE or Path(name).exists():
+            return self.encode(name, dtype)
+        device = torch.device(TEXT_DEVICE) if TEXT_DEVICE else torch.device(self.device)
+        key = json.dumps([1, name, G.TEXT_ENCODERS.get(name, (name, None)), dtype, device.type, self.strings])
+        path = Path(TEXT_CACHE) / f"text-{hashlib.sha256(key.encode()).hexdigest()[:32]}.pt"
+        if path.exists():
+            print(f"text encoder {name}: {len(self.strings)} captions read from {path.name}", flush=True)
+            return tuple(torch.load(path, map_location="cpu", weights_only=True, mmap=True))
+        out = self.encode(name, dtype)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(f"{path.name}.{_os.getpid()}.part")
+        torch.save(list(out), part)
+        part.replace(path)
+        return out
 
     def encode(self, name, dtype):
         """(tokens, masks, pools) of self.strings from one encoder, on the CPU; the encoder is freed at the end."""
@@ -1549,7 +1665,8 @@ class Texts:
                 toks.append(torch.where(mask[..., None], hidden, 0.0).half().cpu())
                 masks.append(mask.cpu())
         tok, mask = torch.cat(toks), torch.cat(masks)
-        pool = torch.cat(pools) if pools else tok.float().sum(1) / mask.sum(1).clamp(min=1)[:, None]
+        # (pooled a chunk at a time: fp32 copies of all the tokens at once would need twice their memory again)
+        pool = torch.cat(pools or [x.float().sum(1) / m.sum(1).clamp(min=1)[:, None] for x, m in zip(toks, masks)])
         del enc, batch, hidden
         gc.collect()
         if device.type == "cuda":
@@ -1715,12 +1832,13 @@ def teacher_name(meta):
 
 def use_teacher(a):
     """Point TEACHER, G.CONFIG, BASE and BASE_HASH at --model RELEASE (default d62-1224) or --checkpoint FILE."""
-    global TEACHER, BASE, BASE_HASH, TEXT_DEVICE, TEXT_DTYPE, ENCODERS, PRECISION, SAVE_DTYPE, NUMBERED_DTYPE
+    global TEACHER, BASE, BASE_HASH, TEXT_DEVICE, TEXT_DTYPE, TEXT_CACHE, ENCODERS, PRECISION, SAVE_DTYPE, NUMBERED_DTYPE
     SAVE_DTYPE = getattr(a, "save_dtype", "fp32")
     NUMBERED_DTYPE = getattr(a, "numbered_save_dtype", "fp32")
     PRECISION = getattr(a, "precision", "bf16")
     TEXT_DEVICE = None if getattr(a, "text_device", "auto") == "auto" else a.text_device
     TEXT_DTYPE = getattr(a, "text_encoder_dtype", None)
+    TEXT_CACHE = getattr(a, "text_cache", "") or None
     ENCODERS = choose_encoders(a)
     if a.checkpoint:
         if a.model:
@@ -1800,6 +1918,7 @@ def train(a):
     out.mkdir(parents=True, exist_ok=True)
 
     open_data(a)
+    check_run_options(a)
     pairs = is_pair_folder(a.data)   # doodle -> sprite pairs: image-to-image rows (pair_inputs)
     if pairs:
         if a.neg_dir or a.set_batch or a.consistency:
@@ -1835,6 +1954,8 @@ def train(a):
         seen = set(texts)
         print(f"validation: {len(v_texts)} held-out sprites ({how}); {sum(t in seen for t in v_texts)} of their "
               "captions also occur in the training half", flush=True)
+    elif a.extend_to:
+        raise SystemExit("--extend-to needs a validation set (--val-frac or --val-list)")
     train_files = [files[i] for i in keep] if len(val_idx) else files   # (files keeps every name for --extra-val)
     if len(val_idx):
         rec_flip = [rec_flip[i] for i in keep]
@@ -1869,7 +1990,17 @@ def train(a):
                 r = json.loads(line)
                 alt[r["file"]] = r["caption"].strip()
         extra[name] = [template(alt[files[i]]) for i in val_idx][:a.val_max]
-    text = Texts(caps + caps_m + v_caps + [c for v in extra.values() for c in v], device, [n for n, _ in ENCODERS])
+    # --caption-mix: every wording of each training sprite, and its mirrored text; prior sprites keep their caption
+    mix = parse_mix(a.caption_mix) if a.caption_mix else []
+    forms = read_forms(a.caption_forms, train_files, [n for n, _ in mix if n != "caption"]) if mix else {}
+    form_caps = [[template(with_trigger(a.trigger, c)) for c in forms[n]] + caps[n_set:] if n in forms else caps
+                 for n, _ in mix]
+    form_caps_m = [[template(with_trigger(a.trigger, mirror_text(c))) for c in forms[n]] + caps_m[n_set:]
+                   if n in forms else caps_m for n, _ in mix]
+    for texts_n in forms.values():   # a wording that mentions writing keeps its sprite from being mirrored, as captions do
+        flip_ok[:n_set] = [f and not _NO_FLIP.search(c) for f, c in zip(flip_ok, texts_n)]
+    text = Texts(caps + caps_m + sum(form_caps + form_caps_m, []) + v_caps + [c for v in extra.values() for c in v],
+                 device, [n for n, _ in ENCODERS])
     # several encoders: each training row reads its caption from one of them, drawn at random by share. The draws have
     # their own generator, so the sprites, noise and t are those of a run on one encoder with the same seed.
     enc_gen = torch.Generator()
@@ -1890,6 +2021,9 @@ def train(a):
         print(f"text encoders: {', '.join(f'{x:.0%} {n}' for n, x in ENCODERS)} of the training rows; val and "
               f"train_fixed are on {ENCODERS[0][0]}", flush=True)
     sid, sid_m = text.ids(caps), text.ids(caps_m)
+    if mix:
+        sid_mix, sid_mix_m = (torch.stack([text.ids(c) for c in x]) for x in (form_caps, form_caps_m))
+        print("caption mix: " + ", ".join(f"{x:.0%} {n}" for n, x in mix), flush=True)
     flip_ok = torch.tensor([bool(f) for f in flip_ok])   # --flip 0 gives 0s, and torch.where needs a bool mask
     x0_all = to_x0(images, device)
     if pairs:
@@ -1964,6 +2098,7 @@ def train(a):
         torch.manual_seed(a.seed + start)   # fresh noise / t draws for the continuation
         print(f"warm start from {Path(a.init_lora).name} at step {start}; AdamW state starts fresh, so the lr warms up "
               f"again over {a.warmup} steps", flush=True)
+        check_run_options(a, start)
     model.to(device)
     # --compile: the training step runs the same model through torch.compile (fewer kernel launches per step);
     # adapters, saving and the LoRA file are unchanged. Validation uses the plain model, so only the training batch
@@ -1988,12 +2123,21 @@ def train(a):
                 caption=template(with_trigger(a.trigger, "<caption>")), **(slider_meta(a) if slider else {}),
                 **(dict(rslora="true", rslora_alpha=f"{a.alpha:g}") if a.rslora else {}),
                 **(pair_meta(a) if pairs else {}),
+                **(dict(caption_mix=",".join(f"{n}={x:g}" for n, x in mix)) if mix else {}),
+                **(dict(epoch_shuffle="true") if a.epoch_shuffle else {}),
                 **a.dataset_meta, **getattr(a, "prior_meta", {}))   # hf: datasets: dataset_repo, dataset_revision (the commit trained on)
     n_params = sum(p.numel() for p in params)
     print(f"{len(adapters)} adapted layers, {n_params / 1e6:.2f}M trainable parameters", flush=True)
 
     g = torch.Generator().manual_seed(a.seed + start)   # = the run seed unless continuing
     enc_gen.manual_seed(a.seed + start + ENC_SEED_OFFSET)
+    n_prior = int(round(a.batch * a.prior_frac)) if a.prior_frac > 0 else 0
+    last_step = a.extend_to or a.steps
+    plan_gen = torch.Generator().manual_seed(a.seed + start + PLAN_SEED_OFFSET)
+    if a.epoch_shuffle:
+        plan, plan_form = epoch_plan(n_set, last_step - start, a.batch - n_prior, plan_gen, [x for _, x in mix] or [1.0])
+        print(f"shuffled passes: {(a.steps - start) * (a.batch - n_prior) / n_set:.1f} passes over {n_set} sprites by "
+              f"step {a.steps}", flush=True)
     autocast = dict(device_type="cuda", dtype=torch.bfloat16, enabled=device.type == "cuda" and PRECISION == "bf16")
 
     if len(val_idx):
@@ -2076,7 +2220,7 @@ def train(a):
     losses = []
     clip_with_norm = getattr(torch.nn.utils, "clip_grads_with_norm_", None)
     half, t_half, t_last = start + (a.steps - start) // 2, None, None
-    for step in range(start + 1, a.steps + 1):
+    for step in range(start + 1, last_step + 1):
         if step in (half + 1, a.steps) and device.type == "cuda":
             torch.cuda.synchronize()   # the loop no longer waits for the GPU each step: wait here, for the two clock reads
         if step == half + 1:
@@ -2116,6 +2260,8 @@ def train(a):
                 use_ref = torch.cat([use_ref, torch.zeros(k, dtype=torch.bool, device=device)])
                 ref_x0 = torch.cat([ref_x0, torch.zeros_like(px0)])
             tok, mask, pool = train_text(ids)
+        elif a.epoch_shuffle:   # (the prior rows, first in the batch, are filled in below)
+            pick = torch.cat([torch.zeros(n_prior, dtype=torch.long), plan[step - start - 1]])
         else:
             pick = torch.randint(n_set, (a.batch,), generator=g)
         if a.set_batch:
@@ -2126,7 +2272,12 @@ def train(a):
             pick[:k] = n_set + torch.randint(len(images) - n_set, (k,), generator=g)
         if not slider and not pairs:
             flip = flip_ok[pick] & (torch.rand(a.batch, generator=g) < 0.5)
-            ids = torch.where(flip, sid_m[pick], sid[pick])
+            if mix:
+                form = (torch.cat([torch.zeros(n_prior, dtype=torch.long), plan_form[step - start - 1]]) if a.epoch_shuffle
+                        else form_of_slot([x for _, x in mix])[torch.randint(FORM_SLOTS, (a.batch,), generator=plan_gen)])
+                ids = torch.where(flip, sid_mix_m[form, pick], sid_mix[form, pick])
+            else:
+                ids = torch.where(flip, sid_m[pick], sid[pick])
             ids = torch.where(torch.rand(a.batch, generator=g) < a.p_empty, torch.zeros_like(ids), ids)  # keeps CFG working
             x0 = x0_all[to_device(pick, device)]
             x0 = torch.where(to_device(flip, device)[:, None, None, None], x0.flip(-1), x0)
@@ -2189,6 +2340,15 @@ def train(a):
                           f"stopping at step {step}", flush=True)
                     log.write(json.dumps({"step": step, "stopped": "patience", "best_step": evals[i_best]["step"]}) + "\n")
                     break
+            if a.extend_to and step == a.steps:   # (once: --steps becomes the new end)
+                verdict = still_learning(evals)
+                print(f"--extend-to: {'still learning, going on to step ' + str(last_step) if verdict['extend'] else 'no longer improving, stopping'} "
+                      f"({verdict})", flush=True)
+                log.write(json.dumps({"step": step, "extension": verdict}) + "\n"); log.flush()
+                if not verdict["extend"]:
+                    break
+                meta.update(train_steps=last_step, extended_from=a.steps)
+                a.steps, a.extend_to = last_step, 0
         elif step in a.save:
             save_lora(adapters, out / f"lora_{step:06d}.safetensors", {**meta, "train_steps": step}, NUMBERED_DTYPE)
     save_lora(adapters, out / "lora.safetensors", meta, SAVE_DTYPE)
@@ -2461,6 +2621,17 @@ def main(argv=None):
     t.add_argument("--cooldown-floor", type=float, default=None, help="final lr as a fraction of --lr [cosine and "
                    "hold-decay 0.1, wsd 1/30]")
     t.add_argument("--cooldown-shape", choices=["cosine", "linear"], default="cosine", help="decay curve [cosine]")
+    t.add_argument("--extend-to", type=int, default=0, help="with --eval-every: at --steps, go on to this step if the "
+                   "validation loss is still falling (the mean of the last 3 evaluations is below the 3 before, and one "
+                   "of them is the lowest so far); constant schedule only")
+    t.add_argument("--epoch-shuffle", action="store_true", help="go through the set in shuffled passes, every sprite "
+                   "once per pass, instead of drawing each batch at random")
+    t.add_argument("--caption-forms", default="", help="with --caption-mix: a JSONL file with other wordings of the "
+                   'captions, {"file": "001.png", "short": "...", ...}')
+    t.add_argument("--caption-mix", default="", help='share of the training rows on each wording, e.g. "caption=0.75,'
+                   'short=0.15,shuffled=0.1" (caption: the set\'s own; steps of 0.05, adding up to 1)')
+    t.add_argument("--text-cache", default="", help="folder that keeps the encoded captions, so another run with the "
+                   "same captions and encoders does not encode them again (about 0.3 MB per caption and encoder)")
     t.add_argument("--wd", type=float, default=0.0, help="AdamW weight decay on the adapters (default 0)")
     t.add_argument("--p-empty", type=float, default=0.1, help="share of training captions replaced by the empty "
                    "prompt, which keeps classifier-free guidance working (default 0.1)")

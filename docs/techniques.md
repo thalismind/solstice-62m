@@ -241,6 +241,10 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 ## Experimental: 48 px
 
+![A knight, a cat, a cottage and a pickup truck at 32x32, then at 48x48 drawn direct, with hires fix and with a partial first pass](../images/techniques-48px.png)
+
+*All at the same display size. `direct` draws a new sprite; the other two keep the design of the 32×32 one.*
+
 The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. In ComfyUI, use [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which is newer than Pixel Art Nodes 0.7.0: until the next release, install the pack from GitHub. [Drawing at 48 px](experiments/drawing-at-48px.md) has the test behind it.
 
 ## Native 16 px sprites

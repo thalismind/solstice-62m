@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "6552923d411668d839f54d4c06a59ea6ddfa3fee",
+ "revision": "3b17cd1c3b624a0ec1dddf8f7f6b72b39d592463",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -31,7 +31,7 @@
   "docs/prompting.md": "175c0037ba41d0eb43d47b1a1486d7a91fe2b0ab644ccc28df6611982fbe6c8a",
   "docs/runpod.md": "6c0c600d987c465cc67217da31ee0c803f91bd460b4870746f3c3d572c691431",
   "docs/speed.md": "bb20d6b6b16602a3e640aeb7c86a19e8e32d239807769968e026d26aaed8595d",
-  "docs/techniques.md": "185fbc0c3ba448da86034ad52995bcfcbd1549f8b33b466e3189a8dd91f70640",
+  "docs/techniques.md": "4a08ec54aa52daa415f4158fb8077b4f88027f3bd48101540bbf884f59d18ac2",
   "docs/train-your-own.md": "6cfd33294f1f6c66ca58e9fb8ee57d9a0e382e6661a58d48b861bc50b1dcdac8",
   "docs/training-from-scratch.md": "c7784e336a4c843103cffbcfa485ef34bd8792cdd12e3013ce4291dc9465291f",
   "docs/usage.md": "7d05ec8554f48346a909d73e20c794f5fa9d412714b57b3fb4d58f72c2f3d6bf",
@@ -56,6 +56,7 @@
   "images/schedule-d62-1224.png": "7b8e11e5f166cddf8e34d424367e657e37d6a2265781fed8a207495d95f8d791",
   "images/showcase-d62-1224-everyday.png": "9b7d4b48dfeecf5de725b8d625a0fd7bb6e3261864bc23dbb55a9d41fb99fd4a",
   "images/showcase-d62-1224-student-20-step.png": "c741adba762635bacbc0a92f0802d5484d01c73f0e94147a1918c12c9a54500b",
+  "images/techniques-48px.png": "a3bf59cb06e0649acb1b328454425940906072aa71e9d5c4617bb5e54557182d",
   "images/techniques-doodle.png": "c8ede6f2bb5af80bccaa45ffd7e927865254d870ae5eb03b5f223fb9fd1e1cdf",
   "images/techniques-enemy-tiers.png": "ca217682dc3c4b249eaea4f8f0342303f7c723cf852d424349ef372192aad793",
   "images/techniques-equipment.png": "af73b7ca25f173ec06cc8fee24c21141633961f9d7944785e8f44a2b09f8c248",

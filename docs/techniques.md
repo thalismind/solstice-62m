@@ -234,9 +234,9 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 [Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. It works with the d62-1211 Regular model only; run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
 
-## Experimental: native 16 px sprites
+## Native 16 px sprites
 
-[Solstice 62M 16 px Head](https://huggingface.co/ThalisAI/solstice-62m-head16-experimental) is a small add-on (2.5M parameters) that draws 16×16 sprites straight from text, on the 16 grid with a 1 px outline, around the frozen d62-1211 Regular model. It draws a related sprite, not a copy of the 32 px one, and some come out mirrored. Items, food, buildings and most creatures come out clean; busy shapes speckle and people have no real faces. Run it with `python sample16.py --solstice path/to/solstice-62m --prompt "..."` from that repository. To shrink a sprite you already have, a mechanical reduction is the better tool.
+[Solstice 62M 16 px Head](https://huggingface.co/ThalisAI/solstice-62m-head16) is a small add-on (2.5M parameters) that draws 16×16 sprites straight from text, on the 16 grid with a 1 px outline, around the frozen 1.0 (d62-1224) Regular model. It draws a related sprite, not a copy of the 32 px one, and some come out mirrored. Run it with `python sample16.py --solstice path/to/solstice-62m --prompt "..."` from that repository. To shrink a sprite you already have, a mechanical reduction is the better tool.
 
 ## Browser playground
 

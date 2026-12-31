@@ -47,9 +47,9 @@ six legs, front view", not `crab, red, claws, 1other, solo`.
       transparent background, with no isometric views. For full-frame scenes and backgrounds, use the
       [Scenes and Backgrounds LoRAs](https://huggingface.co/collections/ThalisAI/solstice-loras-scenes-and-backgrounds-6b22fb747d950870b33d897e);
       for tiles, use the [tileset LoRA](https://huggingface.co/ThalisAI/solstice-tileset-lora).
-- [ ] **Other sizes.** The model always draws 32×32. Two experimental heads on top of the frozen 32 px model add other
-      sizes: the [16 px head](https://huggingface.co/ThalisAI/solstice-62m-head16-experimental) draws native 16×16
-      sprites straight from text, and the [64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental)
+- [ ] **Other sizes.** The model always draws 32×32. Two heads on top of the frozen 32 px model add other
+      sizes: the [16 px head](https://huggingface.co/ThalisAI/solstice-62m-head16) draws native 16×16
+      sprites straight from text, and the experimental [64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental)
       redraws the 32 px sprite at 64×64.
 - [ ] **Explicit sexual content.** The nudity in the data is artistic, with no sex acts or explicit sexual scenes.
 

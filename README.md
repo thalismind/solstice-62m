@@ -157,7 +157,7 @@ python -m pytest
 - [Solstice AI Toolkit](https://github.com/thalismind/solstice-ai-toolkit): LoRA training in AI Toolkit.
 - [Prompt Library](https://thalismind.github.io/solstice-prompt-library/), [Embedding Atlas](https://thalismind.github.io/solstice-embedding-atlas/) and [LoRA Atlas](https://thalismind.github.io/solstice-lora-atlas/): explore what the model knows.
 - [Solstice Sieve](https://huggingface.co/ThalisAI/solstice-sieve): scores sprites, for redrawing bad ones with [`generate_sieved.py`](generate_sieved.py).
-- Experimental output heads for other sizes: [16 px](https://huggingface.co/ThalisAI/solstice-62m-head16-experimental) and [64 px](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental).
+- Output heads for other sizes: [16 px](https://huggingface.co/ThalisAI/solstice-62m-head16) and experimental [64 px](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental).
 
 ## Citation
 

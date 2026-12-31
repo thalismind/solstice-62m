@@ -115,7 +115,7 @@ The script exits with status 3 when `review/` is not empty, so a batch script ca
 - **Sieve can be wrong both ways.** It misses some defects and flags some good sprites, and its labels reflect one data set's review rules, which may not be yours. Look at `passed/` as well as `review/` before using the sprites.
 - **Cost.** Each retry draws again only the slots still above the threshold; scoring is a small CNN on the CPU.
 
-More techniques (sliders, style LoRAs, idle loops, walk cycles, turnarounds, equipment swaps), with Regular and Turbo settings for each: [techniques cookbook](techniques.md). There is also an [experimental 64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) that redraws a 32 px sprite at 64×64 (a modest step over a 2× enlargement). An [experimental 16 px head](https://huggingface.co/ThalisAI/solstice-62m-head16-experimental) draws native 16×16 sprites straight from text.
+More techniques (sliders, style LoRAs, idle loops, walk cycles, turnarounds, equipment swaps), with Regular and Turbo settings for each: [techniques cookbook](techniques.md). There is also an [experimental 64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) that redraws a 32 px sprite at 64×64 (a modest step over a 2× enlargement). A [16 px head](https://huggingface.co/ThalisAI/solstice-62m-head16) draws native 16×16 sprites straight from text.
 
 ## Using diffusers
 

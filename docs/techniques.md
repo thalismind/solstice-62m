@@ -42,7 +42,7 @@ python generate.py pytorch/d62-1224/student-20-step.safetensors --palette pico8 
 | `lock`, `scheme`, `snap` | defaults | defaults | defaults (`lock` acts like `snap`) |
 | `guide` | defaults | defaults | `--palette-start 1.0 --palette-strength 0.5`, or the lean is barely visible |
 
-- **Game Boy and two-colour palettes** are matched by tone (`--palette-match auto`, the default): each sprite's light-to-dark range is spread over the palette's, so a red apple reads as a light apple in four greens.
+- **Game Boy and two-colour palettes** are matched by tone (`--palette-match auto`, the default; colours are compared in [OKLab](https://bottosson.github.io/posts/oklab/)): each sprite's light-to-dark range is spread over the palette's, so a red apple reads as a light apple in four greens.
 - **Big palettes** (NES, Endesga 32): `--palette-max-colors 6` keeps the six entries each sprite uses most, which looks cleaner.
 - **Palettes with no black:** `--palette-outline 0.2` keeps dark outlines black.
 - **Limits:** a colour the model draws between two entries can land on the "wrong" one (a dark red dragon can lock to PICO-8 brown, more often on Turbo, which draws some colours a little darker). Dithering (`--palette-dither`, `snap` only) adds speckle at 32 px and is not recommended.
@@ -54,7 +54,7 @@ python generate.py pytorch/d62-1224/student-20-step.safetensors --palette pico8 
 
 *A marker doodle put on the grid, and the sprite drawn from it (Regular model, Doodle LoRA at 0.6, strength 0.7).*
 
-**What it does:** starts from your picture instead of pure noise (image to image), so the sprite keeps its shape, pose and colours but is redrawn clean on the 32×32 grid.
+**What it does:** starts from your picture with noise added instead of from pure noise (image to image, the SDEdit method of [Meng et al. 2021](https://arxiv.org/abs/2108.01073)), so the sprite keeps its shape, pose and colours but is redrawn clean on the 32×32 grid.
 
 ```sh
 python generate.py pytorch/d62-1224/teacher.safetensors --init-image cat-cutout.png --strength 0.7 \
@@ -81,7 +81,7 @@ python generate.py pytorch/d62-1224/teacher.safetensors --init-image cat-cutout.
 
 *The [Light slider](https://huggingface.co/ThalisAI/solstice-light-slider): negative strengths darken, positive lighten; the middle column is the base model.*
 
-**What it does:** one LoRA that moves one property both ways. There is no trigger word: the strength is the control, and 0 is the base model exactly.
+**What it does:** one LoRA that moves one property both ways. There is no trigger word: the strength is the control, and 0 is the base model exactly. One LoRA is trained at + on one end and at - on the other, as Concept Sliders does with image pairs ([Gandikota et al. 2023](https://arxiv.org/abs/2311.12092)).
 
 | Slider | -1 | +1 |
 |---|---|---|
@@ -114,7 +114,7 @@ python generate.py pytorch/d62-1224/student-20-step.safetensors --lora light-sli
 
 *The same twelve captions and seed in every row: the base model on top, then one LoRA per row at strength 1.0 with its trigger in front.*
 
-**What it does:** a LoRA adds one look to any subject. Load it with `--lora`, put its trigger at the start of the prompt, describe the subject as usual.
+**What it does:** a LoRA ([Hu et al. 2021](https://arxiv.org/abs/2106.09685)) adds one look to any subject. Load it with `--lora`, put its trigger at the start of the prompt, describe the subject as usual.
 
 ```sh
 python generate.py pytorch/d62-1224/teacher.safetensors --lora tarot.safetensors --lora-strength 1.0 \
@@ -149,7 +149,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 ![A black cat idle loop: the upper body bobs one pixel and one eye blinks](../images/techniques-idle.gif)
 
-**Pixel Art Idle Animation** turns one sprite into a 2-4 frame loop: a 1 px motion drawn the way pixel artists do it, plus a model redraw of only the part that should move, every frame in the sprite's own colours. `auto` picks the mode from the prompt: `body` (bob and blink), `flame` (torches, campfires), `liquid` (potions), `float` (ghosts, fairies), `sway` (plants). Example workflow: `idle-animation`.
+**Pixel Art Idle Animation** turns one sprite into a 2-4 frame loop: a 1 px motion drawn the way pixel artists do it, plus a model redraw of only the part that should move, every frame in the sprite's own colours. The blink is an edit with FlowEdit ([Kulikov et al. 2024](https://arxiv.org/abs/2412.08629)). `auto` picks the mode from the prompt: `body` (bob and blink), `flame` (torches, campfires), `liquid` (potions), `float` (ghosts, fairies), `sway` (plants). Example workflow: `idle-animation`.
 
 - **Turbo:** squash, float, flame, liquid and sway work on every Turbo model with the defaults. The blink is weaker: set `blink_strength` 1.0, and on Turbo 5-step and up guidance 8 closes the eyes much more often; on Turbo 2-step it is unreliable.
 - **Limits:** no silhouette changes (no wing flaps); helmets without visible eyes blink little or nothing.
@@ -167,7 +167,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 ![A knight in silver armour with a red cape drawn from the front, both sides, the back and three-quarter](../images/techniques-turnaround.png)
 
-**Pixel Art Turnaround** draws front, left, right, back and three-quarter views of one character: the front first, then every view from the same seed with only the view words changed, while attending to the front sprite so its colours and details carry over (the back keeps the cape). Connect your own sprite to `front` to turn an existing one. Example workflow: `turnaround`.
+**Pixel Art Turnaround** draws front, left, right, back and three-quarter views of one character: the front first, then every view from the same seed with only the view words changed, while attending to the front sprite so its colours and details carry over (the back keeps the cape). Attending to a reference this way is adapted from the shared attention of StyleAligned ([Hertz et al. 2024](https://arxiv.org/abs/2312.02133)). Connect your own sprite to `front` to turn an existing one. Example workflow: `turnaround`.
 
 - **Turbo:** 20-, 10- and 5-step work with the defaults. On 2-step only one step falls inside the reference window, so the views are close to "same seed only".
 - **Limits:** size is not held between views; backs sometimes get a face; if a view comes out wrong, reroll just that view (`reroll` `back: 1`).
@@ -176,17 +176,17 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 ![A knight with a sword; with a battle axe; his helmet alone; bareheaded; the helmet layered back on](../images/techniques-equipment.png)
 
-**Pixel Art Item Mask** finds where an item is by comparing two captions ("holding a sword" against "holding a battle axe"); **Pixel Art Inpaint** redraws only those pixels; **Pixel Art Item Extract** cuts an item out and completes it as its own sprite; **Pixel Art Paper Doll** layers it back on. Example workflow: `equipment-swap`.
+**Pixel Art Item Mask** finds where an item is by comparing two captions ("holding a sword" against "holding a battle axe"), the mask step of DiffEdit ([Couairon et al. 2022](https://arxiv.org/abs/2210.11427)); **Pixel Art Inpaint** redraws only those pixels, with the repeated steps of RePaint ([Lugmayr et al. 2022](https://arxiv.org/abs/2201.09865)); **Pixel Art Item Extract** cuts an item out and completes it as its own sprite; **Pixel Art Paper Doll** layers it back on. Example workflow: `equipment-swap`.
 
 - **Turbo:** same settings and results on 20-, 10- and 5-step; 2-step leaves stray blobs more often.
 - **Limits:** recolours and weapon swaps are reliable; new hats on bare heads are weak; held weapons come back when removed; thin items (staff, whip) extract poorly.
-- **Related:** **Pixel Art Edit** redraws a whole sprite with a new prompt ("..., wearing a long red cape"). On Turbo its `rf_inversion` mode needs fewer pulled steps (`eta_steps` 2-3 on 20-step, 1-3 on 10-step, 1 on 5-step; on 2-step use FlowEdit), and `sdedit` needs about 0.15 more strength, as in image to image.
+- **Related:** **Pixel Art Edit** redraws a whole sprite with a new prompt ("..., wearing a long red cape"). On Turbo its `rf_inversion` mode ([Rout et al. 2024](https://arxiv.org/abs/2410.10792)) needs fewer pulled steps (`eta_steps` 2-3 on 20-step, 1-3 on 10-step, 1 on 5-step; on 2-step use [FlowEdit](https://arxiv.org/abs/2412.08629)), and `sdedit` needs about 0.15 more strength, as in image to image.
 
 ### Enemy tiers
 
 ![A green slime with flames in green, blue, red, purple and gold tiers](../images/techniques-enemy-tiers.png)
 
-**Pixel Art Enemy Tiers** makes the classic RPG palette tiers of one monster: the main hue is turned to each tier's hue with the shading ramp kept, outlines and eyes unchanged, and an optional effect (flames, aura) drawn around it. Without a model it is pure image processing and needs no GPU; with one, `refine` 0.5 redraws a 4 px ring around the body with the effect. Example workflow: `enemy-tiers`.
+**Pixel Art Enemy Tiers** makes the classic RPG palette tiers of one monster: the main hue is turned to each tier's hue (in [OKLab](https://bottosson.github.io/posts/oklab/)) with the shading ramp kept, outlines and eyes unchanged, and an optional effect (flames, aura) drawn around it. Without a model it is pure image processing and needs no GPU; with one, `refine` 0.5 redraws a 4 px ring around the body with the effect. Example workflow: `enemy-tiers`.
 
 - **Turbo:** the recolour does not use the model. The `refine` ring is tested on the Regular model only.
 
@@ -197,6 +197,8 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 *The green dragon is the source. Each of the others is the first seed for its colour, on Turbo 20-step.*
 
 **Pixel Art Shading Guide** keeps a finished sprite's outline and its light and dark, and a new prompt gives the colour. It works on a sprite you just drew or on your own PNG with a transparent background, and costs the same as a normal draw. Example workflow: `recolour`. The node is newer than Pixel Art Nodes 0.6.1: until the next release, install the pack from [GitHub](https://github.com/thalismind/comfyui-pixel-art-nodes).
+
+**How it works:** at each step the guide resets the outline and moves the brightness toward the source's, and leaves the colour to the prompt. It is adapted from Factorized Diffusion ([Geng, Park and Owens 2024](https://arxiv.org/abs/2404.11615)), which splits a picture into parts such as grey and colour and can hold one part while a prompt draws the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#recolour-a-sprite-with-a-prompt).
 
 - **Prompt:** `<new colour> <subject>, <view>`, such as "red dragon with spread wings, side view". Put the new colour first and leave the old one out.
 - **Start with:** the defaults (`strength` 0.7, `match_brightness` on), and four seeds to pick from.
@@ -212,6 +214,8 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 *The brown owl is the source. Each of the others is the first seed for its material, on Turbo 20-step.*
 
 **Pixel Art Structure Guide** with a finished sprite on its `source` input keeps the shape and the dark outline, and the prompt fills it with another material. Your own PNG works here too. Example workflow: `retexture`. The `source` input is also newer than 0.6.1.
+
+**How it works:** at each step the guide resets the silhouette and the dark edge pixels to the source's, and the prompt draws everything inside. This is our own guide, not Factorized Diffusion. It shares one idea with [that paper](https://arxiv.org/abs/2404.11615): hold a known part and let the prompt draw the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#retexture-a-sprite).
 
 - **Prompt:** `<subject> made of <material>, <view>`, such as "owl made of ice, front view". Always name the subject, or its features are lost.
 - **Start with:** `shape` `mask`, `strength` 1, `t_end` 0.2 and `exact` **on** (it is off by default), and four seeds to pick from.
@@ -232,7 +236,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 ## Experimental: 64 px cascade
 
-[Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. It works with the d62-1211 Regular model only; run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
+[Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. Holding the coarse part of the picture to the 32 px sprite is close to the idea of ILVR ([Choi et al. 2021](https://arxiv.org/abs/2108.02938)). It works with the d62-1211 Regular model only; run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
 
 ## Native 16 px sprites
 

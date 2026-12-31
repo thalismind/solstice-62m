@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "9f9fbcac7c052fd3416e3f9703d7634b9a690078",
+ "revision": "16fe574a2e53bbbd23477ce1ef56667b8d7d028f",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -29,7 +29,7 @@
   "docs/prompting.md": "175c0037ba41d0eb43d47b1a1486d7a91fe2b0ab644ccc28df6611982fbe6c8a",
   "docs/runpod.md": "6c0c600d987c465cc67217da31ee0c803f91bd460b4870746f3c3d572c691431",
   "docs/speed.md": "bb20d6b6b16602a3e640aeb7c86a19e8e32d239807769968e026d26aaed8595d",
-  "docs/techniques.md": "829c82979af04361aeb011edc4c80fdd7b5bec8c20dfaf58c037be6178bcfeae",
+  "docs/techniques.md": "8fad01694ec490f4386b5cea0af3fe052d7f72c8d36738a27226f1661689a1e7",
   "docs/train-your-own.md": "6cfd33294f1f6c66ca58e9fb8ee57d9a0e382e6661a58d48b861bc50b1dcdac8",
   "docs/training-from-scratch.md": "c7784e336a4c843103cffbcfa485ef34bd8792cdd12e3013ce4291dc9465291f",
   "docs/usage.md": "7d05ec8554f48346a909d73e20c794f5fa9d412714b57b3fb4d58f72c2f3d6bf",

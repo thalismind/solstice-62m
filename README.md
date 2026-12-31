@@ -128,7 +128,7 @@ Experiments on the public weights, with their code. Results that didn't work are
 | Project | Question | Result |
 |---|---|---|
 | [Semantic residual transfer](research/semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
-| [Looped LoRAs](research/looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | Not so far. Better on one LoRA of four, mostly from faster learning; still being tested |
+| [Looped LoRAs](research/looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
 
 ## Code map
 

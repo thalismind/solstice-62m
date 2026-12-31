@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "76d5c8c2ea0eb10077e7f9512fe18222371173ec",
+ "revision": "b67a868ba8b4ab3c65ce77bf97950b6ed9e454a4",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -17,8 +17,8 @@
   "docs/coming-from-other-models.md": "ef1710467b3c3e0779b3fdc9667c69cd9e089fdf49a5df4b9488de84fdbd95f6",
   "docs/dataset.md": "8db69b85d5b6c15638c5a59fb5597c79a2928225d6e9deb2c5a0cccdf561b68c",
   "docs/evaluation.md": "99f13561bf119d8bf508226ee311769af0f39fb39be4c84db5ae1d8baed5bc64",
-  "docs/experiments/README.md": "ccd254192a6e8d28bc209a4d824377afafae82f60bdd1e46871c80e87916f82c",
-  "docs/experiments/looped-loras.md": "94e6610e6b7b832abee0dcfd3bf6ab093d0c4d2935cb159b2c182bb3e5c9fe6e",
+  "docs/experiments/README.md": "1797408d208f1bc256feb5b2652485909da984b351db7b608f5d409c536e2faa",
+  "docs/experiments/looped-loras.md": "f1519ecd4bed0a2d0951de0e2ff25a6e7164424180747c08e64197718311c2dc",
   "docs/experiments/semantic-residual-transfer.md": "0b24dfbe5f983b188ca04af42bacf5136ac894569a2ae3e07161f3404ea1f35f",
   "docs/fine-tuning.md": "902cfc25410c8810060c5270bcb22df560648424f284e8e2951d27b90b8e42fb",
   "docs/fp8-generator.md": "bed04116f39600734a56a970a876d38728b2485b846da8d406cb591f779de255",

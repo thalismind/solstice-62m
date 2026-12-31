@@ -7,4 +7,4 @@ Ideas we tried on Solstice 62M, with the results, including the ones that didn't
 | Experiment | Question | Result |
 |---|---|---|
 | [Semantic residual transfer](semantic-residual-transfer.md) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
-| [Looped LoRAs](looped-loras.md) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | Not so far. Better on one LoRA of four, mostly from faster learning; still being tested |
+| [Looped LoRAs](looped-loras.md) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |

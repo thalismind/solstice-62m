@@ -10,7 +10,7 @@
 | `gates` | one multiplier for each LoRA direction, `Wx + s B(g_l * Ax)` |
 | `embeddings` | an ordinary LoRA, plus a change to the model's own vector for that pass |
 
-**Result.** Train an ordinary LoRA. On two of four LoRAs every looped version was worse than the plain one, on one it was a tie, and on one a looped version was 4% better, mostly because it learned faster. These are single-seed results, and some tests are still running. All numbers: [the results page](../../docs/experiments/looped-loras.md).
+**Result.** Train an ordinary LoRA. On four LoRAs, no looped version beat an ordinary one that got the same extra training or the same number of weights. We also tested a separate LoRA for each pass, which isn't in this code: a rank 32 LoRA of similar size matched it. All numbers: [the results page](../../docs/experiments/looped-loras.md).
 
 ## How to run
 

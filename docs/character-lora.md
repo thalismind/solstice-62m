@@ -271,7 +271,7 @@ These numbers describe the original runs. Some linked cards now show retrained v
 
 - **The first four runs landed at 1,750-2,000 steps** (the fifteen later sets of 132-224 sprites were picked at 750-1,250, where later saves drifted more without looking better), far later than the 300-400 of a 20-sprite set. Saves from 750 on already look alike; pick on a fixed-seed sheet.
 - **Going further did not help.** Continuing 2B from 2,000 to 3,000 steps left validation flat (0.074 to 0.073), changed nothing on the sheet and raised drift from 4.6% to 6.0%.
-- **Use strength 1.0.** At 0.5, 2B and Lucy are barely the character.
+- **Use strength 0.9 to 1.0.** At 0.5, 2B and Lucy are barely the character. [Which characters need 1.0](techniques.md#characters-and-portraits).
 - **Name the outfit in the prompt.** The LoRA learns the face and hair and takes the clothing from the prompt; new outfits and actions (a raincoat, a winter coat, reading, holding a sword or a lantern) work.
 - **A prompt that describes the character's look without the name picks up the character.** Unrelated subjects stay close to the base model, with stray pixels beside one or two.
 

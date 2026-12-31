@@ -137,7 +137,7 @@ Every style, poster, scene, holiday and subject LoRA, with its trigger, strength
 
 ## Characters and portraits
 
-**What it does:** a character LoRA draws one recognisable character (or a small cast) from its name; the Portrait LoRA draws busts (head and shoulders) with an expression and a direction. Load it with `--lora` and put the trigger in the prompt; use the strength in the table (each card gives its range) on the Regular model. For the recipes see [Character LoRAs](character-lora.md).
+**What it does:** a character LoRA draws one recognisable character (or a small cast) from its name; the Portrait LoRA draws busts (head and shoulders) with an expression and a direction. Load it with `--lora` and put the trigger in the prompt. **Use a character LoRA at strength 0.9 to 1.0:** in a blind test of the released characters, both ends drew the right character and outfit about equally often (Turbo 20-step, Prism 60M). 0.9 follows a new hair colour more often. Keep Scooby-Doo, Yae Miko, Bulbasaur and Karlach at 1.0, because they lose their look below it. For the recipes see [Character LoRAs](character-lora.md).
 
 Every character LoRA is in the [Characters collection](https://huggingface.co/collections/ThalisAI/solstice-loras-characters-6b22fcce621ad018fb2c5742), and the Portrait LoRA is in [Tools and Sliders](https://huggingface.co/collections/ThalisAI/solstice-loras-tools-and-sliders-6b22fb77bd31ee27b1f27e9c). Each card lists its trigger names and outfits. Framing words: `portrait` (face only), `bust` (head and shoulders), `waist-up` and `full body`.
 

@@ -135,7 +135,7 @@ We chose the cut-offs. An overlap of 0.85 or 0.95 instead gives the same result 
 ## Not tested
 
 - Success rates on art that Solstice didn't draw. We only checked those by eye, and they look right.
-- Other LoRAs together with either method, the 16 and 64 px heads, and 48 px canvases.
+- LoRAs together with either method, the 16 and 64 px heads, and 48 px canvases.
 - Recolouring a single part this way.
 
 ## Try it

@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "3b17cd1c3b624a0ec1dddf8f7f6b72b39d592463",
+ "revision": "987506dd44083884d08114c2deb684e0a9ccb8b8",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -20,7 +20,7 @@
   "docs/experiments/README.md": "6a830a5250b95da4be42b8c33fa42ed9a998bbb1cf5310e017ee1ede4714603a",
   "docs/experiments/drawing-at-48px.md": "a78da0ae101ccce270459324ba0cb3f24af5d5ab3cf2c45dde550440f7f7a6aa",
   "docs/experiments/looped-loras.md": "f1519ecd4bed0a2d0951de0e2ff25a6e7164424180747c08e64197718311c2dc",
-  "docs/experiments/recolour-retexture.md": "5b5dccc5c5bb39695a6d27772a211d9a1a09ff43d2530ed39533f5349546435b",
+  "docs/experiments/recolour-retexture.md": "b1159a3af81abb2bc4fe93ac6f162514400cab41826d794ef5416837bfca799c",
   "docs/experiments/semantic-residual-transfer.md": "0b24dfbe5f983b188ca04af42bacf5136ac894569a2ae3e07161f3404ea1f35f",
   "docs/fine-tuning.md": "e2a91483e41837ef43c0a65da3232c191d56bf31ee1caf2872f967a2ee8e58ea",
   "docs/fp8-generator.md": "bed04116f39600734a56a970a876d38728b2485b846da8d406cb591f779de255",

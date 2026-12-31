@@ -67,6 +67,12 @@ another run with the same captions skips the text encoders. --extend-to N lets a
 at --steps the last three validation losses are compared with the three before them, and training continues to N
 only when their mean is lower and one of them is the lowest so far.
 
+Experimental (both off by default): --score-images measures the loss of every training sprite at the start, every
+--score-every steps and at the end, and writes a report that flags likely wrong captions, stuck images, odd ones out and
+exact copies. It reports only: no sprite is dropped and no caption changed, and the training is the same as without it.
+--adaptive-repeats adds hard example mining: after each scoring the sprites with the highest loss are shown more often until the next
+one, 1 to 3 times as often as the others by default. The number of steps stays the same.
+
 Data: --data is a folder of PNGs, used as they are, or a pack (pack_32.npz + sprites.jsonl, as build_pack.py writes),
 whose stored pixels are used as they are; --data-ids FILE trains on some of a pack's rows. --reduce-colours merge (or
 despill+merge) trains a PNG folder after the colour preparation the base model's sprites had (solstice_colours.py:
@@ -114,6 +120,7 @@ import json
 import math
 import re
 import time
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -211,6 +218,7 @@ def mirror_text(s):
 
 # --- adapters ---------------------------------------------------------------------------------------
 PLAN_SEED_OFFSET = 15485863   # --epoch-shuffle and --caption-mix draws, likewise
+REPEAT_SEED_OFFSET = 32452843   # --adaptive-repeats: where each sprite's extra views fall, likewise
 ENC_SEED_OFFSET = 104729   # the text encoder draws have their own generator (run seed + this)
 B_SEED_OFFSET = 7919   # --init-b draws B from its own generator (run seed + this), so A's draws are unchanged
 
@@ -1412,6 +1420,271 @@ def fixed_eval(model, text, x0s, ids_, device, by_t=False, sign=None):
     return tot / n
 
 
+def score_images(model, text, ids, x0s, names, levels, draws, device, sign=None, batch=256):
+    """The loss of every sprite on its own (the training loss, without self-conditioning or caption dropout), [n, levels,
+    draws]. The noise is seeded by the sprite's name, the level and the draw, so a sprite meets the same noise at every
+    scoring, with every caption and in every set, and no other random draw moves. sign: as in fixed_eval."""
+    autocast = dict(device_type="cuda", dtype=torch.bfloat16, enabled=device.type == "cuda" and PRECISION == "bf16")
+    out = torch.zeros(len(ids), len(levels), draws)
+    with torch.no_grad():
+        for i in range(0, len(ids), batch):
+            xb, part = x0s[i:i + batch], names[i:i + batch]
+            tok, mask, pool = text.get(ids[i:i + batch])
+            if sign is not None:
+                set_sign(model, torch.full((len(xb),), float(sign), device=device))
+            for j, level in enumerate(levels):
+                for d in range(draws):
+                    eps = torch.stack([torch.randn(xb.shape[1:], generator=torch.Generator().manual_seed(
+                        zlib.crc32(f"{n}|{level:g}|{d}".encode()))) for n in part]).to(device)
+                    t = torch.full((len(xb),), float(level), device=device)
+                    tt = t[:, None, None, None]
+                    xt = (1 - tt) * xb + tt * eps
+                    with torch.autocast(**autocast):
+                        v = model(xt, t, pool, tok, mask, sc=torch.zeros_like(xt))
+                    out[i:i + len(xb), j, d] = (loss_weights(xb) * (v.float() - (eps - xb)) ** 2).mean((1, 2, 3)).cpu()
+    if sign is not None:
+        set_sign(model, None)
+    return out.numpy()
+
+
+def image_detail(rgba):
+    """What makes a sprite's loss high however well it is learned: [n, 4] = 1, log colours, log edges, opaque share."""
+    opaque = rgba[..., 3] > 127
+    colours = [len(np.unique(x[m][:, :3], axis=0)) for x, m in zip(rgba, opaque)]
+    grey = (rgba[..., :3].astype(np.float64) @ [0.299, 0.587, 0.114]) * opaque
+    edges = np.abs(np.diff(grey, axis=1)).mean((1, 2)) + np.abs(np.diff(grey, axis=2)).mean((1, 2))
+    return np.stack([np.ones(len(rgba)), np.log1p(colours), np.log1p(edges), opaque.mean((1, 2))], 1)
+
+
+def beyond_detail(loss, detail):
+    """log loss minus what the sprite's detail predicts (a least-squares fit over the set): above 0 = harder than
+    sprites as detailed."""
+    y = np.log(loss)
+    return y - detail @ np.linalg.lstsq(detail, y, rcond=None)[0]
+
+
+def exact_copies(rgba):
+    """{index: [indexes with the same pixels, mirrored or not]} for sprites that occur more than once."""
+    px = np.where(rgba[..., 3:] > 127, rgba, 0)
+    groups = {}
+    for i, x in enumerate(px):
+        groups.setdefault(min(x.tobytes(), x[:, ::-1].tobytes()), []).append(i)
+    return {i: [j for j in g if j != i] for g in groups.values() if len(g) > 1 for i in g}
+
+
+def caption_reference(trigger, texts):
+    """What a caption is compared with: the trigger alone, or without one the first words every caption shares (often a
+    character's name). "" when there are none: then the empty prompt."""
+    if trigger:
+        return trigger
+    rows = [t.split(", ") for t in texts]
+    k = 0
+    while all(len(r) > k + 1 and r[k] == rows[0][k] for r in rows):
+        k += 1
+    return ", ".join(rows[0][:k])
+
+
+FLAGS = {   # flag: (what it means, what to do)
+    "wrong-caption": ("the caption helps less than the others do, compared with the trigger alone",
+                      "check the caption against the image"),
+    "stuck-image": ("the loss fell less than for the others, though the caption fits and the base did not already draw it",
+                    "look at it; similar images may help"),
+    "already-known": ("the base model already draws it well, so it hardly changes", "nothing"),
+    "odd-one-out": ("harder for the base model than images with as much detail", "look for damage or a different style"),
+    "exact-duplicate": ("the same pixels, or a mirrored copy, occur more than once", "count the copies together"),
+}
+
+
+def image_flags(now, ref, base, detail, share=0.05, trained=True):
+    """{flag: bool [n]} from the losses [n] now, with the reference caption, and on the base model. The cut-offs are
+    ranks: the worst `share` of the set, or the outer fifth on both counts for already-known. So a clean set has flags
+    too, and every one is a suggestion. trained=False (the base model itself): no stuck-image, no already-known."""
+    n = len(now)
+    k = max(1, round(share * n))
+
+    def worst(x):
+        out = np.zeros(n, bool)
+        out[np.argsort(-x, kind="stable")[:k]] = True
+        return out
+    out = {"wrong-caption": worst(np.log(now / ref)), "odd-one-out": worst(beyond_detail(base, detail))}
+    if trained:
+        change, easy = np.log(now / base), beyond_detail(base, detail)
+        out["already-known"] = (easy <= np.quantile(easy, 0.2)) & (change >= np.quantile(change, 0.8))
+        out["stuck-image"] = worst(change) & ~out["wrong-caption"] & ~out["already-known"]
+    return out
+
+
+def repeat_range(spec):
+    """--adaptive-repeats "1-3" or "3" -> (1, 3)."""
+    m = re.fullmatch(r"(?:(\d+)-)?(\d+)", spec.strip())
+    lo, hi = (int(m[1] or 1), int(m[2])) if m else (0, 0)
+    if not 1 <= lo < hi:
+        raise SystemExit(f"--adaptive-repeats {spec}: write LOW-HIGH in whole numbers from 1 up, e.g. 1-3")
+    return lo, hi
+
+
+def next_bands(rank_by, bands, last, held):
+    """The band of each sprite until the next scoring, 0 (fewest repeats) to bands - 1: equal shares of the set by
+    rank_by, highest on top, at most one band away from the last one. held sprites (wrong-caption) go to band 0."""
+    out = np.zeros(len(rank_by), int)
+    free = np.flatnonzero(~held)
+    order = free[np.argsort(rank_by[free], kind="stable")]
+    out[order] = np.arange(len(order)) * bands // max(1, len(order))
+    out = np.clip(out, last - 1, last + 1)
+    out[held] = 0
+    return out
+
+
+def repeat_plan(repeats, owed, steps, rows, gen):
+    """Sprite indexes [steps, rows] for the steps until the next scoring, each sprite's share of the views in proportion
+    to its repeats and its views spread evenly over the stretch. owed [n]: fractions of a view carried between stretches.
+    Returns (plan, the new owed). No sprite is twice in a batch when that can be avoided."""
+    draws = steps * rows
+    want = repeats / repeats.sum() * draws + owed
+    views = np.floor(want).clip(min=0).astype(int)
+    left = draws - views.sum()   # (below 0 only by rounding: then the largest overdraws give one back)
+    order = np.argsort(-(want - views), kind="stable")
+    if left > 0:
+        views[order[:left]] += 1
+    elif left < 0:
+        views[[i for i in order[::-1] if views[i]][:-left]] -= 1
+    who = np.repeat(np.arange(len(views)), views)
+    nth = np.arange(draws) - np.repeat(np.cumsum(views) - views, views)
+    first = torch.rand(len(views), generator=gen, dtype=torch.float64).numpy()
+    plan = who[np.argsort((nth + first[who]) / views[who], kind="stable")]
+    for b in range(0, draws, rows):   # a sprite twice in one batch: swap the second with the next sprite that fits
+        for i in range(b + 1, b + rows):
+            if plan[i] in plan[b:i]:
+                ahead = plan[b + rows:]
+                fits = np.flatnonzero(~np.isin(ahead, plan[b:b + rows]))
+                if len(fits):
+                    j = b + rows + fits[0]
+                    plan[i], plan[j] = plan[j], plan[i]
+    return torch.from_numpy(plan).view(steps, rows), want - views
+
+
+class ImageScores:
+    """--score-images and --adaptive-repeats: the loss of every training sprite over the run, its flags, repeats and
+    views. Files in the run folder: image_scores.jsonl (a line per sprite and scoring), image_flags.jsonl and
+    image_flags.md (the last scoring). Nothing here changes the sprites or their captions."""
+
+    def __init__(self, a, out, files, texts, images, bands):
+        self.a, self.out, self.files, self.texts = a, out, [str(f) for f in files], texts
+        self.detail, self.copies = image_detail(images), exact_copies(images)
+        self.lo, self.hi, self.bands = *(repeat_range(a.adaptive_repeats) if a.adaptive_repeats else (1, 1)), bands
+        n = len(files)
+        self.band, self.owed, self.views = np.zeros(n, int), np.zeros(n), np.zeros(n, int)
+        self.base = self.done = None   # the base model's losses [n, levels, draws]; the last step scored
+        self.adapted = False
+        self.path = out / "image_scores.jsonl"
+
+    def repeats(self):
+        """Repeats per sprite: --adaptive-repeats LOW for the lowest band to HIGH for the top one."""
+        if not self.adapted:
+            return np.ones(len(self.files))
+        return self.lo + self.band * (self.hi - self.lo) / (self.bands - 1)
+
+    def resume(self, parent, start):
+        """Continue the bands and views of the run a --init-lora file comes from: its image_scores.jsonl, next to the
+        file, up to `start`. Without a scoring at that step the counts begin at zero, and the run says so."""
+        try:
+            rows = [json.loads(x) for x in open(Path(parent).parent / self.path.name, encoding="utf-8")]
+        except OSError:
+            rows = []
+        rows = [r for r in rows if r["step"] <= start]
+        at = {r["file"]: r for r in rows if r["step"] == start}
+        new = [f for f in self.files if f not in at]
+        self.path.unlink(missing_ok=True)   # (read above: --out can be the parent's own folder)
+        if len(new) == len(self.files):
+            print(f"image scores: none for step {start} next to {Path(parent).name}, so views and repeats start from zero",
+                  flush=True)
+            return
+        for i, f in enumerate(self.files):
+            if f in at:
+                r = at[f]
+                self.band[i], self.owed[i], self.views[i] = r.get("band", 0), r.get("owed", 0), r["views"]
+        self.band = self.band.clip(max=self.bands - 1)
+        self.adapted = bool(self.a.adaptive_repeats) and any("band" in r for r in at.values())
+        self.done = start
+        self.path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        print(f"image scores: views and repeats continue from step {start}" + (f"; {len(new)} sprites are new" if new else ""),
+              flush=True)
+
+    def update(self, step, now, ref, log, start):
+        """One scoring: flags, the next bands (from the first scoring after the start), the files and a log line."""
+        a = self.a
+        m, r, b = (x.mean((1, 2)) for x in (now, ref, self.base))
+        trained = not np.array_equal(now, self.base)
+        flags = image_flags(m, r, b, self.detail, a.flag_share, trained)
+        halves = [image_flags(now[..., d].mean(1), ref[..., d].mean(1), self.base[..., d].mean(1), self.detail,
+                              a.flag_share, trained) for d in range(now.shape[2])]
+        unsure = {k: ~np.all([h[k] for h in halves], 0) for k in flags}
+        rank_by = beyond_detail(m, self.detail) if a.repeat_by == "detail" else np.log(m)
+        moved = None
+        if a.adaptive_repeats and step > start:
+            old, self.band = self.band, next_bands(rank_by, self.bands, self.band, flags["wrong-caption"])
+            moved, self.adapted = int((old != self.band).sum()), True
+        self.done = step
+        reps = self.repeats()
+        with open(self.path, "a", encoding="utf-8") as f:
+            for i, name in enumerate(self.files):
+                row = dict(step=step, file=name, loss=round(float(m[i]), 6), base=round(float(b[i]), 6),
+                           reference=round(float(r[i]), 6), views=int(self.views[i]),
+                           by_level={f"{t:g}": round(float(x), 6) for t, x in zip(a.score_levels, now[i].mean(1))})
+                if self.adapted:
+                    row.update(band=int(self.band[i]), repeats=round(float(reps[i]), 3), owed=float(self.owed[i]))
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        edges = np.linspace(rank_by.min(), rank_by.max() + 1e-9, 13)
+        hist = dict(by="log loss beyond detail" if a.repeat_by == "detail" else "log loss",
+                    edges=[round(float(x), 4) for x in edges], images=np.histogram(rank_by, edges)[0].tolist())
+        rec = dict(step=step, image_loss=round(float(m.mean()), 6), histogram=hist,
+                   flags={k: int(v.sum()) for k, v in flags.items()})
+        if self.adapted:
+            rec["repeats"] = {f"{x:g}": int((reps == x).sum()) for x in np.unique(reps)}
+            rec["held"] = int(flags["wrong-caption"].sum())
+            if moved is not None:
+                rec["moved"] = moved
+        log.write(json.dumps({"image_scores": rec}) + "\n")
+        log.flush()
+        print({"image_scores": {k: v for k, v in rec.items() if k != "histogram"}}, flush=True)
+        self.report(step, m, r, b, flags, unsure, rank_by, hist, reps)
+
+    def report(self, step, m, r, b, flags, unsure, rank_by, hist, reps):
+        order = {"wrong-caption": np.log(m / r), "stuck-image": np.log(m / b), "already-known": np.log(m / b),
+                 "odd-one-out": beyond_detail(b, self.detail)}
+        flags = {**flags, "exact-duplicate": np.isin(np.arange(len(m)), list(self.copies))}
+        rows, md = [], [f"# Training images at step {step}", "", f"{len(m)} images. Flags are suggestions by rank: a clean "
+                        "set has some too. Nothing was dropped and no caption changed.", "", f"## Histogram ({hist['by']})",
+                        "", "| from | to | images | |" + (" repeats |" if self.adapted else ""),
+                        "|---|---|---|---|" + ("---|" if self.adapted else "")]
+        for lo, hi, k in zip(hist["edges"], hist["edges"][1:], hist["images"]):
+            here = reps[(rank_by >= lo) & (rank_by < hi)]
+            md.append(f"| {lo:.2f} | {hi:.2f} | {k} | {'#' * round(40 * k / max(hist['images']))} |"
+                      + (f" {here.mean():.1f} |" if self.adapted and len(here) else " |" if self.adapted else ""))
+        for name, (means, do) in FLAGS.items():
+            if name not in flags or not flags[name].any():
+                continue
+            hit = np.flatnonzero(flags[name])
+            if name in order:
+                hit = hit[np.argsort(-order[name][hit], kind="stable")]
+            md += ["", f"## {name} ({len(hit)})", "", f"{means[0].upper() + means[1:]}. To do: {do}.", "",
+                   "| image | caption | loss at the start | now | reference caption | views | |", "|---|---|---|---|---|---|---|"]
+            for i in hit:
+                sure = "unsure" if name in unsure and unsure[name][i] else ""
+                if name == "exact-duplicate":
+                    sure = "same as " + ", ".join(self.files[j] for j in self.copies[i][:3])
+                row = dict(step=step, flag=name, file=self.files[i], caption=self.texts[i], base=round(float(b[i]), 6),
+                           loss=round(float(m[i]), 6), reference=round(float(r[i]), 6), views=int(self.views[i]))
+                rows.append({**row, **({"copies": [self.files[j] for j in self.copies[i]]} if name == "exact-duplicate"
+                                       else {"unsure": bool(sure)})})
+                cell = self.texts[i].replace("|", "/")
+                md.append(f"| {self.files[i]} | {cell} | {b[i]:.4f} | {m[i]:.4f} | {r[i]:.4f} | {self.views[i]} | {sure} |")
+        md += ["", "`unsure`: not flagged with every noise draw on its own. Wait for the next scoring, or use more draws."]
+        (self.out / "image_flags.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        (self.out / "image_flags.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows),
+                                                    encoding="utf-8")
+
+
 def to_x0(rgba_u8, device):
     """RGBA uint8 -> the model's 4 channels: RGB in [-1, 1] (0 under transparency), alpha -1 / +1."""
     a = torch.from_numpy(rgba_u8).to(device).float()
@@ -1587,6 +1860,19 @@ def check_run_options(a, start=0):
         raise SystemExit("--caption-mix and --caption-forms go together")
     if (a.caption_mix or a.epoch_shuffle) and (a.neg_dir or a.set_batch or is_pair_folder(a.data)):
         raise SystemExit("--caption-mix and --epoch-shuffle do not combine with sliders, --set-batch or paired data")
+    if a.adaptive_repeats:
+        repeat_range(a.adaptive_repeats)
+        a.score_images = a.epoch_shuffle = True   # (the views are planned, as shuffled passes are)
+        if a.repeat_bands < 2:
+            raise SystemExit("--repeat-bands: at least 2")
+    if a.score_images:
+        if a.neg_dir or a.set_batch or is_pair_folder(a.data):
+            raise SystemExit("--score-images and --adaptive-repeats do not combine with sliders, --set-batch or paired data")
+        a.score_every = a.score_every or a.eval_every
+        if a.adaptive_repeats and not a.score_every:
+            raise SystemExit("--adaptive-repeats needs --score-every (or --eval-every)")
+        if not all(0 < t < 1 for t in a.score_levels) or a.score_draws < 1 or not 0 < a.flag_share < 0.5:
+            raise SystemExit("--score-levels lie between 0 and 1, --score-draws is at least 1 and --flag-share is below 0.5")
     if a.extend_to:
         if a.extend_to <= a.steps:
             raise SystemExit(f"--extend-to {a.extend_to} must be above --steps {a.steps}")
@@ -1960,6 +2246,7 @@ def train(a):
     if len(val_idx):
         rec_flip = [rec_flip[i] for i in keep]
     n_set = len(texts)
+    scores = ImageScores(a, out, train_files, texts, images, a.repeat_bands) if a.score_images else None
     flip_ok = [a.flip and rf and not _NO_FLIP.search(t) for t, rf in zip(texts, rec_flip)]
     caps = [template(with_trigger(a.trigger, t)) for t in texts]
     caps_m = [template(with_trigger(a.trigger, mirror_text(t))) for t in texts]
@@ -2125,6 +2412,8 @@ def train(a):
                 **(pair_meta(a) if pairs else {}),
                 **(dict(caption_mix=",".join(f"{n}={x:g}" for n, x in mix)) if mix else {}),
                 **(dict(epoch_shuffle="true") if a.epoch_shuffle else {}),
+                **(dict(adaptive_repeats=a.adaptive_repeats, repeat_by=a.repeat_by, repeat_bands=a.repeat_bands,
+                        repeat_every=a.score_every) if a.adaptive_repeats else {}),
                 **a.dataset_meta, **getattr(a, "prior_meta", {}))   # hf: datasets: dataset_repo, dataset_revision (the commit trained on)
     n_params = sum(p.numel() for p in params)
     print(f"{len(adapters)} adapted layers, {n_params / 1e6:.2f}M trainable parameters", flush=True)
@@ -2138,6 +2427,52 @@ def train(a):
         plan, plan_form = epoch_plan(n_set, last_step - start, a.batch - n_prior, plan_gen, [x for _, x in mix] or [1.0])
         print(f"shuffled passes: {(a.steps - start) * (a.batch - n_prior) / n_set:.1f} passes over {n_set} sprites by "
               f"step {a.steps}", flush=True)
+    if scores:
+        ref = caption_reference(a.trigger, texts)
+        # (a Texts of its own: the training captions are encoded in the same batches as without scoring)
+        ref_text = Texts([template(ref)], device, [ENCODERS[0][0]]) if ref else text
+        ref_ids = torch.full((n_set,), ref_text.where[template(ref)] if ref else 0)
+        rows = a.batch - n_prior
+        print(f"image scores: {n_set} sprites at noise {', '.join(f'{t:g}' for t in a.score_levels)}, {a.score_draws} draws, "
+              + (f"every {a.score_every} steps" if a.score_every else "at the start and the end")
+              + f"; captions are compared with {repr(ref) if ref else 'the empty prompt'}", flush=True)
+        if a.adaptive_repeats:
+            need = math.ceil(n_set * (scores.lo + scores.hi) / 2 / rows)
+            if need > a.score_every:
+                raise SystemExit(f"--adaptive-repeats: {n_set} sprites need about {need} steps to be shown in proportion "
+                                 f"to their repeats, more than the {a.score_every} between scorings. Raise --score-every, "
+                                 "or use --score-images for the report alone")
+            rep_gen = torch.Generator().manual_seed(a.seed + start + REPEAT_SEED_OFFSET)
+            phase = torch.randperm(n_set, generator=torch.Generator().manual_seed(a.seed + PLAN_SEED_OFFSET)) % FORM_SLOTS
+            slot_form = form_of_slot([x for _, x in mix] or [1.0])
+
+    def plan_repeats(step):
+        """--adaptive-repeats: rewrite the plan from here to the next scoring with the current repeats."""
+        n = min(last_step, (step // a.score_every + 1) * a.score_every) - step
+        if n <= 0 or not scores.adapted:
+            return
+        part, scores.owed = repeat_plan(scores.repeats(), scores.owed, n, a.batch - n_prior, rep_gen)
+        seen, forms_ = torch.from_numpy(scores.views.copy()), []
+        for batch_ in part:   # each sprite's wordings go on from its own count of views
+            forms_.append(slot_form[(phase[batch_] + seen[batch_] * FORM_STRIDE) % FORM_SLOTS])
+            seen += torch.bincount(batch_, minlength=n_set)
+        plan[step - start:step - start + n], plan_form[step - start:step - start + n] = part, torch.stack(forms_)
+
+    def score(step):
+        if scores.base is None and start:   # a continued run: the base model is the adapters off
+            scores.base = score_images(model, text, sid[:n_set], x0_all[:n_set], scores.files, a.score_levels,
+                                       a.score_draws, device, sign=0.0)
+        if step == scores.done:   # continued from a scoring at this very step
+            return plan_repeats(step) if a.adaptive_repeats else None
+        now = score_images(model, text, sid[:n_set], x0_all[:n_set], scores.files, a.score_levels, a.score_draws, device)
+        if scores.base is None:
+            scores.base = now if not a.init_b else score_images(model, text, sid[:n_set], x0_all[:n_set], scores.files,
+                                                                a.score_levels, a.score_draws, device, sign=0.0)
+        against = score_images(model, ref_text, ref_ids, x0_all[:n_set], scores.files, a.score_levels, a.score_draws, device)
+        scores.update(step, now, against, log, start)
+        if a.adaptive_repeats:
+            plan_repeats(step)
+
     autocast = dict(device_type="cuda", dtype=torch.bfloat16, enabled=device.type == "cuda" and PRECISION == "bf16")
 
     if len(val_idx):
@@ -2216,6 +2551,12 @@ def train(a):
     t0, run = time.time(), 0.0
     log = open(out / "log.jsonl", "w")
     evaluate(start, log)   # step 0 = the base model (exactly, unless --init-b without --init-compensate); or the parent
+    if scores:
+        if a.init_lora:
+            scores.resume(a.init_lora, start)
+        else:
+            scores.path.unlink(missing_ok=True)
+        score(start)
     gn_a = gn_b = 0.0
     losses = []
     clip_with_norm = getattr(torch.nn.utils, "clip_grads_with_norm_", None)
@@ -2279,6 +2620,8 @@ def train(a):
             else:
                 ids = torch.where(flip, sid_m[pick], sid[pick])
             ids = torch.where(torch.rand(a.batch, generator=g) < a.p_empty, torch.zeros_like(ids), ids)  # keeps CFG working
+            if scores:
+                scores.views += np.bincount(pick[n_prior:].numpy(), minlength=n_set)
             x0 = x0_all[to_device(pick, device)]
             x0 = torch.where(to_device(flip, device)[:, None, None, None], x0.flip(-1), x0)
             tok, mask, pool = train_text(ids)
@@ -2330,6 +2673,8 @@ def train(a):
             gn_a = gn_b = 0.0
             if step % 250 == 0:
                 print(rec, flush=True)
+        if scores and ((a.score_every and step % a.score_every == 0) or step == last_step):
+            score(step)
         if every and step % every == 0:
             evaluate(step, log)
             # --patience N: stop once N evals in a row have not beaten the lowest val (run past the optimum, then stop)
@@ -2351,6 +2696,8 @@ def train(a):
                 a.steps, a.extend_to = last_step, 0
         elif step in a.save:
             save_lora(adapters, out / f"lora_{step:06d}.safetensors", {**meta, "train_steps": step}, NUMBERED_DTYPE)
+    if scores and scores.done != step:   # stopped early
+        score(step)
     save_lora(adapters, out / "lora.safetensors", meta, SAVE_DTYPE)
     if evals:
         best = min(evals[1:] or evals, key=lambda r: r["val"])
@@ -2630,6 +2977,23 @@ def main(argv=None):
                    'captions, {"file": "001.png", "short": "...", ...}')
     t.add_argument("--caption-mix", default="", help='share of the training rows on each wording, e.g. "caption=0.75,'
                    'short=0.15,shuffled=0.1" (caption: the set\'s own; steps of 0.05, adding up to 1)')
+    t.add_argument("--score-images", action="store_true", help="experimental: the loss of every training sprite at the "
+                   "start, every --score-every steps and at the end, with a histogram and flags (likely wrong captions, stuck "
+                   "images, odd ones out, exact copies) in image_flags.md. Report only: training is the same as without it")
+    t.add_argument("--score-every", type=int, default=0, help="steps between scorings [--eval-every]")
+    t.add_argument("--score-levels", type=float, nargs="+", default=[0.6, 0.7, 0.8, 0.9], help="noise levels each sprite "
+                   "is scored at [0.6 0.7 0.8 0.9]")
+    t.add_argument("--score-draws", type=int, default=2, help="noise draws per level [2]")
+    t.add_argument("--flag-share", type=float, default=0.05, help="share of the set each flag marks at most [0.05]")
+    t.add_argument("--adaptive-repeats", nargs="?", const="1-3", default="", metavar="LOW-HIGH", help="experimental, hard example "
+                   "mining: after "
+                   "each scoring, show the sprites with the highest loss more often until the next one, LOW to HIGH times "
+                   "(1-3 when no range is given). Steps, prior and captions stay as they are; sprites flagged wrong-caption "
+                   "stay at LOW. Turns on --score-images and --epoch-shuffle")
+    t.add_argument("--repeat-by", choices=("detail", "loss"), default="detail", help="which sprites count as worst: detail "
+                   "= the highest loss for their level of detail (colours, edges, size) [default]; loss = the highest loss")
+    t.add_argument("--repeat-bands", type=int, default=3, help="bands of equal size the sprites are sorted into, lowest to "
+                   "highest repeats; a sprite moves one band at a time [3]")
     t.add_argument("--text-cache", default="", help="folder that keeps the encoded captions, so another run with the "
                    "same captions and encoders does not encode them again (about 0.3 MB per caption and encoder)")
     t.add_argument("--wd", type=float, default=0.0, help="AdamW weight decay on the adapters (default 0)")

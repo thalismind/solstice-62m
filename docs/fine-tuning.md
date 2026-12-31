@@ -35,6 +35,8 @@ Every number here was measured unless it says "estimate", "plan" or "not measure
 | `--text-encoder` | the [text encoders to train on](#train-on-several-text-encoders) [`mixed`: T5Gemma fp8, Prism 60M and Prism 140M]; `t5gemma` for the original encoder alone |
 | [`--compile`](#speed-compile-and-the-text-encoder), `--text-encoder-dtype`, `--text-device`, `--precision` | speed and memory [`off`; `t5gemma` in bf16 on the GPU; bf16 autocast] |
 | [`--epoch-shuffle`, `--caption-mix`, `--caption-forms`, `--text-cache`, `--extend-to`](#large-sets-and-long-runs) | shuffled passes, several wordings per sprite, a disk cache of the encoded captions, and going on while the run still learns [all off] |
+| [`--score-images`, `--score-every`, `--score-levels`, `--score-draws`, `--flag-share`](#experimental-hard-example-mining) | experimental: the loss of every training image, with a report of likely wrong captions and other flags [off] |
+| [`--adaptive-repeats`, `--repeat-by`, `--repeat-bands`](#experimental-hard-example-mining) | experimental: hard example mining, showing the images with the highest loss more often [off] |
 | [`--init-lora`, `--start-step`](#continuing-a-run) | continue a run from a saved LoRA |
 | `--save`, `--save-dtype`, `--numbered-save-dtype` | extra saves at given steps; file dtypes [fp32] |
 | [`--neg-dir`, `--slider-names`, `--slider-range`](#double-ended-sliders) | a double-ended slider |
@@ -164,6 +166,49 @@ python train_lora.py train --data my-sprites --trigger "my style" --val-frac 0.0
 ```
 
 They work for plain and character LoRAs, with or without a prior. `--epoch-shuffle` and `--caption-mix` don't combine with sliders, `--set-batch` or paired data.
+
+### Experimental: hard example mining
+
+**Which training images are not being learned, and does showing them more often help?** Both options are off by default and still being tested. We don't recommend adaptive repeats as a default.
+
+**`--score-images`** measures the loss of every training image at the start, every `--score-every` steps (default: `--eval-every`) and at the end. Each image keeps the same noise at every scoring, so its numbers can be compared over the run. It only reports: it never drops an image or changes a caption, and the training is the same as without it.
+
+| File in the run folder | What it holds |
+|---|---|
+| `image_flags.md` | the latest histogram, and the flagged images with their captions, worst first |
+| `image_flags.jsonl` | the same flags, one per line |
+| `image_scores.jsonl` | every image at every scoring: loss now, on the base model and with the trigger alone, and how often it has been shown |
+
+| Flag | What it suggests | What to do |
+|---|---|---|
+| `wrong-caption` | the caption helps less than the others do, compared with the trigger alone | check the caption against the image |
+| `stuck-image` | the loss fell less than for the others, and the two other explanations (`wrong-caption`, `already-known`) don't apply | look at it; similar images may help |
+| `already-known` | the base model already draws it well, so it hardly changes | nothing |
+| `odd-one-out` | harder for the base model than images with as much detail | look for damage or a different style |
+| `exact-duplicate` | the same pixels, or a mirrored copy, occur more than once | count the copies together |
+
+- **Flags are ranks, not verdicts.** `wrong-caption`, `stuck-image` and `odd-one-out` mark at most the worst 5% (`--flag-share`), so a clean set has some too.
+- **`unsure`** beside a flag means that not every noise draw agrees. Wait for the next scoring, or raise `--score-draws`.
+- **Swapped captions stand out before any training. Small mistakes**, such as one wrong colour, only do so later in the run, and not in every set.
+- **Without a trigger**, captions are compared with the words they all start with (often a character's name), or with an empty prompt.
+
+**`--adaptive-repeats`** is hard example mining: after each scoring, the images with the highest loss are shown more often until the next one, up to 3 times as often as those with the lowest.
+
+```
+python train_lora.py train --data my-sprites --trigger "my style" --val-frac 0.1 --steps 5000 --eval-every 500 \
+    --adaptive-repeats --out runs/my-style
+```
+
+- **The range** is 1 to 3; `--adaptive-repeats 1-5` sets another one. The number of steps stays the same, so images with 1 repeat are shown less than in an ordinary run.
+- **Bands:** the images are sorted into `--repeat-bands` equal bands (3) and move at most one band at a time. Until the first scoring after the start, every image is shown equally often.
+- **`--repeat-by detail`** (default) ranks by the highest loss for an image's level of detail (its colours, edges and size). `--repeat-by loss` ranks by the loss alone, which mostly picks busy images.
+- **Images flagged `wrong-caption`** stay at the lowest repeat. Validation images are never scored, and the prior keeps its share.
+- **Large sets** need more steps between scorings; the trainer stops and says how many.
+- **Continuing:** with `--init-lora`, the repeats and view counts go on from the `image_scores.jsonl` next to that file.
+
+Neither option combines with sliders, `--set-batch` or paired data.
+
+**Sources.** Comparing a sample's loss with and without its own text to find wrong text: [Self-Purifying Flow Matching](https://arxiv.org/abs/2509.19091) and [DiffusionITM](https://arxiv.org/abs/2305.16397). Correcting for detail: [Input Complexity and OOD Detection](https://arxiv.org/abs/1909.11480) and [Likelihood-based OOD Detection with Diffusion](https://arxiv.org/abs/2310.17432). Hard example mining, or picking training samples by their loss: [Online Hard Example Mining](https://arxiv.org/abs/1604.03540), [Online Batch Selection](https://arxiv.org/abs/1511.06343) and [Just Train Twice](https://arxiv.org/abs/2107.09044). Why wrong captions have to be held back: [RHO-LOSS](https://arxiv.org/abs/2206.07137) found that high-loss samples are often the mislabelled ones. The combination here is our own, and in the closest published test we found, [weighting images by their loss](https://arxiv.org/abs/2612.11542) made results worse.
 
 ### Continuing a run
 

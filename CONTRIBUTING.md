@@ -19,7 +19,8 @@ CI runs the same four checks. The full test suite takes about 10 minutes on a de
 The model's home is [Hugging Face](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). The scripts, configs, prompts, docs and most tests are published there first and copied here, one way. These files are only here:
 
 - `README.md`, `CONTRIBUTING.md`, `CITATION.cff`, `requirements*.txt`, `pyproject.toml`, `.github/`
-- `tools/`, `research/`, and their tests
+- `research/`, with its tests and images
+- `tools/`, and its test
 
 You can send a pull request for any file. If it touches a copied file, we make the change on Hugging Face and pull it back, so it isn't lost at the next sync.
 
@@ -39,11 +40,13 @@ python tools/sync_hf.py pull               # copy the newest version, then revie
 
 ## Adding a research project
 
-One folder under [`research/`](research), with:
+One folder under [`research/`](research), named after the technique, with everything the project needs:
 
-- a short README: question, method, result, how to run;
+- one README: question, method, results, limits, sources, how to run;
 - code that runs on the public weights, and imports the repository's scripts instead of copying them;
-- a CPU test in `tests/` on a toy model;
-- a row in `research/README.md` and in the main README.
+- a CPU test, `test_<technique>.py`, on a toy model;
+- its data files, and the images that only it uses.
+
+Add a row to `research/README.md`, the only index.
 
 Results that didn't work are worth adding. Don't commit weights, captures or datasets: put them on Hugging Face and link to them.

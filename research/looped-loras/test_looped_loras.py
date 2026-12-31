@@ -2,7 +2,7 @@
 pass reads its own gate, the per-pass strengths and saved files do what they say, and a short run of each variant
 works. No downloads, no GPU.
 
-    python -m pytest tests/test_looped_loras.py -q
+    python -m pytest research/looped-loras/test_looped_loras.py -q
 """
 import json
 import sys
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/looped-loras")]
 import evaluate as E  # noqa: E402
 import looped as L  # noqa: E402

@@ -1,10 +1,20 @@
 # Semantic Residual Transfer
 
-**Question.** A LoRA corrects something the base model gets wrong when you only ask for it in the prompt. Can one small network learn those corrections from many LoRAs, and then correct a style that has no LoRA?
+*Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-**Method.** The base model and 52 published LoRAs predict the finished sprite from the same noisy sprites, at 8 noise levels. A LoRA's change has a part that a stronger prompt would also give; we take that out and score only the rest, the *residual*. Every score is on a LoRA and subjects that the predictor never saw. 1 is perfect, 0 is no better than turning the prompt up or down.
+**Result: it doesn't replace training a LoRA.** A network trained on many LoRAs can predict the corrections of those it has seen, but this doesn't carry over to new ones. What transfers is mostly "fill the background". (December 30, 2026)
 
-**Result.** No. It doesn't replace training a LoRA.
+## Background
+
+A LoRA corrects something the base model gets wrong when you only ask for it in the prompt. With enough LoRAs, one small network might learn what those corrections have in common. Given a new style such as porcelain or amber, it would then predict the correction, with no training for that style.
+
+The *residual* is the part of a LoRA's change that a stronger prompt can't give you. We scored only that part. Otherwise a network could look good just by turning the prompt up.
+
+## Method
+
+- 52 style, poster, scene and holiday LoRAs on the Regular model with the Prism 60M text encoder.
+- The base model and each LoRA made predictions from the same noisy images, at 8 noise levels.
+- Every score is on subjects left out of training, and on a LoRA left out too, except in the last row. 1 is a perfect prediction. 0 is no better than turning the prompt up or down.
 
 | Predictor | Average score per LoRA |
 |---|---|
@@ -13,7 +23,30 @@
 | Conv network, 6.9M parameters | -0.01 (median 0.09) |
 | Same network, with the LoRA included in training | 0.74 |
 
-What transfers is mostly "fill the background": on the 15 LoRAs that fill the whole canvas the network scored 0.61, and one fixed picture scored 0.68. Sheets, discussion and limits: [the results page](../../docs/experiments/semantic-residual-transfer.md).
+The last row shows the network is big enough for the job. It just doesn't generalize.
+
+## What transfers
+
+On the 15 LoRAs that fill the whole canvas (landscapes, posters and square frames), the network scored 0.61 without having seen them. But one fixed picture, the average correction of the other canvas-filling LoRAs, scored 0.68. On the other 37 LoRAs, the network's median was about 0.
+
+## Samples
+
+![Spectral: eight subjects drawn with the base prompt, stronger prompt guidance, a blend of other LoRAs, SRT at normal and double strength, a network trained on the LoRA, and the real LoRA](experiment-srt-spectral.png)
+
+![Stained glass: the same eight subjects and methods](experiment-srt-stained-glass.png)
+
+*Rows: "stronger D" turns up the prompt's own effect and needs no training. "SRT" is the network that never saw this LoRA. "Net trained on it" did see it. Every row uses the same seeds.*
+
+SRT misses the pale ghosts of the Spectral LoRA and the flat, thick-lined panels of Stained Glass.
+
+## Findings
+
+- **Try stronger prompt guidance first.** On Spectral it came closer to the idea than SRT did, and it's free.
+- **Most of what a LoRA does isn't a stronger prompt.** Only about 10% of the change could be explained that way.
+
+## Limits
+
+One seed per subject in the sheets. Not tested: character LoRAs, sliders, the Turbo models and T5Gemma.
 
 ## How to run
 
@@ -50,4 +83,4 @@ python $D/capture.py --out runs/srt/small --loras gold ice spectral city --subje
 
 This is a cleaned-up version of the code behind the published numbers. Run on the original captures and networks, it gives the scores above.
 
-Test: `python -m pytest tests/test_semantic_residual_transfer.py`
+Test: `python -m pytest research/semantic-residual-transfer/test_semantic_residual_transfer.py`

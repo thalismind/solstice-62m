@@ -1,16 +1,102 @@
 # Looped LoRAs
 
-**Question.** Solstice runs its 8 core blocks three times per forward and its 4 decoder blocks twice, with the same weights each time. An ordinary LoRA makes the same change on every pass. Does it get better if it can act differently on each one?
+*Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-**Method.** Train the same LoRA in three versions, with the same data, seed and steps. Compare held-out loss, and drift: how much the LoRA changes prompts that don't use it.
+An experiment: LoRAs that can act differently on each pass through Solstice's repeated blocks. **Short answer: train an ordinary LoRA.** We tested three kinds on four LoRAs, and none beat an ordinary LoRA that got the same extra training or the same number of weights. All tests are finished (December 31, 2026).
 
-| `--variant` | What each pass gets |
-|---|---|
-| `plain` | nothing of its own: an ordinary LoRA |
-| `gates` | one multiplier for each LoRA direction, `Wx + s B(g_l * Ax)` |
-| `embeddings` | an ordinary LoRA, plus a change to the model's own vector for that pass |
+## Method
 
-**Result.** Train an ordinary LoRA. On four LoRAs, no looped version beat an ordinary one that got the same extra training or the same number of weights. We also tested a separate LoRA for each pass, which isn't in this code: a rank 32 LoRA of similar size matched it. All numbers: [the results page](../../docs/experiments/looped-loras.md).
+Solstice runs some of its blocks more than once per forward, with the same weights each time: the 8 core blocks three times, and the 4 decoder blocks twice (see [How it works](../../docs/how-it-works.md)). The base model tells the passes apart with a learned vector for each pass, the loop embedding, which is added to the conditioning.
+
+An ordinary LoRA has no such signal of its own. It makes the same change to the weights on every pass. A **looped LoRA** is any LoRA that can act differently from pass to pass. That is a family of techniques, not one:
+
+| Technique | What each pass gets | Formula | Status |
+|---|---|---|---|
+| Loop gates | a multiplier for each LoRA direction | `Wx + s B(g_l * Ax)` | tested |
+| Loop embeddings | a change to the model's own vector for that pass, next to an ordinary LoRA | `cond + loop_emb[l] + d_l` | tested |
+| Separate LoRA per pass | its own A and B | `Wx + s B_l A_l x` | tested |
+| Shift inside the LoRA | a small added vector in each layer | `Wx + s B(Ax + e_l)` | not tested |
+| Pass and noise level together | a multiplier that also changes during sampling | `Wx + s B(g_l,t * Ax)` | not tested |
+| Shared LoRA plus a small one per pass | a common part and an extra | `Wx + s BAx + s' B_l A_l x` | not tested |
+| Chosen passes only | the LoRA on or off | `Wx + m_l s BAx` | partly covered below, not trained |
+
+`W` is the frozen layer, `A` and `B` the LoRA, `s` = alpha / rank, and `l` the pass.
+
+- **Loop gates** add 16 numbers per pass and layer at rank 16. All passes share the same directions; a gate can only turn one up, down or negative.
+- **Loop embeddings** add 1,920 numbers in total (5 passes × 384). A LoRA trained this way still merges into one set of shared weights, because the per-pass part lives in the model's own loop embedding. Loop gates can't be merged that way.
+- **A separate LoRA per pass** has about 2.2 times the weights of an ordinary LoRA at rank 16, and 1.2 times at rank 8. It can't be merged into shared weights either.
+
+## Contribution of each pass
+
+The passes contribute unequally. We took six released LoRAs, turned each off in one part of the model at a time, and measured how much of its benefit was lost. A negative number means it did slightly better without that part.
+
+| LoRA off in | Van Gogh | Spectral | Aerith | Tifa | Batman |
+|---|---|---|---|---|---|
+| Core, pass 1 | 0.1% | 0.0% | -0.1% | -0.4% | -0.1% |
+| Core, pass 2 | 0.8% | -0.1% | 2.3% | -1.0% | 0.8% |
+| Core, pass 3 | 2.4% | 0.0% | 12.4% | 2.3% | 1.6% |
+| Decoder, pass 1 | 4.0% | 5.1% | 21% | 18% | 14% |
+| Decoder, pass 2 | 3.9% | 5.4% | 24% | 23% | 24% |
+| Decoder, both passes | 13% | 25% | 80% | 69% | 75% |
+| Encoder and pixel blocks (run once) | 63% | 40% | 0.9% | 14% | -1.3% |
+
+- **Characters depend on the decoder passes.** Without them, Tifa and Batman turn into other people. The two styles depend more on the blocks that run once.
+- **Core pass 1 can be left out** at no cost, but leaving it out doesn't improve anything.
+- **No pass wants a very different strength.** The best change of strength in a single pass gained 3.9% (Batman). Turning his whole LoRA down to 0.75 gained 5.4%.
+- The sixth LoRA, Tarot, had only 18 held-out sprites and gave results too noisy to use.
+
+## Results
+
+Each looped LoRA was trained like its plain version: same data, steps, seed and learning rate. "1x", "5x" and "10x" are the learning rate of the gates or embeddings compared with the rest of the LoRA. The looped versions are rank 16 unless marked. Lower held-out loss is better. Drift is how much the LoRA changes prompts that don't use it; lower is better. More training lowers the loss and raises the drift, so compare versions with similar drift.
+
+| Version | Van Gogh | Aerith | Karlach |
+|---|---|---|---|
+| **Plain, rank 16** | .1310, 1.9% | .0926, 1.7% | .0984, 5.0% |
+| Gates 1x | .1310, 2.2% | .0928, 1.9% | |
+| Gates 5x | .1311, 3.1% | .0933, 2.6% | .0984, 5.8% |
+| Gates 10x | .1313, 3.9% | .0939, 3.2% | |
+| Loop embeddings 1x | .1310, 2.0% | .0929, 1.9% | .0987, 6.0% |
+| Loop embeddings 10x | .1314, 2.2% | .0935, 2.4% | |
+| Separate LoRA per pass | .1311, 2.6% | .0943, 1.9% | .0984, 4.9% |
+| Separate LoRA per pass, rank 8 | .1310, 1.5% | .0932, 1.2% | .0994, 4.2% |
+| Plain, rank 32 | .1309, 4.1% | .0940, 3.1% | |
+
+Each cell is held-out loss, then drift. Blank cells weren't run. Van Gogh and Aerith trained for 5,000 steps and Karlach for 3,000. Van Gogh has 100 held-out sprites, the characters 32 each.
+
+**Gradients**, a colour-gradient style with 400 held-out sprites, is the one LoRA where looping looked better at first:
+
+| Version | Held-out loss | Drift |
+|---|---|---|
+| Plain, rank 16, 10,000 steps | .0528 | 0.8% |
+| Loop embeddings 1x, 10,000 steps | .0527 | 1.0% |
+| Separate LoRA per pass, rank 8, 10,000 steps | .0529 | 0.4% |
+| **Gates 5x, 10,000 steps** | .0507 | 1.9% |
+| **Plain, rank 16, 12,000 steps** | .0507 | 1.8% |
+| Separate LoRA per pass, 10,000 steps | .0496 | 1.5% |
+| **Separate LoRA per pass, 12,000 steps** | .0481 | 2.8% |
+| **Plain, rank 32, 10,000 steps** | .0480 | 3.0% |
+
+- **The gates' lead is worth 2,000 more steps.** An ordinary LoRA trained a little longer lands on the same loss and the same drift.
+- **The per-pass lead is mostly size.** It beats plain rank 16, but plain rank 32 has a similar number of weights and matches it.
+
+We repeated the plain LoRA and one gated version with a second seed on all four, and the per-pass LoRA on Gradients. No conclusion changed.
+
+## Findings
+
+- **Gates act like more training.** On Van Gogh and Aerith they were slightly ahead before about step 2,000, then overfitted sooner.
+- **The passes do want different updates.** Their training gradients point in clearly different directions. Giving each pass its own LoRA still didn't beat an ordinary LoRA of similar size.
+- **Loop embeddings learn different values per pass, but those don't help.**
+- **None of them fixes a LoRA's faults.** Gradients still mixed up the order of its rings, and Karlach still lost her tail in many back views, in every version.
+- **Lowering the strength did more.** Our retrained plain Aerith was better at strength 0.85 than at 1.0: a loss of .0914 with 0.5% drift, and blue hair and knight helmets, which often fail at 1.0, mostly appeared. It isn't a rule: at 0.7, Karlach could wear new hats, but on Turbo she lost her red skin and mohawk.
+
+If a LoRA needs more capacity, try more steps or rank 32 first, and check its drift.
+
+## Limits
+
+- Most versions have one seed, so the smallest differences may be noise. That goes most of all for the two characters, with 32 held-out sprites each.
+- Plain rank 32 wasn't run on Karlach.
+- The three techniques marked "not tested" depended on gates or loop embeddings helping, or sit between versions we did test.
+- [`train_lora.py`](../../train_lora.py) doesn't train looped LoRAs, and `generate.py` and the ComfyUI nodes don't load them. We don't plan to add support.
 
 ## How to run
 
@@ -24,7 +110,7 @@ python research/looped-loras/evaluate.py passes --lora loras/van-gogh.safetensor
     --data hf:ThalisAI/solstice-van-gogh-lora-dataset
 ```
 
-**2. Train the versions.** Data, prior, steps and every other option are those of [`train_lora.py`](../../train_lora.py). `--loop-lr` sets the learning rate of the gates or embeddings, as a multiple of `--lr`:
+**2. Train the versions:** `plain`, `gates` or `embeddings`. A separate LoRA for each pass isn't in this code. Data, prior, steps and every other option are those of [`train_lora.py`](../../train_lora.py). `--loop-lr` sets the learning rate of the gates or embeddings, as a multiple of `--lr`:
 
 ```sh
 SAME="--data hf:ThalisAI/solstice-van-gogh-lora-dataset --blocks all+pix --lr 2e-4 --steps 5000 --eval-every 250"
@@ -48,6 +134,6 @@ It also scores each looped LoRA with every pass given the average of what the pa
 - [`train.py`](train.py): the training loop. With `--variant plain` it writes the same LoRA as `train_lora.py`; a test checks that.
 - [`evaluate.py`](evaluate.py): held-out loss by pass, averaged passes, and drift.
 
-Looped LoRAs only load here. `generate.py` and the ComfyUI nodes read ordinary LoRAs. `--compile` is not supported, so runs are slower than with `train_lora.py`.
+`--compile` is not supported, so runs are slower than with `train_lora.py`.
 
-Test: `python -m pytest tests/test_looped_loras.py`
+Test: `python -m pytest research/looped-loras/test_looped_loras.py`

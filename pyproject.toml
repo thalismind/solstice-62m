@@ -1,7 +1,7 @@
 # Settings for the test and lint tools. This is a collection of scripts, not an installable package:
 # install the dependencies with `pip install -r requirements.txt`.
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "research"]
 
 [tool.ruff]
 line-length = 120

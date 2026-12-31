@@ -7,7 +7,7 @@ LoopLoRA reads the current pass from it.
   gates       y = W x + s B (g[pass] * A x)       one multiplier per pass and LoRA direction, starting at 1
   embeddings  cond + loop_emb[pass] + d[pass]     an ordinary LoRA, plus a change to the model's own pass vectors
 
-`strength` on each LoopLoRA scales the LoRA per pass; ablate.py uses it to switch the LoRA off in one pass at a time.
+`strength` on each LoopLoRA scales the LoRA per pass; evaluate.py uses it to switch the LoRA off in one pass at a time.
 
 A file holds <layer>.A and <layer>.B like any Solstice LoRA, and <layer>.loop.gate [passes, rank] or loop_emb.delta and
 dec_loop_emb.delta [passes, 384]. generate.py reads ordinary LoRAs only; load() here reads all of them.

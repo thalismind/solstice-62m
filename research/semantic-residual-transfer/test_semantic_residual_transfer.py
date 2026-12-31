@@ -1,7 +1,7 @@
 """research/semantic-residual-transfer on the CPU: captures from toy models give back what the model predicts, the
 predictors recover an effect that was put there, and the whole pipeline runs end to end. No downloads, no GPU.
 
-    python -m pytest tests/test_semantic_residual_transfer.py -q
+    python -m pytest research/semantic-residual-transfer/test_semantic_residual_transfer.py -q
 """
 import json
 import sys
@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / "research/semantic-residual-transfer"
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 from test_train_lora_slider import TOY, toy_model  # noqa: E402

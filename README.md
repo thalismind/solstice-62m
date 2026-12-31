@@ -20,7 +20,7 @@ The weights and the model card are on [Hugging Face](https://huggingface.co/Thal
 
 ## News
 
-- **2026-12-31:** two more: [Factorized Diffusion for recolouring and retexturing](research/factorized-diffusion), the method behind two ComfyUI nodes, and [stretched position encoding for higher-resolution sampling](research/stretched-position-encoding).
+- **2026-12-31:** two more research projects: [Factorized Diffusion for recolouring and retexturing](research/factorized-diffusion), the method behind two ComfyUI nodes, and [stretched position encoding for higher-resolution sampling](research/stretched-position-encoding).
 - **2026-12-30:** two research projects, with code: [semantic residual transfer](research/semantic-residual-transfer) and [looped LoRAs](research/looped-loras).
 - **2026-12-29:** a [diffusers](docs/usage.md#using-diffusers) pipeline, and LoRA training on [several text encoders at once](docs/fine-tuning.md#train-on-several-text-encoders).
 - **2026-12-26:** Solstice 62M 1.0, the Christmas edition (`d62-1224`): the same architecture, trained again from scratch on a larger and cleaner set of sprites.
@@ -124,14 +124,7 @@ Counts of four or more are still weak, and readable text is not in scope. The tr
 
 ## Research
 
-Experiments on the public weights, with their code. Results that didn't work are here too.
-
-| Project | Question | Result |
-|---|---|---|
-| [Semantic Residual Transfer](research/semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
-| [Looped LoRAs](research/looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
-| [Factorized Diffusion for sprite recolouring and retexturing](research/factorized-diffusion) | Can a finished sprite get new colours or a new material and keep its shape? | Yes: hold part of it while a prompt draws the rest. In the ComfyUI nodes |
-| [Stretched position encoding for higher-resolution sampling](research/stretched-position-encoding) | Can the 32 px model draw 48 px sprites without training? | Yes, in one piece, with its positions stretched over the canvas. Patches repeat the subject. In the ComfyUI nodes, as Pixel Art 48 px Sampler |
+Experiments on the public weights, with their code and results: [`research/`](research/README.md).
 
 ## Code map
 
@@ -142,7 +135,7 @@ Experiments on the public weights, with their code. Results that didn't work are
 | [`model.py`](model.py), [`configs/`](configs) | the network, and the settings of each release |
 | [`train_lora.py`](train_lora.py), [`train_model.py`](train_model.py), [`distill.py`](distill.py), [`train_prism.py`](train_prism.py) | training: LoRAs, the base model, distillation, text encoders |
 | [`solstice_hub.py`](solstice_hub.py) | finds weights: a local file first, then a pinned download |
-| [`research/`](research) | one folder per experiment |
+| [`research/`](research) | one folder per project: results, code and test |
 | [`docs/`](docs/README.md), [`prompts/`](prompts) | guides, and the prompts behind the sheets |
 | [`tests/`](tests), [`tools/`](tools) | CPU tests, and repository upkeep |
 

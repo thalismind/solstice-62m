@@ -131,7 +131,7 @@ Experiments on the public weights, with their code. Results that didn't work are
 | [Semantic residual transfer](research/semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
 | [Looped LoRAs](research/looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
 | [Recolour and retexture](research/recolour-retexture) | Can a finished sprite get new colours or a new material and keep its shape? | Yes: hold part of it while a prompt draws the rest. In the ComfyUI nodes |
-| [Drawing at 48 px](research/drawing-at-48px) | Can the 32 px model draw 48 px sprites without training? | Yes, in one piece, with its positions stretched over the canvas. Patches repeat the subject |
+| [Drawing at 48 px](research/drawing-at-48px) | Can the 32 px model draw 48 px sprites without training? | Yes, in one piece, with its positions stretched over the canvas. Patches repeat the subject. In the ComfyUI nodes, as Pixel Art 48 px Sampler |
 
 ## Code map
 

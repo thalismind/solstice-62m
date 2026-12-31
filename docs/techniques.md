@@ -12,7 +12,7 @@ What Solstice 62M can do beyond a plain prompt, each with a command or workflow 
 | Keep a sprite's shape and make it of ice, gold, flowers... | ComfyUI | [Change the material](#change-the-material) |
 | Idle loops, walk cycles, turnarounds, equipment swaps, enemy tiers, a whole game-jam asset pack | ComfyUI | [ComfyUI techniques](#comfyui-techniques) |
 | 64×64 sprites from the 32 px model (experimental) | `cascade64.py` | [Experimental: 64 px cascade](#experimental-64-px-cascade) |
-| 48×48 sprites from the 32 px model, without training (experimental) | `research/drawing-at-48px` on GitHub | [Experimental: 48 px](#experimental-48-px) |
+| 48×48 sprites from the 32 px model, without training (experimental) | ComfyUI | [Experimental: 48 px](#experimental-48-px) |
 | Try it all with nothing installed | browser | [Browser playground](#browser-playground) |
 | Teach it your own style or character | `train_lora.py` | [Train your own LoRA](#train-your-own-lora-in-about-2-minutes) |
 
@@ -241,7 +241,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 ## Experimental: 48 px
 
-The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. [Drawing at 48 px](experiments/drawing-at-48px.md) has the test, and code to try it.
+The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. In ComfyUI, use [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which is newer than Pixel Art Nodes 0.7.0: until the next release, install the pack from GitHub. [Drawing at 48 px](experiments/drawing-at-48px.md) has the test behind it.
 
 ## Native 16 px sprites
 

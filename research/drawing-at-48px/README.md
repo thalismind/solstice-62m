@@ -16,6 +16,8 @@
 
 **Result.** Yes, with stretched positions. Extended positions and patches repeat the subject. All numbers and sources: [the results page](../../docs/experiments/drawing-at-48px.md).
 
+To just use it, take [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites) in the ComfyUI nodes. This folder is for reading and comparing the methods.
+
 ## How to run
 
 Run these from the top of the repository, after [installing](../../README.md#install). The model downloads on first use. A GPU takes seconds; a CPU takes minutes.

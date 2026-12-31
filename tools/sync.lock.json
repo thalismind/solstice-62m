@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "a80a835baf47b85e2e614a187a6b0c391b4c03b7",
+ "revision": "6552923d411668d839f54d4c06a59ea6ddfa3fee",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "benchmark.py": "8c88c14c5eef9c55b51ef38badd9837a5d25124738aba032c64ea662a2825690",
@@ -17,8 +17,8 @@
   "docs/coming-from-other-models.md": "a1f1132e7fce1f0f834453a8856f126bee098a198e53c843b757a94dac12daa1",
   "docs/dataset.md": "8db69b85d5b6c15638c5a59fb5597c79a2928225d6e9deb2c5a0cccdf561b68c",
   "docs/evaluation.md": "99f13561bf119d8bf508226ee311769af0f39fb39be4c84db5ae1d8baed5bc64",
-  "docs/experiments/README.md": "92b5bf71536b4a31571404a52cf15d629f09d1a6180f1da8aff2de6ec40bf08e",
-  "docs/experiments/drawing-at-48px.md": "82790a2fab26cfeeb25fc935deaa9d0b1fdb4ddebc2ca3f873b8d2ebc4dd6a10",
+  "docs/experiments/README.md": "6a830a5250b95da4be42b8c33fa42ed9a998bbb1cf5310e017ee1ede4714603a",
+  "docs/experiments/drawing-at-48px.md": "a78da0ae101ccce270459324ba0cb3f24af5d5ab3cf2c45dde550440f7f7a6aa",
   "docs/experiments/looped-loras.md": "f1519ecd4bed0a2d0951de0e2ff25a6e7164424180747c08e64197718311c2dc",
   "docs/experiments/recolour-retexture.md": "5b5dccc5c5bb39695a6d27772a211d9a1a09ff43d2530ed39533f5349546435b",
   "docs/experiments/semantic-residual-transfer.md": "0b24dfbe5f983b188ca04af42bacf5136ac894569a2ae3e07161f3404ea1f35f",
@@ -31,7 +31,7 @@
   "docs/prompting.md": "175c0037ba41d0eb43d47b1a1486d7a91fe2b0ab644ccc28df6611982fbe6c8a",
   "docs/runpod.md": "6c0c600d987c465cc67217da31ee0c803f91bd460b4870746f3c3d572c691431",
   "docs/speed.md": "bb20d6b6b16602a3e640aeb7c86a19e8e32d239807769968e026d26aaed8595d",
-  "docs/techniques.md": "e6de54ad306448944ece1f824c595d779e5d82f73723c374cd00d63a8247952d",
+  "docs/techniques.md": "185fbc0c3ba448da86034ad52995bcfcbd1549f8b33b466e3189a8dd91f70640",
   "docs/train-your-own.md": "6cfd33294f1f6c66ca58e9fb8ee57d9a0e382e6661a58d48b861bc50b1dcdac8",
   "docs/training-from-scratch.md": "c7784e336a4c843103cffbcfa485ef34bd8792cdd12e3013ce4291dc9465291f",
   "docs/usage.md": "7d05ec8554f48346a909d73e20c794f5fa9d412714b57b3fb4d58f72c2f3d6bf",

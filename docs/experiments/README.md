@@ -9,4 +9,4 @@ Ideas we tried on Solstice 62M, with the results, including the ones that didn't
 | [Semantic residual transfer](semantic-residual-transfer.md) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
 | [Looped LoRAs](looped-loras.md) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
 | [Recolour and retexture](recolour-retexture.md) | Can a finished sprite get new colours or a new material and keep its shape? | Yes: hold part of it while a prompt draws the rest. In the ComfyUI nodes |
-| [Drawing at 48 px](drawing-at-48px.md) | Can the 32 px model draw 48 px sprites without training? | Yes, in one piece, with its positions stretched over the canvas. Patches repeat the subject |
+| [Drawing at 48 px](drawing-at-48px.md) | Can the 32 px model draw 48 px sprites without training? | Yes, in one piece, with its positions stretched over the canvas. Patches repeat the subject. In the ComfyUI nodes on GitHub |

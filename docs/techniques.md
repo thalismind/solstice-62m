@@ -12,6 +12,7 @@ What Solstice 62M can do beyond a plain prompt, each with a command or workflow 
 | Keep a sprite's shape and make it of ice, gold, flowers... | ComfyUI | [Change the material](#change-the-material) |
 | Idle loops, walk cycles, turnarounds, equipment swaps, enemy tiers, a whole game-jam asset pack | ComfyUI | [ComfyUI techniques](#comfyui-techniques) |
 | 64×64 sprites from the 32 px model (experimental) | `cascade64.py` | [Experimental: 64 px cascade](#experimental-64-px-cascade) |
+| 48×48 sprites from the 32 px model, without training (experimental) | `research/drawing-at-48px` on GitHub | [Experimental: 48 px](#experimental-48-px) |
 | Try it all with nothing installed | browser | [Browser playground](#browser-playground) |
 | Teach it your own style or character | `train_lora.py` | [Train your own LoRA](#train-your-own-lora-in-about-2-minutes) |
 
@@ -196,9 +197,9 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 *The green dragon is the source. Each of the others is the first seed for its colour, on Turbo 20-step.*
 
-**Pixel Art Shading Guide** keeps a finished sprite's outline and its light and dark, and a new prompt gives the colour. It works on a sprite you just drew or on your own PNG with a transparent background, and costs the same as a normal draw. Example workflow: `recolour`. The node is newer than Pixel Art Nodes 0.6.1: until the next release, install the pack from [GitHub](https://github.com/thalismind/comfyui-pixel-art-nodes).
+**Pixel Art Shading Guide** keeps a finished sprite's outline and its light and dark, and a new prompt gives the colour. It works on a sprite you just drew or on your own PNG with a transparent background, and costs the same as a normal draw. Example workflow: `recolour`. It needs [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-nodes) 0.7.0 or newer; if ComfyUI Manager doesn't offer that version yet, install the pack from GitHub.
 
-**How it works:** at each step the guide resets the outline and moves the brightness toward the source's, and leaves the colour to the prompt. It is adapted from Factorized Diffusion ([Geng, Park and Owens 2024](https://arxiv.org/abs/2404.11615)), which splits a picture into parts such as grey and colour and can hold one part while a prompt draws the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#recolour-a-sprite-with-a-prompt).
+**How it works:** at each step the guide resets the outline and moves the brightness toward the source's, and leaves the colour to the prompt. It is adapted from Factorized Diffusion ([Geng, Park and Owens 2024](https://arxiv.org/abs/2404.11615)), which splits a picture into parts such as grey and colour and can hold one part while a prompt draws the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#recolour-a-sprite-with-a-prompt), and [what else we tried](experiments/recolour-retexture.md).
 
 - **Prompt:** `<new colour> <subject>, <view>`, such as "red dragon with spread wings, side view". Put the new colour first and leave the old one out.
 - **Start with:** the defaults (`strength` 0.7, `match_brightness` on), and four seeds to pick from.
@@ -213,9 +214,9 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 *The brown owl is the source. Each of the others is the first seed for its material, on Turbo 20-step.*
 
-**Pixel Art Structure Guide** with a finished sprite on its `source` input keeps the shape and the dark outline, and the prompt fills it with another material. Your own PNG works here too. Example workflow: `retexture`. The `source` input is also newer than 0.6.1.
+**Pixel Art Structure Guide** with a finished sprite on its `source` input keeps the shape and the dark outline, and the prompt fills it with another material. Your own PNG works here too. Example workflow: `retexture`. The `source` input also needs 0.7.0 or newer.
 
-**How it works:** at each step the guide resets the silhouette and the dark edge pixels to the source's, and the prompt draws everything inside. This is our own guide, not Factorized Diffusion. It shares one idea with [that paper](https://arxiv.org/abs/2404.11615): hold a known part and let the prompt draw the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#retexture-a-sprite).
+**How it works:** at each step the guide resets the silhouette and the dark edge pixels to the source's, and the prompt draws everything inside. This is our own guide, not Factorized Diffusion. It shares one idea with [that paper](https://arxiv.org/abs/2404.11615): hold a known part and let the prompt draw the rest. [More](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#retexture-a-sprite), and [what else we tried](experiments/recolour-retexture.md).
 
 - **Prompt:** `<subject> made of <material>, <view>`, such as "owl made of ice, front view". Always name the subject, or its features are lost.
 - **Start with:** `shape` `mask`, `strength` 1, `t_end` 0.2 and `exact` **on** (it is off by default), and four seeds to pick from.
@@ -237,6 +238,10 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 ## Experimental: 64 px cascade
 
 [Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. Holding the coarse part of the picture to the 32 px sprite is close to the idea of ILVR ([Choi et al. 2021](https://arxiv.org/abs/2108.02938)). It works with the d62-1211 Regular model only; run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
+
+## Experimental: 48 px
+
+The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. [Drawing at 48 px](experiments/drawing-at-48px.md) has the test, and code to try it.
 
 ## Native 16 px sprites
 

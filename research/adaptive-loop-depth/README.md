@@ -2,9 +2,9 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Where can Turbo skip five passes through its core while changing the sprite least? **In the last five sampling steps.** Across 64 paired draws, skipping there changed just one pixel of transparency in total. Skipping in the first five steps changed 3,782. Colours still changed even when the outline held.
+Where can Turbo skip five passes through its core while changing the sprite least? **In the last five sampling steps.** Across 64 paired draws at batch 32, skipping there changed just one pixel of transparency in total. Skipping in the first five steps changed 3,782. Colours still changed even when the outline held.
 
-**Stage: Inference.** Each schedule cuts the core from 60 passes to 55 without dropping any of the 20 model calls or 40 decoder passes. We measured work and agreement with full depth, not speed or visual quality.
+**Stage: Inference.** Each schedule cuts the core from 60 passes to 55 without dropping any of the 20 model calls or 40 decoder passes. In a [warm timing comparison](#warm-integration-on-an-rtx-3090), skipping at the end saved 2.29–4.76% of solve time in confirmation. We measured agreement with full depth, not visual quality.
 
 ## Background
 
@@ -58,6 +58,60 @@ We compared each quarter with full depth on [32 development prompts](placement_p
 
 Q4 had the lowest mean error on all three measures in both packs and in each of the eight prompt families. It wasn't always closest: the first flamingo also had higher RGB error in Q4 than Q3. Early changes have more steps in which to spread. We didn't judge prompt following or preference, and these reused development prompts can't establish generalization. Fewer core passes leave the encoder and decoder work intact; cached references and instrumented runs don't give a latency comparison.
 
+## Warm integration on an RTX 3090
+
+**Does Q4 save time, and what if we spend about the same time on fewer full-depth steps?** Q4 was faster than full-depth 20 (F20) in every block. It cost about as much as 19 full steps (F19). Q4 kept more of F20's alpha masks unchanged, but F19 was usually closer in colour where both sprites were opaque.
+
+All four settings used the same Turbo 20 checkpoint, distilled guidance 4, uniform Euler and bf16 autocast. F19 and F18 each used their own grid from 1 to 0, not a truncated 20-step draw. Model calls / core passes / decoder passes per sprite: F20 **20/60/40**, Q4 **20/55/40**, F19 **19/57/38**, F18 **18/54/36**.
+
+### Timing
+
+**Milliseconds per batch**, not per sprite. The clock covered integration from resident noise and precomputed Prism 60M fp32 inputs to the raw endpoint, including solver updates and GPU synchronization. It excluded loading, encoding, noise generation, capture, image conversion, transfer to CPU and file output. Savings are `1 − Q4/F20`; the signed gap is `F19/Q4 − 1` (negative means F19 was cheaper).
+
+| Phase | Execution | Batch | F20 | Q4 | F19 | F18 | Q4 savings | F19 gap |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Discovery | CUDA graphs | 1 | 244.876 | 233.154 | 232.560 | 220.424 | 4.79% | −0.26% |
+| Discovery | CUDA graphs | 16 | 799.327 | 779.578 | 764.869 | 721.895 | 2.47% | −1.89% |
+| Discovery | Eager | 1 | 529.053 | 502.692 | 499.083 | 477.335 | 4.98% | −0.72% |
+| Discovery | Eager | 16 | 932.014 | 906.523 | 888.285 | 839.046 | 2.74% | −2.01% |
+| Confirmation | CUDA graphs | 1 | 244.925 | 233.265 | 232.946 | 220.406 | 4.76% | −0.14% |
+| Confirmation | CUDA graphs | 16 | 803.137 | 778.273 | 762.277 | 719.978 | 3.10% | −2.06% |
+| Confirmation | Eager | 1 | 525.363 | 501.518 | 502.607 | 474.571 | 4.54% | +0.22% |
+| Confirmation | Eager | 16 | 931.660 | 910.280 | 895.939 | 844.559 | 2.29% | −1.58% |
+
+[All 256 synchronized timings](warm_times.csv). Each phase used two blocks on one resident model. We shuffled the four settings within each execution mode and batch size, then ran the whole block in reverse. Discovery used zero-based row 0 for batch 1 and rows 0–15 for batch 16 in the seed order below. Confirmation used row 48 and rows 48–63 with a fresh shuffle. Each cell excluded one warm solve, then timed five solves at batch 1 or three at batch 16. Each table entry is the median of the two block medians.
+
+We chose the nearer of F19 and F18 by absolute time difference in discovery (ties to F19), separately for each mode and batch size. To count as a match the choice had to stay nearest in confirmation, within a preset **±2.5%** in each phase. Q4 couldn't be faster than F18 on the phase median. Both blocks had to show F18 faster than F19 faster than F20, and Q4 faster than F20. **F19 matched in all four comparisons.** F18 was cheaper but outside the margin. This isn't exact equality: in the two confirmation blocks at batch 16 with graphs, F19 was 2.84% and 1.26% cheaper than Q4.
+
+Before timing we counted passes in eager mode, then removed the hooks. Graph replay exactly matched the raw eager output on all 16 timing probes. Four graphs sufficed (two batch sizes × two depths), with no new captures during timing. We observed no other active compute client. These short repeated measurements share one GPU and process (Python 3.12.3, PyTorch 2.15.0, CUDA 13.2, driver 595.112.13, Transformers 5.24.1). They don't measure cold starts, end-to-end speed, or performance on other hardware.
+
+### Fidelity at comparable cost
+
+We scored all 64 draws per setting and batch size **with CUDA graphs only**. These are the same 32 development prompts and two noise draws each as in placement, not a held-out test. Each batch size has its **own fresh F20 reference**. We used the same per-sprite metrics and paired prompt bootstrap as above. No empty outputs, missing overlaps or discarded draws.
+
+| Batch | Setting | Unchanged masks out of 64 (95% interval) | Mean alpha changes (px) | RGB MAE | Raw MSE |
+|---:|---|---:|---:|---:|---:|
+| 1 | Q4 | 64 (64–64) | 0 | .8002 | .00005881 |
+| 1 | F19 | 46 (37–54) | .71875 | .7666 | .00134192 |
+| 1 | F18 | 38 (29–46) | 1.65625 | 1.3252 | .00309057 |
+| 16 | Q4 | 64 (64–64) | 0 | .7958 | .00005801 |
+| 16 | F19 | 53 (46–59) | .46875 | .6777 | .00099078 |
+| 16 | F18 | 39 (30–48) | 1.796875 | 1.2465 | .00330303 |
+
+[All 384 comparisons](warm_pairs.csv). F19 had lower shared RGB error than Q4 on 48/64 draws at each batch size. Q4's lower **mean** raw error doesn't mean it usually won: Q4 had lower MSE than F19 on 33/64 draws at batch 1 and 25/64 at batch 16. The batch sizes aren't independent samples. Resampling an all-unchanged set always gives 64; it doesn't guarantee unchanged masks on new prompts. None of these errors establishes visual preference or prompt following.
+
+### Why 64 unchanged masks here but 63 above?
+
+We checked the saved raw endpoints and decoded pixels, with matching noise and conditioning inputs. The one difference within the earlier batch-32 comparison was the second bicycle (seed `3014656`), pixel **x=24, y=9** counting from zero at top left. Raw alpha above zero is opaque.
+
+| Execution | F20 alpha | Q4 alpha | Opaque pixels F20 → Q4 |
+|---|---:|---:|---:|
+| Eager, batch 32 | −.9842 | +.9685 | 407 → 408 |
+| Graphs, batch 1 | +.9842 | +.9881 | 411 → 411 |
+| Graphs, batch 16 | +.9764 | +.9764 | 411 → 411 |
+
+The reference itself changed. At the smaller batch sizes that pixel was already opaque in F20, and Q4 matched the whole corresponding mask. Both the batch size and execution mode differ from placement. The saved comparisons don't isolate the cause; parity on the timing probes isn't a cross-batch check.
+
 ## How to run
 
 From the repository root after [installing](../../README.md#install):
@@ -75,11 +129,19 @@ python research/adaptive-loop-depth/temporal_loop_placement.py
 python research/adaptive-loop-depth/temporal_loop_placement.py --out runs/placement
 ```
 
+For the warm comparison, the first command reads the two CSVs only. The second runs the comparison on a dedicated bf16-capable CUDA GPU with `nvidia-smi` available. It writes new timing and fidelity CSVs in a fresh directory. It regenerates the noise on CUDA from the same seeds and encodes the 32 prompts together before timing, rather than loading saved tensors. Don't assume bit-identical results across systems.
+
+```sh
+python research/adaptive-loop-depth/adaptive_loop_warm.py
+python research/adaptive-loop-depth/adaptive_loop_warm.py --out runs/adaptive-loop-warm
+```
+
 ## The code
 
 - [`adaptive_loop_depth.py`](adaptive_loop_depth.py) supplies the window and counting hooks. It temporarily changes the core loop bound on a dedicated model and restores it when the draw ends. Don't share that model with concurrent draws. The sampler and model files are unchanged.
 - [`temporal_loop_placement.py`](temporal_loop_placement.py) uses the same hooks for whole batches. The measured GPU run passed a per-call loop bound directly; this reproduction sets the same bound with the hook above and checks every block, not just stack entries. It saves `placement.csv` and `placement.png`.
-- [`test_adaptive_loop_depth.py`](test_adaptive_loop_depth.py) checks the windows, the recorded trace, default parity and cleanup after an interrupted call on a small CPU model, plus batch handling, placement metrics and recorded pairings. No downloads. With the [test dependencies](../../requirements-dev.txt) installed:
+- [`adaptive_loop_warm.py`](adaptive_loop_warm.py) uses the public Torch backend, Euler integrator and synchronized timer. The measured implementation passed a per-call depth and keyed graphs by depth as well as shape. This reproduction sets the same loop bound on a dedicated model and keeps separate graph caches per depth. It checks for other compute processes between blocks, not continuously; run on an idle card.
+- [`test_adaptive_loop_depth.py`](test_adaptive_loop_depth.py) checks the windows, the recorded trace, default parity and cleanup after an interrupted call on a small CPU model, plus batch handling, placement metrics, recorded pairings, depth routing and timing matches. No downloads. With the [test dependencies](../../requirements-dev.txt) installed:
 
 ```sh
 python -m pytest research/adaptive-loop-depth/test_adaptive_loop_depth.py -q
@@ -87,7 +149,7 @@ python -m pytest research/adaptive-loop-depth/test_adaptive_loop_depth.py -q
 
 ## Sources
 
-- **Used:** Solstice's [model](../../model.py) and [1.0 configuration](../../configs/d62-1224.json) for the repeated blocks, [generate.py](../../generate.py) for Prism, the Euler sampler and pixel conversion, and [benchmark.py](../../benchmark.py) for its prompt, guidance and seed. No benchmark timings were used.
+- **Used:** Solstice's [model](../../model.py) and [1.0 configuration](../../configs/d62-1224.json) for the repeated blocks, [generate.py](../../generate.py) for Prism, the Euler sampler and pixel conversion, and [benchmark.py](../../benchmark.py) for its prompt, guidance, seed and `time_runs` timer. The warm timings are specific to this comparison.
 - **Public weights:** [solstice_hub.py](../../solstice_hub.py) pins Turbo 20-step to revision `b9dc7667e1dbc1b17d115fed02fcd14d31e9f9f0`. The `prism-60m` alias in `generate.py` pins the encoder and its code to `6a290b0490f7b3dfd824d860019b177c57fa646a`.
 - **Related, not used:** Dehghani, Gouws, Vinyals, Uszkoreit and Kaiser, [Universal Transformers](https://arxiv.org/abs/1807.03819). Recurrent computation and per-position halting, not this noise schedule.
 - **Ours:** dropping the third core pass in a fixed noise window and checking the resulting block sequence.

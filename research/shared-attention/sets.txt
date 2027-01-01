@@ -1,0 +1,33 @@
+# The sets of the test. A set starts with [its name]; each line is one sprite
+[swords]
+iron sword with a plain crossguard, pointing up-right
+gold sword with a jewelled hilt, pointing up-right
+wooden sword, pointing up-right
+black obsidian sword with a purple glow, pointing up-right
+[potions]
+round red potion bottle with a cork
+round blue potion bottle with a cork
+round green potion bottle with a cork
+round purple potion bottle with a cork
+[shields]
+round wooden shield, front view
+round iron shield, front view
+round gold shield, front view
+round red shield with a white cross, front view
+[helmets]
+iron knight helmet with a visor, side view
+gold knight helmet with a visor, side view
+leather cap, side view
+horned viking helmet, side view
+[knight, three views]
+knight in blue armour with a red plume, front view, standing
+knight in blue armour with a red plume, side view, facing right, standing
+knight in blue armour with a red plume, back view, standing
+[wizard, three views]
+old wizard in a purple robe and pointed hat with a staff, front view, standing
+old wizard in a purple robe and pointed hat with a staff, side view, facing right, standing
+old wizard in a purple robe and pointed hat with a staff, back view, standing
+[woman, three views]
+woman with long red hair in a green dress, front view, standing
+woman with long red hair in a green dress, side view, facing right, standing
+woman with long red hair in a green dress, back view, standing

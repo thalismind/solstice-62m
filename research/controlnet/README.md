@@ -4,7 +4,7 @@
 
 Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. Pose is trained but not tested yet.
 
-[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose and [inpaint](#inpaint) included.
+[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [inpaint](#inpaint) and [palette](#palette) included.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -205,6 +205,34 @@ We gave 14 characters a new hat or a new item in the hand: 224 requests, 4 seeds
 - The strength was chosen on 8 other characters. 0.6 to 1.2 were nearly equal there; higher ones joined more smoothly.
 
 The test is `evaluate_inputs.py`.
+
+## Palette
+
+![Seven palettes, seven plain sprites, the same with the palette net, and the same with the palette lock](palette.png)
+
+*From top to bottom: the palette, the plain prompt, the palette net, and the [palette lock](../../docs/usage.md#palette-lock). Turbo 20-step, strength 1.2, one seed, subjects and palettes fixed before drawing. The house gets bluer and the chest redder, but the dragon doesn't turn green, the knight keeps his red cape and the ship hardly changes.*
+
+**This one didn't work well.** It moves the colours a little towards the palette, clearly less than naming them in the prompt does. For exact colours, `--palette` needs no extra file.
+
+36 subjects in 8 palettes, 4 seeds each, Turbo 20-step, with 95% intervals over the subjects:
+
+| Method | Distance to the palette, lower is closer | Right subject |
+|---|---:|---:|
+| The plain prompt | 0.105 (0.102 to 0.108) | 99.7% |
+| **Net, first training (published)** | 0.094 (0.092 to 0.097) | 99.2% |
+| Net, second training | 0.095 (0.092 to 0.098) | 99.5% |
+| The colours named in the prompt | 0.075 (0.074 to 0.077) | 98.4% |
+| The palette lock | 0.000 | 98.7% |
+
+- **Distance:** from each opaque pixel to the nearest palette colour in OKLab, averaged.
+- **Map, 125 channels:** a 5×5×5 grid of colour space, the same at every pixel. Each colour is spread over the 8 grid points around it, so the order of the colours doesn't matter.
+- **Training:** the palette is 4 to 16 of the sprite's own colours, found by k-means. The held-out loss hardly moved: 0.1019 before, 0.1017 after, in both trainings.
+- **Strength:** 1.2 was the closest of 0.6 to 1.2 on 12 other subjects.
+
+```sh
+python generate.py --control controlnet/palette.safetensors --control-colours "#0b1d3a,#1f4e8c,#4f9bd9,#a9dcf5,#ffffff" \
+    --prompt "house, front view" --output house.png
+```
 
 ## Train one on your own sprites
 

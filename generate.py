@@ -1329,7 +1329,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", nargs="?", default=solstice_hub.DEFAULT_CHECKPOINT,
                         help=".safetensors (fp32, bf16 or weight-only fp8) or .onnx model: your own file, or a path in "
-                             "the model repository, downloaded on first use (default: %(default)s)")
+                             # (not %(default)s: parse_intermixed_args hides a positional's default while --help prints)
+                             f"the model repository, downloaded on first use (default: {solstice_hub.DEFAULT_CHECKPOINT})")
     parser.add_argument("--prompt", help="the sprite prompt (not needed with --tileset or --prompts-file); "
                         "ComfyUI weights work: (word) x1.1, (word:1.4), \\( for a literal bracket")
     parser.add_argument("--prompts-file", type=Path,

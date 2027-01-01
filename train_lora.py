@@ -1,3 +1,4 @@
+# Modified for optional Solstice LoRA training optimizations. See FAST_LORA.md.
 """Train a LoRA for a Solstice teacher (default: d62-1224, Solstice 62M 1.0), and draw comparison sheets.
 
 A LoRA adds small low-rank adapters to the teacher's linear layers and trains only those; the teacher and the
@@ -138,6 +139,7 @@ if _os.path.dirname(_os.path.abspath(__file__)) not in _sys.path:
 import generate as G
 import solstice_hub
 import solstice_metadata as SM
+from lora_checks import check_rows, check_trim, compare_batch
 
 ROOT = Path(__file__).absolute().parent
 DEFAULT_MODEL = "d62-1224"   # 1.0; --model picks an earlier release
@@ -246,6 +248,10 @@ class LoRALinear(nn.Module):
             self.register_buffer("B0", self.B.detach().clone())
 
     def forward(self, x):
+        if getattr(self, 'fuse_ab', False):
+            from fused_adapter import eligible, fused
+            if eligible(self, x):
+                return fused(self, x)
         if self.sign is not None:   # y = W x + sign * scale * B (A x), one sign per sample (set_sign)
             d = F.linear(F.linear(x, self.A.to(x.dtype)), self.B.to(x.dtype)) * self.scale
             if self.compensate:
@@ -1895,6 +1901,7 @@ class Texts:
         self.strings = [""] + sorted(set(captions) - {""})
         self.where = {s: i for i, s in enumerate(self.strings)}
         self.device = device
+        self.long = {}   # captions an encoder cut at 64 tokens -> their full length
         names = list(encoders or [ENCODERS[0][0]])
         if len(names) > 1:
             self.check(names)
@@ -1921,7 +1928,12 @@ class Texts:
         path = Path(TEXT_CACHE) / f"text-{hashlib.sha256(key.encode()).hexdigest()[:32]}.pt"
         if path.exists():
             print(f"text encoder {name}: {len(self.strings)} captions read from {path.name}", flush=True)
-            return tuple(torch.load(path, map_location="cpu", weights_only=True, mmap=True))
+            out = tuple(torch.load(path, map_location="cpu", weights_only=True, mmap=True))
+            full = int(out[1].all(1).sum())
+            if full:   # (the cache does not keep the lengths before the cut)
+                print(f"WARNING: {name}: {full} of {len(self.strings)} captions fill all {out[1].shape[1]} tokens; any "
+                      "that are longer lose their end (with or without optimizations)", flush=True)
+            return out
         out = self.encode(name, dtype)
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_name(f"{path.name}.{_os.getpid()}.part")
@@ -1953,6 +1965,14 @@ class Texts:
         tok, mask = torch.cat(toks), torch.cat(masks)
         # (pooled a chunk at a time: fp32 copies of all the tokens at once would need twice their memory again)
         pool = torch.cat(pools or [x.float().sum(1) / m.sum(1).clamp(min=1)[:, None] for x, m in zip(toks, masks)])
+        full = [s for s, m in zip(self.strings, mask) if m.all()]   # captions the encoder may have cut at 64 tokens
+        lengths = [len(x) for x in enc.tokenizer(full, truncation=False).input_ids] if full else []
+        long = {s: n for s, n in zip(full, lengths) if n > 64}
+        if long:
+            self.long.update(long)
+            worst = max(long, key=long.get)
+            print(f"WARNING: {name}: {len(long)} of {len(self.strings)} captions are longer than 64 tokens and lose "
+                  f"their end (with or without optimizations). Longest, {long[worst]} tokens: {worst!r}", flush=True)
         del enc, batch, hidden
         gc.collect()
         if device.type == "cuda":
@@ -1968,6 +1988,12 @@ class Texts:
         one = copy.copy(self)
         one.sets = [self.sets[k]]
         return one
+
+    def trimmed(self, width):
+        """The same captions, every encoder's tokens and mask cut to `width` positions (views: no second copy)."""
+        cut = copy.copy(self)
+        cut.sets = [(tok[:, :width], mask[:, :width], pool) for tok, mask, pool in self.sets]
+        return cut
 
     def ids(self, strings):
         return torch.tensor([self.where[s] for s in strings])
@@ -1991,6 +2017,45 @@ def encoder_error(name, e):
             "use --text-encoder t5gemma-fp8 (ungated)" if name in ("t5gemma", G.TEXT_ENCODER) else
             "; --text-encoder picks other encoders, e.g. t5gemma-fp8 alone")
     return f"--text-encoder: could not load {name} ({type(e).__name__}: {why}){hint}"
+
+
+def trim_width(*masks):
+    """Positions to keep so that only trailing columns masked in every caption of every mask go (one mask per text
+    encoder: a batch mixes them). Position zero stays for empty prompts."""
+    active = torch.stack([m.any(dim=0) for m in masks]).any(dim=0).nonzero().flatten()
+    end = int(active[-1]) + 1 if active.numel() else 1
+    # Limit shape variation and preserve alignment for the attention kernels.
+    return ((end + 3) // 4) * 4
+
+
+def trim_prompt(tokens, mask):
+    """Remove only the trailing columns masked in every caption."""
+    width = trim_width(mask)
+    return tokens[:, :width].contiguous(), mask[:, :width].contiguous()
+
+
+def sc_bucket_sizes(batch):
+    """At most two inference graphs, including for odd batch sizes."""
+    return tuple(sorted({size for size in ((batch + 1) // 2, 3 * batch // 4) if 2 <= size < batch}))
+
+
+def sc_indices(masks):
+    """Resolve row counts together, avoiding a data-dependent GPU wait on each step."""
+    active = torch.stack(masks)
+    counts = active.sum(dim=1).tolist()
+    return active.nonzero(as_tuple=True)[1].split(counts)
+
+
+def sc_draws(x0, flow_shift, count):
+    """Preserve the ordinary trainer's per-step draw order and tensor layouts."""
+    draws = []
+    for _ in range(count):
+        t = shift_t(torch.sigmoid(torch.randn(len(x0), device=x0.device)), flow_shift).clamp(1e-4, 1 - 1e-4)
+        eps = torch.randn_like(x0)
+        use = torch.rand(len(x0), device=x0.device) < 0.5
+        draws.append((t, eps, use))
+    rows = sc_indices([d[2] for d in draws])
+    return ((*d, r) for d, r in zip(draws, rows))
 
 
 def to_device(z, device):
@@ -2196,9 +2261,192 @@ def load_config(config):
 
 
 # --- train ------------------------------------------------------------------------------------------
+@torch.no_grad()
+def precast_frozen(model):
+    """Prepare a dedicated BF16-autocast teacher in place, after loading and computing FP32 stats.
+    Standard Linear and Conv2d only. Skip PhaseConv, normalization, embeddings and all adapters.
+    """
+    count = 0
+    for layer in model.modules():
+        if type(layer) not in (nn.Linear, nn.Conv2d):
+            continue
+        tensors = tuple(layer.parameters(recurse=False))
+        if any(p.requires_grad or p.dtype != torch.float32 for p in tensors):
+            continue
+        layer.to(dtype=torch.bfloat16)
+        count += sum(p.numel() for p in tensors)
+    return count
+
+
+@torch.no_grad()
+def _compact_sc(model, inputs, prompt, use_sc, sign, use_ref, autocast, buckets=(), rows=None):
+    """Run the deterministic, no-grad estimate on just the rows that consume it."""
+    xt, t, pool, tok, mask = inputs
+    active = use_sc if use_ref is None else use_sc & ~use_ref
+    # The prefetched path has already resolved the indices for this window.
+    if rows is None:
+        rows = active.nonzero(as_tuple=True)[0]
+    sc = torch.zeros_like(xt)
+    if not rows.numel():
+        return sc
+    if buckets:
+        # Reuse two smaller graphs even on rare large draws. Consume each prediction
+        # before replaying its graph, since replay can overwrite the output storage.
+        parts = rows.split(buckets[0]) if len(rows) > buckets[-1] else (rows,)
+        for selected in parts:
+            size = next(n for n in buckets if n >= len(selected))
+            padded = selected
+            if size > len(selected):
+                padded = torch.cat((selected, selected[:1].expand(size - len(selected))))
+            subset = tuple(v.index_select(0, padded) for v in inputs)
+            x, times = subset[:2]
+            with torch.autocast(**autocast):
+                v0 = model(*subset, sc=torch.zeros_like(x))
+            est = (x - times[:, None, None, None] * v0.float()).clamp(-1, 1)
+            sc.index_copy_(0, selected, est[:len(selected)])
+        return sc
+    full = rows.numel() == len(xt)
+    # Avoid switching a batched BF16 projection to a single-vector kernel.
+    # Duplicate only the selected example and discard the padding on scatter.
+    selected = rows
+    if not full and rows.numel() == 1 and autocast.get("enabled", True) and autocast.get("dtype") == torch.bfloat16:
+        rows = rows.repeat(2)
+
+    def take(x):
+        return x if full or x is None else x.index_select(0, rows)
+
+    x, times = take(xt), take(t)
+    if prompt is not None and not full:
+        ctx, kv = prompt
+        # K/V are transposed views of [batch, tokens, heads, width].
+        prompt = (tuple(take(c) for c in ctx),
+                  {b: tuple(take(y.transpose(1, 2)).transpose(1, 2) for y in pair_kv)
+                   for b, pair_kv in kv.items()})
+    try:
+        if sign is not None and not full:
+            set_sign(model, take(sign))
+        with torch.autocast(**autocast):
+            # Projected prompts replace the raw tokens, which can be large.
+            v0 = model(x, times, take(pool), take(tok) if prompt is None else None,
+                       take(mask), sc=torch.zeros_like(x), lora_prompt=prompt)
+    finally:
+        if sign is not None and not full:
+            set_sign(model, sign)
+    est = (x - times[:, None, None, None] * v0.float()).clamp(-1, 1)
+    return est if full else sc.index_copy_(0, selected, est[:selected.numel()])
+
+
+def lora_prediction(model, xt, t, pool, tok, mask, autocast, *, fast_prompt=False,
+                    sparse_sc=False, sign=None, use_ref=None, ref_x0=None, use_sc=None, sc_buckets=(), sc_rows=None):
+    """Both training forwards. 'sign' mirrors the already installed slider signs.
+    Explicit use_sc is for reproducible tests. The released teacher has no stochastic layers.
+    """
+    def draw():
+        if sign is None:
+            return torch.rand(len(xt), device=xt.device) < 0.5
+        return pair(torch.rand(len(xt) // 2, device=xt.device) < 0.5)
+
+    inputs = xt, t, pool, tok, mask
+    kwargs = {}
+    if fast_prompt:
+        # Build WITH gradients in a separate autocast context. Never store on the module.
+        with torch.autocast(**autocast):
+            kwargs["lora_prompt"] = model.prepare_lora_prompt(tok)
+    if sparse_sc:
+        sc = _compact_sc(model, inputs, kwargs.get("lora_prompt"), draw() if use_sc is None else use_sc,
+                         sign, use_ref, autocast, sc_buckets, sc_rows)
+    else:
+        with torch.no_grad(), torch.autocast(**autocast):
+            v0 = model(*inputs, sc=torch.zeros_like(xt), **kwargs)
+        est = (xt - t[:, None, None, None] * v0.float()).clamp(-1, 1)
+        use_sc = draw() if use_sc is None else use_sc
+        sc = torch.where(use_sc[:, None, None, None], est, torch.zeros_like(est))
+    if use_ref is not None:
+        sc = torch.where(use_ref[:, None, None, None], ref_x0, sc)
+    with torch.autocast(**autocast):
+        return model(*inputs, sc=sc, **kwargs)
+
+
+TRITON_FUSIONS = ("qk", "norm", "gate")
+
+
+def add_optimization_args(t):
+    t.add_argument("--check-optimizations", action=argparse.BooleanOptionalAction, default=True,
+                   help="before training, compare the enabled optimizations with plain training on one batch of this "
+                        "data (its longest captions) and stop if they disagree")
+    t.add_argument("--prefetch-sc", action=argparse.BooleanOptionalAction, help="batch the sparse row selection for ordinary training")
+    t.add_argument("--share-kv", action=argparse.BooleanOptionalAction, help="project caption K/V once per tied block and forward (works with --compile)")
+    t.add_argument("--ab-tiles", action=argparse.BooleanOptionalAction, help="Blackwell rank-16 BF16 tile sizes for --fuse-ab")
+    t.add_argument("--ab-split", action=argparse.BooleanOptionalAction, help="split wide --ab-tiles projections by output column to fill the GPU")
+    t.add_argument("--ab-shadow", action=argparse.BooleanOptionalAction, help="read A/B from one BF16 copy refreshed after each optimizer step (needs --ab-tiles)")
+    t.add_argument("--trim-prompt", action=argparse.BooleanOptionalAction, help="skip globally masked trailing text positions during training")
+    t.add_argument("--fuse-ab", action=argparse.BooleanOptionalAction, help="fuse LoRA A/B projections and gradients with Triton")
+    t.add_argument("--triton-train", choices=("off", "qk", "norm", "gate", "all"), default="off",
+                   help="experimental fused forward and backward kernels for CUDA")
+    t.add_argument("--train-graph", action=argparse.BooleanOptionalAction, help="capture dense ordinary forward/loss/backward on CUDA")
+    t.add_argument("--fast-bf16", action=argparse.BooleanOptionalAction, help="precast frozen linear and convolution parameters once for CUDA BF16")
+    t.add_argument("--fast-prompt", action=argparse.BooleanOptionalAction, help="share prompt projections within one eager step")
+    t.add_argument("--sparse-sc", action=argparse.BooleanOptionalAction, help="compact self-conditioning rows (fixed buckets with reduce-overhead)")
+    for name in TRITON_FUSIONS:
+        t.add_argument(f"--triton-{name}", action=argparse.BooleanOptionalAction, default=None,
+                       help=f"override the {name} fusion in --triton-train")
+
+
+def triton_fusions(a):
+    preset = getattr(a, "triton_train", "off")
+    enabled = []
+    for name in TRITON_FUSIONS:
+        override = getattr(a, f"triton_{name}", None)
+        if override is True or (override is None and preset in ("all", name)):
+            enabled.append(name)
+    return tuple(enabled)
+
+
 def train(a):
+    fuse_ab = getattr(a, "fuse_ab", False)
+    triton_mode = triton_fusions(a)
+    train_graph = getattr(a, "train_graph", False)
+    if train_graph and a.compile != "off":
+        raise SystemExit("--train-graph requires --compile off")
+    if (triton_mode or fuse_ab) and a.compile == "default":
+        raise SystemExit("Triton fusions require --compile off or --compile reduce-overhead")
+    if train_graph and (a.sparse_sc or a.neg_dir or a.set_batch):
+        raise SystemExit("--train-graph requires dense ordinary batches without sliders or tile sets")
+    fast_bf16 = getattr(a, "fast_bf16", False)
+    fast_prompt = getattr(a, "fast_prompt", False)
+    sparse_sc = getattr(a, "sparse_sc", False)
+    if fast_prompt and a.compile != "off":
+        raise SystemExit("--fast-prompt requires --compile off")
+    if fast_prompt and a.share_kv:
+        raise SystemExit("--fast-prompt already shares caption K/V: drop --share-kv (it is for --compile)")
+    if sparse_sc and a.compile == "default":
+        raise SystemExit("--sparse-sc requires --compile off or --compile reduce-overhead")
+    if a.prefetch_sc and (not sparse_sc or a.set_batch):
+        raise SystemExit("--prefetch-sc requires --sparse-sc and ordinary batches")
+    if a.ab_tiles and (not fuse_ab or a.rank != 16 or PRECISION != "bf16"):
+        raise SystemExit("--ab-tiles requires --fuse-ab, --rank 16 and --precision bf16")
+    if (a.ab_split or a.ab_shadow) and not a.ab_tiles:
+        raise SystemExit("--ab-split and --ab-shadow require --ab-tiles")
+    blocks = a.compile == "blocks"
+    if blocks and (not sparse_sc or a.neg_dir or a.set_batch):
+        raise SystemExit("--compile blocks requires --sparse-sc and ordinary batches without sliders or tile sets")
+    buckets = sc_bucket_sizes(a.batch) if sparse_sc and (blocks or a.compile == "reduce-overhead") else ()
+    if sparse_sc and (blocks or a.compile == "reduce-overhead") and not buckets:
+        raise SystemExit("compiled --sparse-sc requires --batch 3 or larger")
+    enabled = [flag for flag in ("fast_bf16", "fast_prompt", "sparse_sc", "train_graph", "fuse_ab",
+                                  "ab_tiles", "ab_split", "ab_shadow", "trim_prompt", "prefetch_sc", "share_kv")
+               if getattr(a, flag, False)]
+    enabled.extend(f"triton_{name}" for name in triton_mode)
+    optimizations = ",".join(enabled) or "off"
+    print(f"training: compile={a.compile} optimizations={optimizations}", flush=True)
     schedule_name(a)   # --cosine with a different --schedule fails before any loading
     device = G.resolve_device(a.device)
+    if (triton_mode or train_graph or fuse_ab or blocks) and device.type != "cuda":
+        raise SystemExit("--triton-train, --fuse-ab, --train-graph and --compile blocks require CUDA")
+    if triton_mode:
+        from lora_triton import install
+    if fast_bf16 and (device.type != "cuda" or PRECISION != "bf16"):
+        raise SystemExit("--fast-bf16 requires CUDA and --precision bf16")
     torch.manual_seed(a.seed)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -2206,6 +2454,17 @@ def train(a):
     open_data(a)
     check_run_options(a)
     pairs = is_pair_folder(a.data)   # doodle -> sprite pairs: image-to-image rows (pair_inputs)
+    if a.prefetch_sc and (a.neg_dir or pairs):
+        raise SystemExit("--prefetch-sc requires ordinary batches without sliders or paired data")
+    if blocks and (a.neg_dir or pairs):
+        raise SystemExit("--compile blocks does not support paired data or sliders")
+    if buckets and a.neg_dir:
+        raise SystemExit("compiled --sparse-sc does not support sliders")
+    if fuse_ab and (a.neg_dir or a.init_compensate or a.rank not in (8,16,32)):
+        raise SystemExit("--fuse-ab requires rank 8/16/32, ordinary unsigned adapters and no compensation")
+    # open_data can discover a slider pair from Hugging Face metadata.
+    if train_graph and (pairs or a.neg_dir):
+        raise SystemExit("--train-graph does not support paired data or sliders")
     if pairs:
         if a.neg_dir or a.set_batch or a.consistency:
             raise SystemExit("paired --data does not combine with --neg-dir, --set-batch or --consistency")
@@ -2288,6 +2547,14 @@ def train(a):
         flip_ok[:n_set] = [f and not _NO_FLIP.search(c) for f, c in zip(flip_ok, texts_n)]
     text = Texts(caps + caps_m + sum(form_caps + form_caps_m, []) + v_caps + [c for v in extra.values() for c in v],
                  device, [n for n, _ in ENCODERS])
+    train_src = text   # the captions as the training rows read them; validation and scoring read `text`
+    if a.trim_prompt:
+        full = text.sets[0][1].shape[1]
+        train_src = text.trimmed(trim_width(*(s[1] for s in text.sets)))
+        width = train_src.sets[0][1].shape[1]
+        print(f"training prompt width: {width} of {full}", flush=True)
+        if width == full:
+            print("--trim-prompt has no effect on this data: its longest caption uses the full width", flush=True)
     # several encoders: each training row reads its caption from one of them, drawn at random by share. The draws have
     # their own generator, so the sprites, noise and t are those of a run on one encoder with the same seed.
     enc_gen = torch.Generator()
@@ -2295,14 +2562,14 @@ def train(a):
 
     def train_text(ids):
         if len(ENCODERS) == 1:
-            return text.get(ids)
+            return train_src.get(ids)
         if slider:   # a subject's plus and minus sprite differ in the property only: one encoder for both
             enc = pair(draw_encoders(ENCODERS, len(ids) // 2, enc_gen))
         else:
             enc = draw_encoders(ENCODERS, len(ids), enc_gen, 16 if a.set_batch else 1)
         for k, n in enumerate(torch.bincount(enc, minlength=len(ENCODERS)).tolist()):
             enc_rows[k] += n
-        return text.get(ids, enc)
+        return train_src.get(ids, enc)
 
     if len(ENCODERS) > 1:
         print(f"text encoders: {', '.join(f'{x:.0%} {n}' for n, x in ENCODERS)} of the training rows; val and "
@@ -2311,6 +2578,9 @@ def train(a):
     if mix:
         sid_mix, sid_mix_m = (torch.stack([text.ids(c) for c in x]) for x in (form_caps, form_caps_m))
         print("caption mix: " + ", ".join(f"{x:.0%} {n}" for n, x in mix), flush=True)
+    if a.trim_prompt:   # every caption a batch can draw in any wording, and the empty one (caption dropout)
+        drawn = [sid, sid_m] + ([sid_mix.flatten(), sid_mix_m.flatten()] if mix else [])
+        check_trim(text, train_src, torch.cat(drawn + [torch.zeros(1, dtype=sid.dtype)]))
     flip_ok = torch.tensor([bool(f) for f in flip_ok])   # --flip 0 gives 0s, and torch.where needs a bool mask
     x0_all = to_x0(images, device)
     if pairs:
@@ -2387,18 +2657,35 @@ def train(a):
               f"again over {a.warmup} steps", flush=True)
         check_run_options(a, start)
     model.to(device)
+    w0_sq = sum(float(m.base.weight.float().pow(2).sum()) for m in adapters.values())
+    if fast_bf16:
+        count = precast_frozen(model)
+        print(f"precast {count:,} frozen linear/conv values for BF16 autocast", flush=True)
     # --compile: the training step runs the same model through torch.compile (fewer kernel launches per step);
     # adapters, saving and the LoRA file are unchanged. Validation uses the plain model, so only the training batch
     # shape pays the one-off compile.
-    run_model = model if a.compile == "off" else torch.compile(model, mode=None if a.compile == "default" else a.compile)
+    model.share_kv = bool(getattr(a, "share_kv", False))
+    if model.share_kv and max(model.core_loops, model.dec_loops) == 1:
+        print("--share-kv has no effect on this model: it has no looped blocks", flush=True)
+    if fuse_ab and a.batch * 256 > 65536:
+        print("--fuse-ab: above --batch 256 the 16x16 blocks use the plain adapter path", flush=True)
+    run_model = model
+    if a.compile != "off":
+        if triton_mode or fuse_ab:
+            import triton_cache
+            triton_cache.install()   # shorter compile, same kernels
+        # The first compiled call follows kernel installation. Disallow hidden graph breaks for custom kernels.
+        if not blocks:   # blocks: compiled below, after the check on the plain model
+            run_model = torch.compile(model, mode=None if a.compile == "default" else a.compile,
+                                      fullgraph=bool(triton_mode or fuse_ab), dynamic=False if buckets else None)
     params = [p for m in adapters.values() for p in (m.A, m.B)]
     a_params, b_params = [m.A for m in adapters.values()], [m.B for m in adapters.values()]
-    w0_sq = sum(float(m.base.weight.float().pow(2).sum()) for m in adapters.values())
     for p in params:
         p.requires_grad_(True)
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd, betas=(0.9, 0.99))
     # solstice_metadata.lora_metadata arguments; save_lora writes them with the ss_* / modelspec.* keys
     meta = dict(base=BASE, base_hash=BASE_HASH, rank=a.rank, alpha=alpha, blocks=a.blocks, layers=a.layers,
+                training_optimizations=optimizations, training_compile=a.compile,
                 text_encoders=format_encoders(ENCODERS), trigger=a.trigger, train_sprites=n_set,
                 train_steps=a.steps, prior_frac=a.prior_frac,
                 prior_images=len(images) - n_set if a.prior_frac > 0 else None, lr=a.lr, warmup=a.warmup,
@@ -2557,10 +2844,94 @@ def train(a):
         else:
             scores.path.unlink(missing_ok=True)
         score(start)
+    captured = None
+    if fuse_ab:
+        from fused_adapter import Shadow, install as enable_ab
+        shadow = Shadow(adapters) if a.ab_shadow else None
+        if shadow is not None:
+            opt.register_step_post_hook(shadow.refresh)
+        ab_options = dict(tiles=a.ab_tiles, split=bool(a.ab_split), shadow=shadow)
+        enable_ab(adapters, **ab_options)
+        print("Fused LoRA A/B training enabled", flush=True)
+    if triton_mode:
+        install(model, triton_mode)
+    if a.check_optimizations and enabled:
+        def check_run(on):
+            """Loss and gradient of one fixed batch, uncompiled, with only the optimizations in `on`."""
+            tri = tuple(n for n in triton_mode if f"triton_{n}" in on)
+            model.share_kv = "share_kv" in on
+            if triton_mode:
+                install(model, tri or "off")
+            if fuse_ab:
+                enable_ab(adapters, "fuse_ab" in on, **ab_options)
+            tok, mask, pool = (train_src if "trim_prompt" in on else text).get(c_ids, c_enc)
+            sparse = "sparse_sc" in on
+            v = lora_prediction(model, c_xt, c_t, pool, tok, mask, autocast, fast_prompt="fast_prompt" in on,
+                                sparse_sc=sparse, sc_buckets=sc_bucket_sizes(len(c_t)) if sparse and buckets else (),
+                                use_sc=c_sc, sign=c_sign)
+            loss = (loss_weights(c_x0) * (v.float() - (c_eps - c_x0)) ** 2).mean()
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            grad = torch.cat([(torch.zeros_like(p) if p.grad is None else p.grad).flatten() for p in params])
+            return loss.detach(), grad.float()
+
+        n = min(a.batch, 8)   # no larger: the plain pass needs more memory than optimized training
+        rows = check_rows(text, sid[:n_set] if slider else sid[:len(images)], n // 2 if slider else n)
+        c_ids = sid[rows].clone()
+        c_x0 = x0_all[rows.to(device)]
+        ge = torch.Generator().manual_seed(1234)   # its own draws: the run's random numbers do not move
+        c_eps = torch.randn(c_x0.shape, generator=ge).to(device)
+        c_t = torch.linspace(0.15, 0.85, len(rows), device=device)
+        c_sc = torch.arange(len(rows), device=device) % 2 == 0
+        if len(c_ids) > 1:
+            c_ids[-1] = 0   # one dropped caption, as in training
+        c_enc = torch.arange(len(rows)) % len(ENCODERS)   # every text encoder in turn
+        c_sign = None
+        if slider:
+            c_ids, c_enc, c_eps, c_t, c_sc = (pair(x) for x in (c_ids, c_enc, c_eps, c_t, c_sc))
+            c_x0 = torch.cat([c_x0, x0_neg[rows.to(device)]])
+            c_sign = torch.cat([torch.ones(len(rows)), -torch.ones(len(rows))]).to(device)
+            set_sign(model, c_sign)
+        c_xt = (1 - c_t[:, None, None, None]) * c_x0 + c_t[:, None, None, None] * c_eps
+        checked = [f for f in enabled if f in ("fast_prompt", "sparse_sc", "fuse_ab", "trim_prompt", "share_kv")
+                   or f.startswith("triton_")]
+        try:
+            if checked:
+                print(f"optimizations match plain training on {len(c_ids)} rows of this data: "
+                      f"{compare_batch(check_run, tuple(checked))}", flush=True)
+        except torch.OutOfMemoryError:
+            print("WARNING: not enough GPU memory to check the optimizations against plain training", flush=True)
+        finally:   # back to exactly the state training starts from
+            opt.zero_grad(set_to_none=True)
+            model.share_kv = bool(a.share_kv)
+            set_sign(model, None)
+            if triton_mode:
+                install(model, triton_mode)
+            if fuse_ab:
+                enable_ab(adapters, **ab_options)
+    if train_graph:
+        from lora_graph import CapturedStep
+        captured = CapturedStep(model, opt, lora_prediction, loss_weights, autocast, fast_prompt)
+    if blocks:
+        from lora_graph import BlockStep
+        block_step = BlockStep(model, opt, loss_weights, autocast)
+
+    def plain(on):
+        """Validation and image scores run on the plain model: kernels and compiled blocks off, then on again."""
+        if on and triton_mode:
+            install(model, "off")
+        if fuse_ab:
+            enable_ab(adapters, not on, **({} if on else ab_options))
+        if blocks:
+            block_step.plain(on)
+        if not on and triton_mode:
+            install(model, triton_mode)
+
     gn_a = gn_b = 0.0
     losses = []
     clip_with_norm = getattr(torch.nn.utils, "clip_grads_with_norm_", None)
     half, t_half, t_last = start + (a.steps - start) // 2, None, None
+    use_sc = sc_rows = None
     for step in range(start + 1, last_step + 1):
         if step in (half + 1, a.steps) and device.type == "cuda":
             torch.cuda.synchronize()   # the loop no longer waits for the GPU each step: wait here, for the two clock reads
@@ -2626,8 +2997,13 @@ def train(a):
             x0 = torch.where(to_device(flip, device)[:, None, None, None], x0.flip(-1), x0)
             tok, mask, pool = train_text(ids)
             # rectified flow, as the teacher was trained: x_t = (1 - t) x0 + t eps, target velocity eps - x0
-            t = shift_t(torch.sigmoid(torch.randn(a.batch, device=device)), a.flow_shift).clamp(1e-4, 1 - 1e-4)
-            eps = torch.randn_like(x0)
+            if a.prefetch_sc:
+                if (step - start - 1) % 50 == 0:
+                    draws = sc_draws(x0, a.flow_shift, min(50, last_step - step + 1))
+                t, eps, use_sc, sc_rows = next(draws)
+            else:
+                t = shift_t(torch.sigmoid(torch.randn(a.batch, device=device)), a.flow_shift).clamp(1e-4, 1 - 1e-4)
+                eps = torch.randn_like(x0)
         if a.set_batch:   # the first draw of each set for all 16 tiles
             ns = a.batch // 16
             t = t.reshape(ns, 16)[:, :1].expand(ns, 16).reshape(-1).contiguous()
@@ -2636,20 +3012,25 @@ def train(a):
         if not pairs:   # (pair rows come with their own x_t and target)
             xt = (1 - tt) * x0 + tt * eps
             target = eps - x0
-        with torch.no_grad(), torch.autocast(**autocast):   # self-conditioning on half the batch
-            v0 = run_model(xt, t, pool, tok, mask, sc=torch.zeros_like(xt))
-        est = (xt - tt * v0.float()).clamp(-1, 1)
-        use_sc = pair(torch.rand(a.batch // 2, device=device) < 0.5) if slider else torch.rand(a.batch, device=device) < 0.5
-        sc = torch.where(use_sc[:, None, None, None], est, torch.zeros_like(est))
-        if pairs:   # reference rows read the doodle where the model reads its previous estimate
-            sc = torch.where(use_ref[:, None, None, None], ref_x0, sc)
-        with torch.autocast(**autocast):
-            v = run_model(xt, t, pool, tok, mask, sc=sc)
-        loss = (loss_weights(x0) * (v.float() - target) ** 2).mean()
-        if a.set_batch and a.consistency > 0:
-            loss = loss + a.consistency * consistency_loss(xt, t, v, cons_a[sp_pick], cons_b[sp_pick])
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
+        if blocks:
+            if not a.prefetch_sc:
+                use_sc = torch.rand(a.batch, device=device) < 0.5
+            sc = _compact_sc(block_step.estimate, (xt, t, pool, tok, mask), None, use_sc, None, None, autocast,
+                             buckets, sc_rows)
+            loss = block_step.step(xt, t, pool, tok, mask, sc, x0, target)
+        elif captured is not None:
+            use_sc = torch.rand(a.batch, device=device) < 0.5
+            loss = captured(xt, t, pool, tok, mask, use_sc, x0, target)
+        else:
+            v = lora_prediction(run_model, xt, t, pool, tok, mask, autocast,
+                                fast_prompt=fast_prompt, sparse_sc=sparse_sc, sc_buckets=buckets,
+                                use_sc=use_sc, sc_rows=sc_rows, sign=sgn if slider else None,
+                                use_ref=use_ref if pairs else None, ref_x0=ref_x0 if pairs else None)
+            loss = (loss_weights(x0) * (v.float() - target) ** 2).mean()
+            if a.set_batch and a.consistency > 0:
+                loss = loss + a.consistency * consistency_loss(xt, t, v, cons_a[sp_pick], cons_b[sp_pick])
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
         # pre-clip gradient norms of all A and all B parameters, averaged over the logging interval
         if clip_with_norm is not None:   # each tensor's norm once, for the log and the clip alike (the same values)
             norms = torch._foreach_norm([p.grad for p in params])   # params order: A, B, A, B, ...
@@ -2662,21 +3043,33 @@ def train(a):
             torch.nn.utils.clip_grad_norm_(params, 1.0)
         opt.step()
         losses.append(loss.detach())   # read every 50 steps: no wait for the GPU in between
-        if step % 50 == 0:
-            for x in torch.stack(losses).tolist():   # the same values added in the same order as before
+        if step % 50 == 0 or (a.log_step_losses and step == a.steps):
+            values = torch.stack(losses).tolist()
+            if not all(map(math.isfinite, values)):
+                bad = step - len(values) + 1 + next(i for i, x in enumerate(values) if not math.isfinite(x))
+                raise SystemExit(f"the loss stopped being finite at step {bad}: training stopped, and {out} keeps the "
+                                 f"LoRAs saved before it")
+            for x in values:   # the same values added in the same order as before
                 run += x
             losses.clear()
-            rec = {"step": step, "loss": round(run / 50, 5), "minutes": round((time.time() - t0) / 60, 2),
-                   "grad_norm_A": round(float(gn_a) / 50, 6), "grad_norm_B": round(float(gn_b) / 50, 6)}
+            rec = {"step": step, "loss": round(run / len(values), 5), "minutes": round((time.time() - t0) / 60, 2),
+                   "grad_norm_A": round(float(gn_a) / len(values), 6), "grad_norm_B": round(float(gn_b) / len(values), 6)}
+            if a.log_step_losses:
+                rec["losses"] = values
+                rec["elapsed_s"] = time.time() - t0
             log.write(json.dumps(rec) + "\n"); log.flush()
             run = 0.0
             gn_a = gn_b = 0.0
             if step % 250 == 0:
                 print(rec, flush=True)
         if scores and ((a.score_every and step % a.score_every == 0) or step == last_step):
+            plain(True)
             score(step)
+            plain(False)
         if every and step % every == 0:
+            plain(True)
             evaluate(step, log)
+            plain(False)
             # --patience N: stop once N evals in a row have not beaten the lowest val (run past the optimum, then stop)
             if a.patience and len(evals) > a.patience + 1:
                 i_best = min(range(1, len(evals)), key=lambda i: evals[i]["val"])
@@ -2697,6 +3090,7 @@ def train(a):
         elif step in a.save:
             save_lora(adapters, out / f"lora_{step:06d}.safetensors", {**meta, "train_steps": step}, NUMBERED_DTYPE)
     if scores and scores.done != step:   # stopped early
+        plain(True)
         score(step)
     save_lora(adapters, out / "lora.safetensors", meta, SAVE_DTYPE)
     if evals:
@@ -3064,8 +3458,12 @@ def main(argv=None):
                    "weights)")
     t.add_argument("--numbered-save-dtype", choices=("fp32", "bf16"), default="fp32", help="tensor dtype of the numbered "
                    "lora_NNNNNN.safetensors saves (default fp32, the files --init-lora continues from)")
-    t.add_argument("--compile", choices=("off", "default", "reduce-overhead"), default="off", help="run the model through "
-                   "torch.compile: fewer kernel launches per step after a one-off compile")
+    add_optimization_args(t)
+    t.add_argument("--log-step-losses", action="store_true",
+                   help="include individual losses in each log interval for paired training comparisons")
+    t.add_argument("--compile", choices=("off", "default", "reduce-overhead", "blocks"), default="off", help="run the model through "
+                   "torch.compile: fewer kernel launches per step after a one-off compile. blocks: compile "
+                   "each kind of block once, for a much shorter start (CUDA, --sparse-sc)")
     t.add_argument("--neg-dir", default="", help="double-ended slider: folder of the minus-end sprites, with exactly the "
                    "--data folder's file names and captions; --data trains at strength +1, this folder at -1 (half of "
                    "each batch each, paired by subject); no trigger needed, prior off")

@@ -34,6 +34,9 @@ Every number here was measured unless it says "estimate", "plan" or "not measure
 | [`--val-frac`, `--val-list`, `--eval-every`, `--patience`](#validation-and-picking-a-step) | a held-out set, its loss every N steps (with a numbered save each time) and early stop [off] |
 | `--text-encoder` | the [text encoders to train on](#train-on-several-text-encoders) [`mixed`: T5Gemma fp8, Prism 60M and Prism 140M]; `t5gemma` for the original encoder alone |
 | [`--compile`](#speed-compile-and-the-text-encoder), `--text-encoder-dtype`, `--text-device`, `--precision` | speed and memory [`off`; `t5gemma` in bf16 on the GPU; bf16 autocast] |
+| [`--fuse-ab`, `--ab-tiles`, `--triton-train`, `--triton-qk`, `--triton-norm`, `--triton-gate`](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/FAST_LORA.md) | optional CUDA kernels for the LoRA adapters and transformer blocks [off] |
+| [`--fast-bf16`, `--fast-prompt`, `--trim-prompt`, `--sparse-sc`, `--prefetch-sc`, `--train-graph`](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/FAST_LORA.md) | frozen weights, text projections, self-conditioning and CUDA Graph replay [off] |
+| `--log-step-losses` | include individual training losses and elapsed time in `log.jsonl` [off] |
 | [`--epoch-shuffle`, `--caption-mix`, `--caption-forms`, `--text-cache`, `--extend-to`](#large-sets-and-long-runs) | shuffled passes, several wordings per sprite, a disk cache of the encoded captions, and going on while the run still learns [all off] |
 | [`--score-images`, `--score-every`, `--score-levels`, `--score-draws`, `--flag-share`](#experimental-hard-example-mining) | experimental: the loss of every training image, with a report of likely wrong captions and other flags [off] |
 | [`--adaptive-repeats`, `--repeat-by`, `--repeat-bands`](#experimental-hard-example-mining) | experimental: hard example mining, showing the images with the highest loss more often [off] |
@@ -142,7 +145,9 @@ python train_lora.py train --model d62-1224 --blocks all+pix --layers cross+pixf
 
 ### Speed: compile and the text encoder
 
-`--compile reduce-overhead` runs the training step through `torch.compile` with CUDA graphs: about 9× faster per step on the card above, with the same validation loss, after a one-off compile at the start. `--compile default` compiles without CUDA graphs. Validation, saving and the LoRA file are unchanged. Each text encoder runs once at the start to encode every caption and is then unloaded; `--text-device cpu` takes that pass off a small card, and `--text-encoder-dtype fp8` shrinks it when you train on `--text-encoder t5gemma`. `--precision fp32` trains without bf16 autocast.
+See [LoRA training optimizations](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/FAST_LORA.md) for the switches, supported combinations and numerical checks. All are opt-in. The [Blackwell benchmarks](lora-blackwell.md) compare steady-state throughput and total time for 1,000 steps, including compilation and validation.
+
+`--compile reduce-overhead` runs the training step through `torch.compile` with CUDA graphs: about 9× faster per step on the card above, with the same validation loss, after a one-off compile at the start. `--compile default` compiles without CUDA graphs. Validation, saving and the LoRA file are unchanged. Each text encoder runs once at the start to encode every caption and is then unloaded; `--text-device cpu` takes that pass off a small card, and `--text-encoder-dtype fp8` shrinks it when you train on `--text-encoder t5gemma`. `--precision fp32` trains without bf16 autocast. `--compile blocks` has a much shorter start, for fast runs of up to tens of thousands of steps; it needs `--sparse-sc`.
 
 ### Large sets and long runs
 

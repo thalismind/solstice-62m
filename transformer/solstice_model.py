@@ -1,3 +1,4 @@
+# Modified for optional Solstice LoRA training optimizations. See FAST_LORA.md.
 import numpy as np
 import torch
 import torch.nn as nn
@@ -49,8 +50,12 @@ class SelfAttention(nn.Module):
 
     def forward(self, x, rope):
         b, n, d = x.shape
-        q, k, v = self.qkv(x).view(b, n, 3, self.heads, self.hd).permute(2, 0, 3, 1, 4).unbind(0)
-        q, k = rope(self.q_norm(q), self.k_norm(k))
+        if getattr(self, "triton_qk", False):
+            from lora_triton import qk
+            q, k, v = qk(self.qkv(x), self, rope)
+        else:
+            q, k, v = self.qkv(x).view(b, n, 3, self.heads, self.hd).permute(2, 0, 3, 1, 4).unbind(0)
+            q, k = rope(self.q_norm(q), self.k_norm(k))
         return self.proj(F.scaled_dot_product_attention(q, k, v).transpose(1, 2).reshape(b, n, d))
 
 
@@ -61,12 +66,16 @@ class CrossAttention(nn.Module):
         self.q, self.k, self.v, self.proj = (nn.Linear(dim, dim, bias=False) for _ in range(4))
         self.q_norm, self.k_norm = RMSNorm(self.hd), RMSNorm(self.hd)
 
-    def forward(self, x, ctx, mask):
-        b, n, d = x.shape
-        m = ctx.shape[1]
-        q = self.q_norm(self.q(x).view(b, n, self.heads, self.hd).transpose(1, 2))
+    def project_kv(self, ctx):
+        b, m = ctx.shape[:2]
         k = self.k_norm(self.k(ctx).view(b, m, self.heads, self.hd).transpose(1, 2))
         v = self.v(ctx).view(b, m, self.heads, self.hd).transpose(1, 2)
+        return k, v
+
+    def forward(self, x, ctx, mask, kv=None):
+        b, n, d = x.shape
+        q = self.q_norm(self.q(x).view(b, n, self.heads, self.hd).transpose(1, 2))
+        k, v = self.project_kv(ctx) if kv is None else kv
         out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask[:, None, None, :])
         return self.proj(out.transpose(1, 2).reshape(b, n, d))
 
@@ -78,6 +87,9 @@ class SwiGLU(nn.Module):
         self.w3 = nn.Linear(hidden, dim)
 
     def forward(self, x):
+        if getattr(self, "triton_gate", False):
+            from lora_triton import gate
+            return self.w3(gate(self.w12(x)))
         a, b = self.w12(x).chunk(2, -1)
         return self.w3(F.silu(a) * b)
 
@@ -112,10 +124,15 @@ class DiTBlock(nn.Module):
             return self.ada_g * shared + self.ada_B(self.ada_A(cond)) + self.ada_E
         return self.ada(cond)
 
-    def forward(self, x, cond, rope, ctx, mask, shared=None):
+    def forward(self, x, cond, rope, ctx, mask, shared=None, kv=None):
         s1, c1, g1, s2, c2, g2 = (t.unsqueeze(1) for t in self.modulation(cond, shared).chunk(6, -1))
+        if getattr(self, "triton_norm", False):
+            from lora_triton import modulated
+            x = x + g1 * self.self_attn(modulated(x, c1, s1, self.norm_in), rope)
+            x = x + self.cross_gate * self.cross_attn(self.cross_norm(x), ctx, mask, kv=kv)
+            return x + g2 * self.mlp(modulated(x, c2, s2, self.norm_mlp))
         x = x + g1 * self.self_attn(self.norm_in(x) * (1 + c1) + s1, rope)
-        x = x + self.cross_gate * self.cross_attn(self.cross_norm(x), ctx, mask)
+        x = x + self.cross_gate * self.cross_attn(self.cross_norm(x), ctx, mask, kv=kv)
         return x + g2 * self.mlp(self.norm_mlp(x) * (1 + c2) + s2)
 
 
@@ -264,7 +281,19 @@ class SolsticeGenerator(nn.Module):
     def gates(self):
         return [float(b.cross_gate) for b in self.dit_blocks()]
 
-    def forward(self, x, t, pool, tokens, mask, w=None, sc=None):
+    def prepare_lora_prompt(self, tokens):
+        """One training batch only. Keep the first visit to each K/V projection differentiable."""
+        tok = self.text_norm(tokens)
+        outer, inner = self.text_proj_outer(tok), self.text_proj_inner(tok)
+        pix = self.text_proj_pix(tok) if len(self.pix_blocks) else None
+        kv = {}
+        for blocks, ctx in ((self.outer_encoder, outer), (self.bottleneck, inner),
+                            (self.outer_decoder, outer), (self.pix_blocks, pix)):
+            for block in blocks:
+                kv[block] = block.cross_attn.project_kv(ctx)
+        return (outer, inner, pix), kv
+
+    def forward(self, x, t, pool, tokens, mask, w=None, sc=None, lora_prompt=None):
         b = x.shape[0]
         x_t = x
         if self.self_cond:
@@ -276,8 +305,23 @@ class SolsticeGenerator(nn.Module):
             cond = cond + self.w_mlp(sinusoidal(w).to(x.dtype))
         if self.pool_dim:
             cond = cond + self.pool_mlp(self.pool_norm(pool))
-        tok = self.text_norm(tokens)
-        ctx_o, ctx_i = self.text_proj_outer(tok), self.text_proj_inner(tok)
+        if lora_prompt is None:
+            tok = self.text_norm(tokens)
+            ctx_o, ctx_i = self.text_proj_outer(tok), self.text_proj_inner(tok)
+            kv = {}
+        else:
+            (ctx_o, ctx_i, ctx_p), kv = lora_prompt
+        # Reuse across all no-grad visits. On the gradient pass, recompute tied
+        # visits after the first so BF16 gradient sums keep their original order.
+        repeat_kv = {} if torch.is_grad_enabled() else kv
+        if lora_prompt is None and getattr(self, "share_kv", False):
+            # Tied passes see the same caption, so project K/V once per block and forward.
+            # Autograd sums the attention gradients before one projection backward.
+            kv = {blk: blk.cross_attn.project_kv(ctx)
+                  for blocks, ctx, loops in ((self.bottleneck, ctx_i, self.core_loops),
+                                             (self.outer_decoder, ctx_o, self.dec_loops)) if loops > 1
+                  for blk in blocks}
+            repeat_kv = kv
         sh_o = self.ada_shared_outer(cond) if self.ada_rank else None
         sh_i = self.ada_shared_core(cond) if self.ada_rank else None
         h = self.stem_conv(x)
@@ -286,7 +330,7 @@ class SolsticeGenerator(nn.Module):
         skip_32 = h
         z = self.down_32(h).flatten(2).transpose(1, 2)
         for blk in self.outer_encoder:
-            z = blk(z, cond, self.rope_16, ctx_o, mask, sh_o)
+            z = blk(z, cond, self.rope_16, ctx_o, mask, sh_o, kv=kv.get(blk))
         skip_16 = z.transpose(1, 2).reshape(b, self.outer_dim, 16, 16)
         z = self.down_16(skip_16).flatten(2).transpose(1, 2)
         for loop in range(self.core_loops):
@@ -295,20 +339,21 @@ class SolsticeGenerator(nn.Module):
                 if self.checkpoint and self.training:
                     z = torch.utils.checkpoint.checkpoint(blk, z, cond_l, self.rope_8, ctx_i, mask, sh_i, use_reentrant=False)
                 else:
-                    z = blk(z, cond_l, self.rope_8, ctx_i, mask, sh_i)
+                    z = blk(z, cond_l, self.rope_8, ctx_i, mask, sh_i, kv=(repeat_kv if loop else kv).get(blk))
         h = self.up_16(z.transpose(1, 2).reshape(b, self.core_dim, 8, 8))
         z = self.fuse_16(torch.cat([h, skip_16], 1)).flatten(2).transpose(1, 2)
         for loop in range(self.dec_loops):
             cond_d = cond if self.dec_loop_emb is None else cond + self.dec_loop_emb.weight[loop]
             for blk in self.outer_decoder:
-                z = blk(z, cond_d, self.rope_16, ctx_o, mask, sh_o)
+                z = blk(z, cond_d, self.rope_16, ctx_o, mask, sh_o, kv=(repeat_kv if loop else kv).get(blk))
         h = self.up_32(z.transpose(1, 2).reshape(b, self.outer_dim, 16, 16))
         h = self.fuse_32(torch.cat([h, skip_32], 1))
         if len(self.pix_blocks):
             z = h.flatten(2).transpose(1, 2)
-            ctx_p = self.text_proj_pix(tok)
+            if lora_prompt is None:
+                ctx_p = self.text_proj_pix(tok)
             for blk in self.pix_blocks:
-                z = blk(z, cond, self.rope_32, ctx_p, mask)
+                z = blk(z, cond, self.rope_32, ctx_p, mask, kv=kv.get(blk))
             h = z.transpose(1, 2).reshape(b, -1, 32, 32)
         for blk in self.out_blocks:
             h = blk(h, cond)

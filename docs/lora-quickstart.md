@@ -107,7 +107,8 @@ The text encoders are only in memory for their one pass over the captions, one a
 
 *d62-1211 teacher, rank 16, `--blocks all+pix`, batch 16, alone on an RTX PRO 5000 Blackwell. Per-step times are from 600-step runs; the 2.0 minutes is a real 1,500-step LoRA with seven validation passes, and the default's 10.5 minutes is its per-step time over 1,500 steps.*
 
-- **`--compile`** runs the training step through `torch.compile`. Validation loss matched the default to four decimal places (0.18334 and 0.18336 at step 600), and the saved LoRA is the same kind of file. Only the training step is compiled, so the one-off compile costs a few seconds.
+- **`--compile`** runs the training step through `torch.compile`. Validation loss matched the default to four decimal places (0.18334 and 0.18336 at step 600), and the saved LoRA is the same kind of file. Compilation adds startup time even with a warm disk cache.
+- **For sustained throughput on Blackwell**, see the [LoRA presets and validation results](lora-blackwell.md). With d62-1224, rank 16, batch 16 and `--blocks all`, the compiled preset sustained 29.12 ms/step. For a fresh 1,000-step run, manual CUDA Graph replay finished sooner (90.1 seconds versus 201.6 seconds with a warm compiler cache).
 - **`--precision fp32`** turns off the bf16 arithmetic the trainer otherwise uses on a GPU. It needs about 0.5 GB more at batch 16 (3.9 GB against 3.4 GB) and gave the same validation loss to four decimal places after 100 steps. The file records which was used.
 - **`--save-dtype bf16`** writes the final `lora.safetensors` in bf16: 5 MB instead of 10 MB, with validation loss within 0.00001 of the fp32 file at five strengths. Every loader converts it on load. The numbered saves stay fp32 unless `--numbered-save-dtype bf16` is given, since they are what `--init-lora` continues from.
 

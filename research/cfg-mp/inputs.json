@@ -1,0 +1,21 @@
+{
+  "seeds": [181,182],
+  "prompts": [
+    "red umbrella with a blue handle",
+    "blue umbrella with a red handle",
+    "yellow teapot with a green lid",
+    "green teapot with a yellow lid",
+    "red sailboat with a white sail",
+    "white sailboat with a red sail",
+    "purple gift box with a gold ribbon",
+    "gold gift box with a purple ribbon",
+    "bicycle seen from the side",
+    "wooden ladder",
+    "pair of scissors",
+    "golden harp",
+    "silver anchor",
+    "watering can",
+    "open treasure chest",
+    "lit street lamp"
+  ]
+}

@@ -27,6 +27,7 @@ Making a faster student from a finished model.
 | [Matched Reflow records](matched-reflow-records) | Can we recover matched noise and endpoints without selecting among alternatives? | In a CPU fixture, eight records shared four starts. Adding four unlabeled pairs left the records byte-identical. No training or preference test |
 | [Improved Reflow](improved-reflow) | Can the trainer pair the teacher's starting noise with its final sprite instead of matching short steps? | Yes, in a toy CPU test. `gate` matched the run's final evaluation and all 136 EMA tensors matched after resume. Research patch only; sprite quality untested |
 | [Improved Reflow: paired evaluation](improved-reflow/paired-evaluation.md) | How can we check paired logs and replay blind sheets from saved arrays? | Match batch and control hashes, then replay the saved layout key. Checked on CPU fixtures; no model quality result. |
+| [Original-image Reflow](improved-reflow/original-image-reflow.md) | Can we keep the original pixels in a teacher-matched pair? | Yes. Solve from image to noise. CPU checks cover both directions, weighted MSE, U-shaped time with pseudo-Huber and pixel auxiliaries. Reversing Euler did not recover the input exactly. No training. |
 
 ## Inference
 

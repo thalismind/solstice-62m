@@ -4,6 +4,8 @@
 
 **Result: it doesn't replace training a LoRA.** A network trained on many LoRAs can predict the corrections of those it has seen, but this doesn't carry over to new ones. What transfers is mostly "fill the background". (December 30, 2026)
 
+**As a style remixer: no better than a stronger prompt.** On eight styles without a LoRA, the network didn't bring out the style you ask for. It often adds a look of its own. ([January 1, 2027](#srt-as-a-style-remixer))
+
 ## Background
 
 A LoRA corrects something the base model gets wrong when you only ask for it in the prompt. With enough LoRAs, one small network might learn what those corrections have in common. Given a new style such as porcelain or amber, it would then predict the correction, with no training for that style.
@@ -40,14 +42,70 @@ On the 15 LoRAs that fill the whole canvas (landscapes, posters and square frame
 
 SRT misses the pale ghosts of the Spectral LoRA and the flat, thick-lined panels of Stained Glass.
 
+## SRT as a style remixer
+
+A network that can't replace a LoRA could still give interesting looks. So we took the network trained on all 52 LoRAs and asked for styles that have none: jade, blue and white porcelain, amber, white marble, origami paper, molten lava, steampunk and chalk drawing. Neon is there too, but it is close to the trained Neon Sign LoRA, so it is kept apart and is in no average.
+
+![Jade, molten lava, chalk drawing and neon: eight subjects drawn with the base prompt, stronger prompt guidance, and SRT at normal and double strength](experiment-srt-remix.png)
+
+*Regular, the first of four seeds. SRT leaves jade nearly as it was. It adds purple and green to the lava, turns chalk teal and blotchy, and pulls neon from blue and purple towards green and orange. All the sprites: [Regular](results/remix-regular.png), [Turbo 20-step](results/remix-turbo.png).*
+
+**Setup.** 9 styles, 8 subjects that the network never saw (frog, horse, pirate, windmill, motorcycle, vase, axe, cactus) and 4 seeds: 288 sprites for each row and model. Prompts look like `jade, frog`. Every row has the same prompts and seeds. Prism 60M text encoder, guidance 4. The network only ever saw Regular. We used it on Turbo after checking, on four trained styles, that it brings Turbo closer to the real LoRA.
+
+| Regular, 30 steps | Right style | Right subject | Good sprite | Empty area filled |
+|---|---:|---:|---:|---:|
+| Base prompt | 71% | 96% | 68% | - |
+| Stronger D x2 | 80% | 91% | **71%** | 7% |
+| Stronger D x4 | **81%** | 83% | 68% | 12% |
+| SRT | 66% | **97%** | 64% | 7% |
+| SRT, double strength | 57% | 90% | 52% | 15% |
+
+| Turbo, 20 steps | Right style | Right subject | Good sprite | Empty area filled |
+|---|---:|---:|---:|---:|
+| Base prompt | 70% | **97%** | 68% | - |
+| Stronger D x2 | 78% | 90% | **69%** | 6% |
+| Stronger D x4 | **81%** | 81% | 65% | 11% |
+| SRT | 69% | 96% | 66% | 4% |
+| SRT, double strength | 69% | 93% | 65% | 11% |
+
+*The eight new styles, 256 sprites for each row.*
+
+- **Right style:** [SigLIP](https://arxiv.org/abs/2303.15343) ([so400m](https://huggingface.co/google/siglip-so400m-patch14-384)) picks the asked style over the other eight and over no style.
+- **Right subject:** it picks the right subject of the eight.
+- **Good sprite:** both are right, the background isn't filled, and the sprite isn't broken. Filled means over half of the outermost ring of pixels is opaque. Broken means under 5% of the canvas is opaque, or the largest piece has under 80% of the opaque pixels. We chose these cut-offs.
+- **Empty area filled:** how much of the base sprite's transparent area became opaque, on average.
+
+**The test.** Before drawing, we decided that SRT would count as useful if it got the style right more often than the better of the two guidance rows, with a 95% interval above 0. It also had to cost no more than 5 points in subjects, filled backgrounds and broken sprites. It failed at both strengths on both models:
+
+| Right style, against stronger D x4 | Regular | Turbo |
+|---|---|---|
+| SRT | -15 points (-31 to -2) | -12 points (-28 to +2) |
+| SRT, double strength | -24 points (-45 to -8) | -12 points (-30 to +2) |
+
+The intervals are bootstraps over the styles and subjects. With eight of each, they are wide.
+
+**What SRT does instead:**
+
+- **On Regular it has its own colours.** Lava turned cooler (more blue against red) in all 32 sprites at either strength, and chalk in 30 of 32. Porcelain gets paler and greener: SigLIP recognized it in 32 of 32 sprites with the base prompt, in 19 with SRT and in 9 at double strength.
+- **On Turbo it does less.** At normal strength the colours inside the shared outline move half as far from the base prompt's as on Regular (30 against 61, RGB distance, 0 to 255 per channel).
+- **It fills the background less than it did with posters and scenes.** By the definition above, 1 of the 1,024 SRT sprites of the new styles is filled. That misses pictures that stop just short of the edge. On Regular at double strength, 13 of the 32 origami sprites have over half of their empty area filled, with dark patches around the subject. No other new style has any.
+- **Neon got worse.** On Regular, SigLIP recognized 15 of 32 with the base prompt, 30 with stronger D x4, and 3 and 4 with SRT.
+- **Chalk drawing can't be judged this way.** SigLIP recognized it in no row, guidance included. It counts as a miss for every row.
+
+**Stronger guidance has a price too:** it can lose the subject. Porcelain pirates turn into jars, and marble ones into balls. Times two is the safer setting.
+
+SigLIP measures whether you get the style you asked for. It doesn't measure whether a look is interesting. If you like the lava or the chalk, SRT is one way to get them.
+
+**The network isn't a download.** Steps 1 and 3 [below](#how-to-run) train one like it, with their default settings. Yours should be close, but not identical. Ours had 8 starting noises per subject for 12 of the LoRAs and 4 for the other 40, and `capture.py` uses 4 for all. Ours also estimated the size of D from every seventh row.
+
 ## Findings
 
-- **Try stronger prompt guidance first.** On Spectral it came closer to the idea than SRT did, and it's free.
+- **Try stronger prompt guidance first.** On Spectral it came closer to the idea than SRT did, and it needs no training. On eight styles without a LoRA it also gave the asked style more often than SRT, clearly on Regular.
 - **Most of what a LoRA does isn't a stronger prompt.** Only about 10% of the change could be explained that way (95% interval 8 to 13%): the share of its energy (sum of squares) that lies along the prompt's own effect, averaged over the LoRAs. The scripts here take that part out, but don't print the share.
 
 ## Limits
 
-One seed per subject in the sheets. Not tested: character LoRAs, sliders, the Turbo models and T5Gemma.
+One seed per subject in the two sheets under Samples. The remixer test used one network, trained once; the six networks that each left some LoRAs out weren't tried there. Not tested: character LoRAs, sliders and T5Gemma. The scores are for Regular only.
 
 ## How to run
 
@@ -67,7 +125,14 @@ python $D/network.py runs/srt/captures --out runs/srt/nets
 
 # 4. a sheet for one LoRA (GPU)
 python $D/sample.py --captures runs/srt/captures --nets runs/srt/nets --lora spectral --out spectral.png
+
+# 5. the style remixer: draw, score with SigLIP, make the sheets (GPU). Add --model turbo for Turbo 20-step
+python $D/remix.py draw --net runs/srt/nets/net-all.pt --out runs/srt/remix
+python $D/remix.py measure --out runs/srt/remix
+python $D/remix.py sheet --out runs/srt/remix
 ```
+
+For the remixer alone, skip step 2 and add `--fold all` to step 3. The defaults of step 3 are 5,000 steps, batch 384, learning rate 6e-4, width 64 and seed 0. Step 5 also makes a sheet with the rows shuffled and a key, so that you can judge them blind.
 
 For a quick look, capture less. This works on a CPU too, slowly. The scores won't mean much with so few LoRAs. The network needs `--folds 4` here, because four LoRAs can't fill the usual 6 folds:
 
@@ -81,6 +146,7 @@ python $D/network.py runs/srt/small --out runs/srt/small-nets --folds 4
 
 - [`srt.py`](srt.py): what is measured, the capture files, and the scores.
 - [`capture.py`](capture.py), [`baselines.py`](baselines.py), [`network.py`](network.py), [`sample.py`](sample.py): the four steps above.
+- [`remix.py`](remix.py): the style remixer test. Its styles, subjects and seeds are in [`remix.json`](remix.json), and our scores for every sprite in [`results`](results).
 - [`loras.json`](loras.json): the 52 LoRAs, each pinned to a commit. `fills_canvas` marks the 15 that fill the whole canvas. Variants of one thing (the console eras, the two outlines) are always left out together.
 - [`subjects.txt`](subjects.txt): the 128 subjects. Every fifth is a test subject.
 

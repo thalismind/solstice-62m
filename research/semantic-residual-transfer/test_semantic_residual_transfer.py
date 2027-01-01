@@ -26,7 +26,7 @@ def code(monkeypatch):
     import sample
     import srt
     yield {"srt": srt, "capture": capture, "baselines": baselines, "network": network, "sample": sample}
-    for name in ("srt", "capture", "baselines", "network", "sample"):
+    for name in ("srt", "capture", "baselines", "network", "sample", "remix"):
         sys.modules.pop(name, None)
 
 
@@ -189,3 +189,67 @@ def test_correction_is_added_to_the_prediction(code):
     model = S.Steered(Fake(), plain, edited, S.stronger_words(2))
     torch.testing.assert_close(x - 0.4 * model.call(x, 0.4, edited, 1.0), torch.full_like(x, 0.5 + 0.3))
     torch.testing.assert_close(x - 0.4 * model.call(x, 0.4, empty, 1.0), torch.zeros_like(x))
+
+
+def test_remix_plan(code, monkeypatch):
+    """Nothing in the plan was trained on: the subjects are new, and only marked styles are close to one of the LoRAs."""
+    import remix
+    srt = code["srt"]
+    ids, known = {e["id"] for e in srt.read_loras()}, {s for s, _ in srt.read_subjects()}
+    assert not known & set(remix.SUBJECTS) and len(remix.SUBJECTS) == 8 and len(remix.SEEDS) == 4
+    assert all(s["near"] in ids for s in remix.STYLES if "near" in s) and not ids & {s["id"] for s in remix.STYLES}
+    assert sum("near" not in s for s in remix.STYLES) == 8
+
+
+def test_remix_measures(code):
+    import numpy as np
+    import remix
+    plain = np.zeros((32, 32, 4), np.uint8)
+    plain[8:24, 8:24] = 100, 100, 100, 255
+    same = remix.shape(plain, plain)
+    assert same["outline"] == 1 and same["added"] == same["lost"] == same["recolour"] == 0
+    assert not same["filled"] and not same["broken"]
+    full = plain.copy()
+    full[..., 3] = 255
+    fill = remix.shape(full, plain)
+    assert fill["filled"] and fill["border"] == fill["added"] == 1 and fill["lost"] == 0 and fill["outline"] == 0.25
+    halves = plain.copy()
+    halves[15:17] = 0
+    assert remix.shape(halves, plain)["broken"] and remix.shape(np.zeros_like(plain), plain)["broken"]
+    mean, low, high = remix.interval(np.full((3, 4), 0.5))
+    assert mean == low == high == 0.5
+
+
+def test_remix_draws_every_arm_and_hides_them(code, toys, monkeypatch):
+    """Toy model: the arms share their noise, the sheets hold every sprite, and the key names the hidden arms."""
+    import csv
+
+    import numpy as np
+    import remix
+    network, srt = code["network"], code["srt"]
+    net = network.ResidualNet(8, text_dim=TOY["constructor"]["pool_dim"])
+    torch.nn.init.normal_(net.out.weight, std=1.0)
+    levels = torch.ones(len(srt.INDICES))
+    torch.save(dict(state=net.state_dict(), gain=levels, residual_size=levels, d_size=levels, width=8,
+                    text_dim=TOY["constructor"]["pool_dim"], held=[]), toys / "net-all.pt")
+    monkeypatch.setattr(remix.G, "TorchBackend", lambda file, device: code["capture"].Backend(device))
+    monkeypatch.setattr(remix.solstice_hub, "checkpoint", lambda name: name)
+    monkeypatch.setattr(remix, "STYLES", remix.STYLES[:2])
+    monkeypatch.setattr(remix, "SUBJECTS", remix.SUBJECTS[:2])
+    monkeypatch.setattr(remix, "SEEDS", remix.SEEDS[:2])
+    out = toys / "remix"
+    remix.main(["draw", "--net", str(toys / "net-all.pt"), "--out", str(out), "--steps", "2", "--batch", "3", "--device", "cpu"])
+    sprites = remix.load(out, "regular")
+    assert all(v.shape == (2, 2, 2, 32, 32, 4) for v in sprites.values())
+    assert all((sprites[arm] != sprites["base prompt"]).any() for arm in remix.ARMS[1:])
+    monkeypatch.setattr(remix, "recognise", lambda x, device: (np.ones(x.shape[:3], bool),) * 2)
+    result = remix.main(["measure", "--out", str(out), "--device", "cpu"])
+    assert result["arms"]["SRT x1"]["style"] == [1, 1, 1] and result["arms"]["base prompt"]["outline"][0] <= 1
+    header = next(csv.reader(open(out / "regular-sprites.csv")))
+    assert len(header) == len(set(header)) == 4 + len(remix.KEYS)
+    remix.main(["sheet", "--out", str(out), "--scale", "1"])
+    rows = list(csv.reader(open(out / "regular-blind-key.csv")))[1:]
+    assert len(rows) == 8 and all(sorted(r[3:]) == sorted(remix.ARMS) for r in rows)
+    assert (out / "regular-sheet.png").exists() and (out / "regular-blind.png").exists()
+    remix.main(["sheet", "--out", str(out), "--scale", "1", "--styles", "jade"])
+    assert (out / "regular-small.png").exists()

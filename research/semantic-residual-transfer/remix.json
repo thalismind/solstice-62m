@@ -1,0 +1,15 @@
+{
+ "styles": [
+  {"id": "jade", "words": "jade"},
+  {"id": "porcelain", "words": "blue and white porcelain"},
+  {"id": "amber", "words": "amber"},
+  {"id": "marble", "words": "white marble"},
+  {"id": "origami", "words": "origami paper"},
+  {"id": "lava", "words": "molten lava"},
+  {"id": "steampunk", "words": "steampunk"},
+  {"id": "chalk", "words": "chalk drawing"},
+  {"id": "neon", "words": "neon", "near": "neon-sign"}
+ ],
+ "subjects": ["frog", "horse", "pirate", "windmill", "motorcycle", "vase", "axe", "cactus"],
+ "seeds": [880000, 880001, 880002, 880003]
+}

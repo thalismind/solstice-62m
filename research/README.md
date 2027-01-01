@@ -31,6 +31,7 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [Align Your Steps](align-your-steps) | Do local denoiser discrepancies give better Regular Euler times? | Lower interval cost but worse replay MSE to Heun 30 (.07482 vs .04802 endpoint fit) on 16 designs at 14 calls. |
 | [TeaCache](teacache) | Can the first block predict when to reuse a stack residual? | Guidance 40 skipped 115/160 stacks, not generator calls. Lower MSE than matched fixed refreshes (.02931 vs .03652), but slightly slower (.711 vs .701 s per 16 sprites). Step number alone predicted drift better |
 | [Pixel-verified solver search](pixel-verified-solver-search) | Does fitting Turbo 8 to structure and text similarity choose the same times as fitting to Regular? | No. On 32 development prompts and two seeds both fits lowered MSE to Regular, but the MSE fit raised the pixel loss. No visual comparison scored |
 | [Curvature-gated student cascade](curvature-gated-student-cascade) | At eight calls per sprite on average, how close do selected restarts get to Turbo 20? | Over 40 development cases, Turbo 4 with eight restarts differed by 13.45 mask pixels on average vs 18.55 for fixed Turbo 8. Each restart uses the reference itself |

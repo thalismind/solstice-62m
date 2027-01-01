@@ -1,0 +1,10 @@
+# The nine prompts of the test, seeds 0 to 7
+domino tile, front view, upright rectangle split by a line, three pips above and four pips below
+small house, front view, one door and two windows, red roof
+red crab, front view, two claws raised
+round wooden shield with an iron rim, front view
+stone castle gate, front view
+cat face, front view, two eyes, two ears and a small nose
+wooden treasure chest, front view
+grey robot, front view, standing
+knight in armour, front view, standing, holding a sword

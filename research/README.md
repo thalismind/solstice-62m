@@ -31,6 +31,8 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [CAT-Flow](cat-flow) | Do steps sized by changes in velocity bring Regular closer to 30-step Heun? | Not on average. At both settings CAT-OT had higher raw RGBA error than Euler matched for prompted and empty-prompt calls (16 objects, four seeds). No visual ranking |
+| [Restart Sampling](restart-sampling) | Does adding noise and drawing part of the way again give more variety at the same number of calls? | At 33 calls, both restarts gave more variation in outlines across seeds than Euler but less than Heun (16 objects, four seeds). Neither increased mean RGBA variation over either baseline |
 | [Alpha-sensitive trajectory calibration](alpha-sensitive-trajectory) | Can moving three of 11 model calls better preserve the 40-step outline? | On Guidance 40, mean opacity disagreements fell from 19.52 pixels with standard TACache to 17.45. Uniform 11-step Euler stayed closer at 16.34 |
 | [Align Your Steps](align-your-steps) | Do local denoiser discrepancies give better Regular Euler times? | Lower interval cost but worse replay MSE to Heun 30 (.07482 vs .04802 endpoint fit) on 16 designs at 14 calls. |
 | [TeaCache](teacache) | Can the first block predict when to reuse a stack residual? | Guidance 40 skipped 115/160 stacks, not generator calls. Lower MSE than matched fixed refreshes (.02931 vs .03652), but slightly slower (.711 vs .701 s per 16 sprites). Step number alone predicted drift better |

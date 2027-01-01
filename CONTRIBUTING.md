@@ -12,7 +12,7 @@ python tools/check_links.py
 python tools/sync_hf.py check
 ```
 
-CI runs the same four checks. The full test suite takes about 10 minutes on a desktop CPU. To run one file: `python -m pytest tests/test_hub.py`.
+CI runs the same four checks, but only the tests of the `research/` folders you changed, and `tests/` if you changed anything else. The full test suite takes about 10 minutes on a desktop CPU. To run one file: `python -m pytest tests/test_hub.py`.
 
 ## Where files come from
 

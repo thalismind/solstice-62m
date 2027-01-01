@@ -24,13 +24,15 @@ def recolour(estimate, source, strength=0.7, match=True):
     target = brightness(source)
     if match:   # a dark sprite may turn yellow: scale the whole target to the brightness the prompt is heading for
         gain = average(brightness(estimate), inside) / average(target, inside).clamp(min=0.02)
+        # at most 6 times brighter, as in the current nodes; the results in README.md were made with at most 3
         target = (target * gain.clamp(0.4, 6)).clamp(0, 1)
     change = (target * 2 - 1) - estimate[:, :3].mean(1, keepdim=True)
     return torch.cat([(estimate[:, :3] + strength * change) * inside, inside * 2 - 1], 1)
 
 
 def retexture(estimate, source, dark=0.25):
-    """The source's silhouette and the dark pixels along its edge. Everything inside stays with the prompt."""
+    """The source's silhouette and the dark pixels along its edge. Everything inside stays with the prompt.
+    dark=0 keeps none of the edge (76.9% in README.md), dark=2 all of it (78.0%)."""
     inside = (source[:, 3:] > 0).float()
     outside = F.pad(1 - inside, (1, 1, 1, 1), value=1.0)
     beside = torch.maximum(F.max_pool2d(outside, (3, 1), 1)[..., 1:-1], F.max_pool2d(outside, (1, 3), 1)[..., 1:-1, :])

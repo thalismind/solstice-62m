@@ -6,7 +6,7 @@ Give a finished sprite new colours, or fill its shape with another material, wit
 
 **Both methods are supported** in the [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes): [recolour](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#recolour-a-sprite-with-a-prompt) is Pixel Art Shading Guide, and [retexture](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#retexture-a-sprite) is Pixel Art Structure Guide with a `source`. For everyday use, start with the [techniques page](../../docs/techniques.md#recolour-a-sprite). This page has the method and the test results.
 
-![Recoloured sprites, each next to its source](../../images/techniques-recolour.png)
+![A green dragon, then the same dragon recoloured red, blue, purple and yellow](../../images/techniques-recolour.png)
 
 ## Background
 
@@ -21,17 +21,17 @@ We started with the first idea and ended with the second.
 
 | Method (Turbo 20-step) | Model runs | Recolour | Retexture |
 |---|---:|---:|---:|
-| **Hold part of the finished sprite** | 20 | **98.1%** | **76.9%** |
-| Two prompts, one per part | 40 | 88.7% | 68.2% |
-| Switch prompts part of the way, at noise level 0.75 | 20 | 80.7% | 70.8% |
-| [FlowEdit](https://arxiv.org/abs/2412.08629), our own code from the paper | 84 | 95.2% | not run |
-| New prompt, same seed | 20 | 47.0% | 40.6% |
+| **Hold part of the finished sprite** | 20 | **98.1%** (97.0 to 99.0) | **76.9%** (71.9 to 81.5) |
+| Two prompts, one per part | 40 | 88.7% (85.6 to 91.5) | 68.2% (63.5 to 72.7) |
+| Switch prompts part of the way, at noise level 0.75 | 20 | 80.7% (77.5 to 83.8) | 70.8% (65.8 to 75.6) |
+| [FlowEdit](https://arxiv.org/abs/2412.08629), our own code from the paper | 84 | 95.2% (93.2 to 97.0) | not run |
+| New prompt, same seed | 20 | 47.0% (42.6 to 51.3) | 40.6% (36.4 to 45.0) |
 
-28 subjects, 8 colours or materials, and 4 seeds of each. We chose the settings on other subjects. The held sprites started from noise unrelated to the source, as with a sprite you bring yourself.
+28 subjects, 8 colours or materials, and 4 seeds of each. In brackets: 95% intervals, explained under [Success criteria](#success-criteria). We chose the settings on other subjects. The held sprites started from noise unrelated to the source, as with a sprite you bring yourself.
 
 On Regular (30 steps, one seed) holding the sprite gave 100% for recolour and 80.4% for retexture. The new prompt alone gave 31% and 50.4%.
 
-**The new prompt alone** nearly always gets the colour or material. It fails because the sprite changes shape.
+**The new prompt alone** got the colour every time and the material 83% of the time. It mostly fails because the sprite changes shape.
 
 ### Other variants tested
 
@@ -78,7 +78,7 @@ Without matching, dark brown can't become yellow, and white becomes pink instead
 | `exact` on, but only the material in the prompt | 64.6% |
 | New prompt alone | 30.1% |
 
-The 76.9% in the main table is without the edge kept; with the whole edge it was 78.0%. The edge matters more for looks: the dark outline covers all of the edge instead of 81% of it.
+The 76.9% in the main table is without the edge kept; with the whole edge it was 78.0%. [`guides.py`](guides.py) and the node keep only the dark part of the edge, which is neither of the two. Call `retexture` with `dark=0` for no edge, or `dark=2` for the whole edge. The edge matters more for looks: the dark outline covers all of the edge instead of 81% of it.
 
 ### What differs from the paper
 
@@ -119,7 +119,7 @@ Pixel Art Structure Guide, which does the retexturing, is our own and is older t
 - **Weapons and tools often keep a wooden handle** when retextured, or are too thin to show a material.
 - **Windows, faces and patterns** inside the outline can move or go when retextured.
 - **Leaves, chocolate and brick** are also weak with an ordinary prompt: the model barely knows them as materials.
-- **Near-black sprites** came out too dark in pale colours, because the brightness could rise at most 3 times. These tests and release 0.7.0 of the nodes have that limit. The nodes on GitHub now allow 6 times.
+- **Near-black sprites** came out too dark in pale colours, because the brightness could rise at most 3 times. These tests and release 0.7.0 of the nodes have that limit. The nodes on GitHub and [`guides.py`](guides.py) now allow 6 times, so they draw these sprites brighter than the tests did. In a later run of the recolour test, both limits scored the same, 98.0%.
 
 On Turbo with fewer steps, recolour stays at 97 to 98%. Retexture is about 75%, and 71% on 2-step.
 
@@ -130,7 +130,10 @@ By an automatic check, not by eye:
 - **Recolour:** the asked colour is the commonest hue and covers over 20% of the sprite, the outlines overlap by more than 0.9 (IoU), and light and dark still line up with the source (correlation above 0.8).
 - **Retexture:** [SigLIP](https://arxiv.org/abs/2303.15343) ([so400m](https://huggingface.co/google/siglip-so400m-patch14-384)) picks the right material out of 8 and the right subject out of 28, and the outlines overlap by more than 0.9.
 
-We chose the cut-offs. An overlap of 0.85 or 0.95 instead gives the same result for the held sprites. With 28 subjects the retexture figure is uncertain by about 5 points either way, recolour by about 1.
+We chose the cut-offs. An overlap of 0.85 or 0.95 instead gives the same result for the held sprites. The intervals in the main table are 95% bootstrap intervals over the 224 pairs of subject and colour, or subject and material. They don't fully cover how much subjects differ from each other.
+
+- **Subjects:** owl, turtle, wolf, snake; wizard with a pointed hat, farmer in overalls, woman in a long dress, skeleton warrior; axe, bow, hammer, magic staff; castle tower, windmill, tent, lighthouse; sailing ship, train engine, motorcycle, hot air balloon; cactus, cupcake, apple, sunflower; barrel, backpack, lantern, armchair.
+- **Colours:** red, orange, yellow, green, teal, blue, purple, pink. The materials are in the table above.
 
 ## Not tested
 
@@ -164,7 +167,7 @@ The default model is Turbo 20-step. For Regular, add `--checkpoint pytorch/d62-1
 - [`guides.py`](guides.py): the two guides, switching prompts, and one prompt for each part. They plug into the sampler in `generate.py`, which is unchanged.
 - [`edit.py`](edit.py): the comparison sheet.
 
-FlowEdit and the check for the right colour or material aren't in this code.
+FlowEdit, the check for the right colour or material, and the script that added up the success rates aren't in this code. So it can draw and compare sprites, but not repeat the percentages.
 
 Test: `python -m pytest research/factorized-diffusion/test_factorized_diffusion.py`
 

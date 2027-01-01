@@ -121,7 +121,8 @@ def load(model, path):
 
 @torch.no_grad()
 def average_passes(model, adapters, base_embeddings):
-    """Give every pass the average of what the passes learned: what is left is the part an ordinary LoRA could hold.
+    """Give every pass the average of what the passes learned, so that they no longer differ. Averaged gates are an ordinary
+    LoRA. Averaged embeddings are not quite: one shift of the conditioning is left, which a LoRA file has no place for.
     base_embeddings: the base model's own loop_emb and dec_loop_emb, from before load()."""
     for m in adapters.values():
         if m.gate is not None:

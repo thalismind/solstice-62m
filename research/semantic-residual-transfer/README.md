@@ -15,19 +15,20 @@ The *residual* is the part of a LoRA's change that a stronger prompt can't give 
 - 52 style, poster, scene and holiday LoRAs on the Regular model with the Prism 60M text encoder.
 - The base model and each LoRA made predictions from the same noisy images, at 8 noise levels.
 - Every score is on subjects left out of training, and on a LoRA left out too, except in the last row. 1 is a perfect prediction. 0 is no better than turning the prompt up or down.
+- Variants of one thing (the four console eras, the two outlines) count once in the average. The 95% intervals are bootstraps over the LoRAs counted that way. Each network was trained once, so they don't cover a different training seed.
 
-| Predictor | Average score per LoRA |
-|---|---|
-| Linear filter, 144 parameters | -0.06 |
-| Average of the other LoRAs' real corrections, weighted by how similar their text is | 0.13 |
-| Conv network, 6.9M parameters | -0.01 (median 0.09) |
-| Same network, with the LoRA included in training | 0.74 |
+| Predictor | Average score | 95% interval |
+|---|---|---|
+| Linear filter, 144 parameters for each of the 8 noise levels (1,152 in all) | -0.06 | -0.12 to -0.01 |
+| Average of the other LoRAs' real corrections, weighted by how similar their text is | 0.13 | 0.10 to 0.16 |
+| Conv network, 6.9M parameters | -0.01 (median 0.09) | -0.25 to 0.19 |
+| Same network, with the LoRA included in training | 0.74 | 0.67 to 0.80 |
 
 The last row shows the network is big enough for the job. It just doesn't generalize.
 
 ## What transfers
 
-On the 15 LoRAs that fill the whole canvas (landscapes, posters and square frames), the network scored 0.61 without having seen them. But one fixed picture, the average correction of the other canvas-filling LoRAs, scored 0.68. On the other 37 LoRAs, the network's median was about 0.
+On the 15 LoRAs that fill the whole canvas (landscapes, posters and square frames), the network scored 0.61 without having seen them. But one fixed picture, the average correction of the other canvas-filling LoRAs, scored 0.68. On the other 37 LoRAs, the network's median was about 0. We split the LoRAs this way after seeing the scores, and have no intervals for these numbers. Read them as an explanation, not as a test.
 
 ## Samples
 
@@ -42,7 +43,7 @@ SRT misses the pale ghosts of the Spectral LoRA and the flat, thick-lined panels
 ## Findings
 
 - **Try stronger prompt guidance first.** On Spectral it came closer to the idea than SRT did, and it's free.
-- **Most of what a LoRA does isn't a stronger prompt.** Only about 10% of the change could be explained that way.
+- **Most of what a LoRA does isn't a stronger prompt.** Only about 10% of the change could be explained that way (95% interval 8 to 13%): the share of its energy (sum of squares) that lies along the prompt's own effect, averaged over the LoRAs. The scripts here take that part out, but don't print the share.
 
 ## Limits
 
@@ -68,10 +69,12 @@ python $D/network.py runs/srt/captures --out runs/srt/nets
 python $D/sample.py --captures runs/srt/captures --nets runs/srt/nets --lora spectral --out spectral.png
 ```
 
-For a quick look, capture less. This works on a CPU too, slowly. The scores won't mean much with so few LoRAs:
+For a quick look, capture less. This works on a CPU too, slowly. The scores won't mean much with so few LoRAs. The network needs `--folds 4` here, because four LoRAs can't fill the usual 6 folds:
 
 ```sh
 python $D/capture.py --out runs/srt/small --loras gold ice spectral city --subjects 10 --seeds 1
+python $D/baselines.py runs/srt/small
+python $D/network.py runs/srt/small --out runs/srt/small-nets --folds 4
 ```
 
 ## The code

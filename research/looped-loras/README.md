@@ -42,12 +42,12 @@ The passes contribute unequally. We took six released LoRAs, turned each off in 
 
 - **Characters depend on the decoder passes.** Without them, Tifa and Batman turn into other people. The two styles depend more on the blocks that run once.
 - **Core pass 1 can be left out** at no cost, but leaving it out doesn't improve anything.
-- **No pass wants a very different strength.** The best change of strength in a single pass gained 3.9% (Batman). Turning his whole LoRA down to 0.75 gained 5.4%.
+- **No pass wants a very different strength.** We also set one pass at a time to 0.5, 0.75, 1.25, 1.5 and 2. Leaving out Tarot (below), the best change gained 3.9%: Batman with decoder pass 1 at 0.75. Turning his whole LoRA down to 0.75 gained 5.4%. `evaluate.py` only switches passes on and off, so it doesn't repeat this scan.
 - The sixth LoRA, Tarot, had only 18 held-out sprites and gave results too noisy to use.
 
 ## Results
 
-Each looped LoRA was trained like its plain version: same data, steps, seed and learning rate. "1x", "5x" and "10x" are the learning rate of the gates or embeddings compared with the rest of the LoRA. The looped versions are rank 16 unless marked. Lower held-out loss is better. Drift is how much the LoRA changes prompts that don't use it; lower is better. More training lowers the loss and raises the drift, so compare versions with similar drift.
+Each looped LoRA was trained like its plain version: same data, steps, seed and learning rate. "1x", "5x" and "10x" are the learning rate of the gates or embeddings compared with the rest of the LoRA. The looped versions are rank 16 unless marked. Lower held-out loss is better. Drift is how much the same loss rises on a fixed set of ordinary sprites, drawn by the base model from prompts that don't use the LoRA; lower is better. That set isn't published, so with `--drift-data` of your own, expect other drift values. More training lowers the loss and raises the drift, so compare versions with similar drift.
 
 | Version | Van Gogh | Aerith | Karlach |
 |---|---|---|---|
@@ -79,14 +79,25 @@ Each cell is held-out loss, then drift. Blank cells weren't run. Van Gogh and Ae
 - **The gates' lead is worth 2,000 more steps.** An ordinary LoRA trained a little longer lands on the same loss and the same drift.
 - **The per-pass lead is mostly size.** It beats plain rank 16, but plain rank 32 has a similar number of weights and matches it.
 
-We repeated the plain LoRA and one gated version with a second seed on all four, and the per-pass LoRA on Gradients. No conclusion changed.
+We trained the plain LoRA and one gated version again with a second seed on all four, and the per-pass LoRA on Gradients:
+
+| Second seed | Plain, rank 16 | Gates | Separate LoRA per pass |
+|---|---|---|---|
+| Van Gogh | .1311, 2.1% | 1x: .1311, 2.4% | |
+| Aerith | .0925, 1.6% | 1x: .0926, 1.8% | |
+| Karlach | .0987, 4.5% | 5x: .0984, 5.2% | |
+| Gradients, 10,000 steps | .0531, 1.1% | 5x: .0506, 2.2% | .0505, 1.8% |
+
+The gates compare with plain as they did with the first seed: within .0003 on the first three, and ahead on Gradients with more drift.
+
+**How sure the losses are.** Compared sprite by sprite with plain rank 16 of the same seed, the standard error of a difference in loss is at most .0002 on Van Gogh, .0007 on Aerith, .0004 on Karlach and .0002 on Gradients. That covers the choice of held-out sprites, not the training seed.
 
 ## Findings
 
 - **Gates act like more training.** On Van Gogh and Aerith they were slightly ahead before about step 2,000, then overfitted sooner.
-- **The passes do want different updates.** Their training gradients point in clearly different directions. Giving each pass its own LoRA still didn't beat an ordinary LoRA of similar size.
+- **The passes do want different updates.** We compared the training gradients of the passes on Van Gogh and Aerith. Their cosine, corrected for noise, was 0.07 to 0.56 between core passes and 0.24 to 0.41 between the two decoder passes; 1 would be the same direction. That measurement isn't in this code. Giving each pass its own LoRA still didn't beat an ordinary LoRA of similar size.
 - **Loop embeddings learn different values per pass, but those don't help.**
-- **None of them fixes a LoRA's faults.** Gradients still mixed up the order of its rings, and Karlach still lost her tail in many back views, in every version.
+- **None of them fixes a LoRA's faults.** We checked this by eye, on sheets with the same prompts and seeds for every version. Gradients still mixed up the order of its rings. Karlach still lost her tail in many back views: on Turbo it was there in 8 of 20 with the plain LoRA, 10 with gates and 8 with loop embeddings.
 - **Lowering the strength did more.** Our retrained plain Aerith was better at strength 0.85 than at 1.0: a loss of .0914 with 0.5% drift, and blue hair and knight helmets, which often fail at 1.0, mostly appeared. It isn't a rule: at 0.7, Karlach could wear new hats, but on Turbo she lost her red skin and mohawk.
 
 If a LoRA needs more capacity, try more steps or rank 32 first, and check its drift.
@@ -110,7 +121,7 @@ python research/looped-loras/evaluate.py passes --lora loras/van-gogh.safetensor
     --data hf:ThalisAI/solstice-van-gogh-lora-dataset
 ```
 
-**2. Train the versions:** `plain`, `gates` or `embeddings`. A separate LoRA for each pass isn't in this code. Data, prior, steps and every other option are those of [`train_lora.py`](../../train_lora.py). `--loop-lr` sets the learning rate of the gates or embeddings, as a multiple of `--lr`:
+**2. Train the versions:** `plain`, `gates` or `embeddings`. A separate LoRA for each pass isn't in this code, so those rows of the tables can't be repeated with it. Data, prior, steps and every other option are those of [`train_lora.py`](../../train_lora.py). `--loop-lr` sets the learning rate of the gates or embeddings, as a multiple of `--lr`:
 
 ```sh
 SAME="--data hf:ThalisAI/solstice-van-gogh-lora-dataset --blocks all+pix --lr 2e-4 --steps 5000 --eval-every 250"

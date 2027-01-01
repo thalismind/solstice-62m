@@ -1,0 +1,17 @@
+# The 16 prompts of the test, each after its two seeds. Faults were counted on the second seed.
+31000 31001 knight in silver plate armour with a red cape, holding a steel sword pointing up and a blue round shield, standing, front view, facing the viewer
+31010 31011 wizard, an old man with a long white beard in a blue robe and a blue pointed hat, holding a wooden staff, standing, front view, facing the viewer
+31020 31021 woman with long red hair in a green dress with a brown belt and brown boots, standing, front view, facing the viewer
+31030 31031 black-clad ninja with a red scarf running, side view, facing right
+31040 31041 orange tabby cat sitting with its striped tail curled beside it, front view, facing the viewer
+31050 31051 brown horse with a black mane and tail, standing, side view, facing right
+31060 31061 grey owl with yellow eyes perched on a brown branch, front view, facing the viewer
+31070 31071 green frog with a pale belly, sitting, three-quarter view, facing front-left
+31080 31081 glass potion bottle filled with red liquid, with a brown cork stopper, front view
+31090 31091 wooden treasure chest with gold trim and a gold lock, closed, front view
+31100 31101 steel sword with a pale blade, gold crossguard and a blue gem in the pommel, pointing up-right
+31110 31111 red apple with a green leaf and a glossy highlight, front view
+31120 31121 red pickup truck with a grey bumper and black tyres, side view, facing right
+31130 31131 small stone cottage with a red tiled roof, a wooden door and a chimney, front view
+31140 31141 long green crocodile with a long tail and open jaws, side view, facing right
+31150 31151 tall narrow lighthouse with red and white stripes and a glowing yellow lamp, front view

@@ -14,6 +14,7 @@ Teaching the model or a LoRA something new.
 | [Finding wrong captions by loss](finding-wrong-captions-by-loss) | Can the model itself tell which captions in a training set are wrong? | A caption from another picture, nearly always, before any training. One wrong detail, only some of the time; more with a LoRA trained on the style. Tested on sprites the model drew itself. In the trainer as `--score-images` |
 | [Hard example mining with adaptive repeats](adaptive-repeats) | Does a LoRA get better if the images it learns worst are shown more often? | Not in our test (one character, two seeds). By highest loss, the weak group ended 3% worse on unseen sprites; by loss for its detail, nothing changed. In the trainer as `--adaptive-repeats`, off by default |
 | [Graph-vector shading](graph-vector-shading) | Can a loss tell a neighbouring colour swap from a tint at the same pixel error? | On 32 px Solstice priors, the swap cost more in 96.2% of 926 matched pairs with graph, 89.6% with joint and 71.9% with vector. Both additions missed detached flecks. Edit sensitivity only; no training |
+| [Graph-vector shading: normalization and local ramps](graph-vector-shading/prior-gradients.md) | How do transparent padding and erased bright pixels affect loss gradients? | Inverse canvas area cancelled padding drift in 34 pairs. On 35 public priors, global swatch means usually gave stronger projections; local ramps missed 81 singleton peaks. No training or native size comparison |
 | [ControlNet](controlnet) | Can a small trained network follow edges, depth, parts or a scribble better than the free guide? | Edges and depth: yes, without clearly getting the prompt right more often (28 subjects, two trainings each). Segmentation barely. Scribble only if its outline may be a pixel off. Pose not tested yet. [Trained nets on Hugging Face](https://huggingface.co/ThalisAI/solstice-62m-controlnet), and code to train your own |
 
 ## Distillation
@@ -31,6 +32,7 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [BOSS](boss) | Can moving ten Euler steps bring them closer to a 40-step draw? | On frozen Guidance 40, endpoint MSE fell 13.1% versus uniform spacing (16 objects, four seeds). No clear visual winner |
 | [CoFlow feasibility](coflow) | Does choosing steps per prompt beat a fixed budget? | On Guidance 40 the reward chose 10 for every prompt. Splitting 16 sprites between 10 and 20 steps took .881 s vs .690 s at fixed 15 for equal row evaluations. No learned policy |
 | [DiTFastAttn](ditfastattn) | Can self-attention be shared across steps or guidance branches? | Regular Euler 8 took .649 s per 16 sprites, .531 s sharing across steps and .548 s across branches. Both changed drawings. Windows with residual sharing took .664 s |
 | [CAT-Flow](cat-flow) | Do steps sized by changes in velocity bring Regular closer to 30-step Heun? | Not on average. At both settings CAT-OT had higher raw RGBA error than Euler matched for prompted and empty-prompt calls (16 objects, four seeds). No visual ranking |

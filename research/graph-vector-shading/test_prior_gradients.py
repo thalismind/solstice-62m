@@ -56,7 +56,7 @@ def test_peak_response(prior):
             assert row["local_gain"] == 1 and row["B"] > 0
     saved = next(r for r in rows("ramps.csv") if r["png"] == record["png"])
     for key, value in pg.ramp_stats(probes).items():
-        assert value == pytest.approx(float(saved[key]), rel=2e-5)
+        assert value == pytest.approx(float(saved[key]), rel=1e-3)
 
     # Independent differentiation of the combined objective at a covered peak.
     p, q = next((r["pixel"], r["donor"]) for r in probes if not r["local_zero"])

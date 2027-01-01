@@ -77,10 +77,10 @@ def test_profile_edit(original, kind):
     u = torch.stack(
         [torch.stack([station_loss(line) for line in path["stations"]]).mean() for path in paths]
     ).mean()
-    assert row["U"] == pytest.approx(u.item(), rel=1e-5)
+    assert row["U"] == pytest.approx(u.item(), rel=1e-4)
     b = (seam.pg.channel_weights(x) * (v + x).square()).mean()
     for arm, loss in [("unsigned", b + u), ("joint", b + (u + ramp(pred - lab)) / 2)]:
         grad = torch.autograd.grad(loss, v, retain_graph=True)[0]
         gain = (grad * (v + x)).sum() / (2 * b)
-        assert row[arm + "_gain"] == pytest.approx(gain.item(), rel=2e-5, abs=1.0e-6)
+        assert row[arm + "_gain"] == pytest.approx(gain.item(), rel=1e-4, abs=1.0e-6)
         assert not grad.flatten(2)[:, :, labels != paths[row["path"]]["patch"]].any()

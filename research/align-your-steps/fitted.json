@@ -1,0 +1,18 @@
+{
+  "format": "solstice-timesteps-v1",
+  "checkpoint_sha256": "cef2731f5db023e5be5b1e8d8e72ba494abaa4b709bbb14e1bee16dc442514ef",
+  "steps": 8,
+  "sampler": "euler",
+  "guidance": 4.0,
+  "timesteps": [
+    1.0,
+    0.875,
+    0.75,
+    0.703125,
+    0.62109375,
+    0.5185546875,
+    0.15625,
+    0.046875,
+    0.0
+  ]
+}

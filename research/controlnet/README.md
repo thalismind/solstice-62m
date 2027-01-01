@@ -4,7 +4,7 @@
 
 Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide if the outline must match exactly, and about as well if it may be a pixel off. Pose is trained but not tested yet.
 
-It isn't in `generate.py` or the ComfyUI nodes. This folder has the code to train one on your own sprites, and our test with its scores. **Our trained nets aren't published.**
+It isn't in `generate.py` or the ComfyUI nodes. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), all five, pose included.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -119,9 +119,19 @@ python research/controlnet/evaluate_controlnet.py score --kind edge --drawings m
 
 [`scores.npz`](scores.npz) has every score behind the tables, strict and tolerant. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
 
-The source sprites, the plain prompt and the guide can be redrawn from the public weights. Without our nets, their drawings can be scored again but not redrawn. A redraw isn't identical to the last bit: in ours, under 0.4% of the pixels changed by more than 8 of 255 levels.
+The source sprites, the plain prompt and the guide can be redrawn from the public weights. So can one of the two trainings of each net: `edge-2`, `depth-1`, `segmentation-1` and `scribble-1` are [the published files](https://huggingface.co/ThalisAI/solstice-62m-controlnet). The other training's drawings can be scored again but not redrawn. A redraw isn't identical to the last bit: in ours, under 0.4% of the pixels changed by more than 8 of 255 levels.
 
 **Not tested yet:** pose. Its net is trained, but the test needs poses marked by hand. The strengths other than the chosen one have no published scores.
+
+## Use the trained nets
+
+```sh
+hf download ThalisAI/solstice-62m-controlnet --local-dir controlnet
+python research/controlnet/draw_controlnet.py --control controlnet/edge.safetensors --strength 0.6 \
+    --source sprite.png --prompt "snake made of autumn leaves, side view" --out snake.png
+```
+
+The source is a 32×32 PNG with a transparent background, and the script makes the map from it. Use strength 0.6 for edge and depth, 1.2 for segmentation and scribble, and 1.0 for pose.
 
 ## Train one on your own sprites
 

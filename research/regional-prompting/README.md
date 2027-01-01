@@ -60,7 +60,7 @@ A tall figure or tree counts when it is a single one from top to bottom, with no
 | Woman, only the legs below | 1 of 4 | 0 of 4 |
 | Wizard, only the legs below | 0 of 4 | 0 of 4 |
 
-**How it was judged.** By eye, by one viewer, an AI assistant (Claude Opus 5.6), with the method names shown and no fixed instruction beyond the two rules above. Nothing was measured. Some are close calls, such as armour between grey and blue. Every answer is in [`results.csv`](results.csv). The full sheets are there for parts on [Regular](test-sheet-parts-regular.png) and [Turbo 20-step](test-sheet-parts-turbo-20.png), and for grids on [Regular](test-sheet-grids-regular.png) and [Turbo 20-step](test-sheet-grids-turbo-20.png).
+**How it was judged.** By eye, by one viewer, an AI assistant (Claude Opus 5.6), with the method names shown and no fixed instruction beyond the two rules above. Nothing was measured. Some are close calls, such as armour between grey and blue. Every answer behind the two tables is in [`results.csv`](results.csv). What is said below about the fields, the cottages and the 2×2 trees was read off the full sheets and isn't in that file. The full sheets are there for parts on [Regular](test-sheet-parts-regular.png) and [Turbo 20-step](test-sheet-parts-turbo-20.png), and for grids on [Regular](test-sheet-grids-regular.png) and [Turbo 20-step](test-sheet-grids-turbo-20.png).
 
 ### What worked
 
@@ -97,15 +97,17 @@ python research/regional-prompting/draw.py grid "field with a wooden fence in su
   "field with a wooden fence in winter covered in white snow" --columns 2 --out field.png
 ```
 
-To repeat the tests, run these for `teacher` (Regular) and `student-20-step`:
+To repeat the tests, run these for each model. This is Turbo 20-step; for Regular, use `teacher.safetensors` and other file names:
 
 ```sh
 python research/regional-prompting/draw.py parts --tests research/regional-prompting/parts.txt \
-  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out parts.png
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out parts-turbo-20.png
 python research/regional-prompting/draw.py grid --tests research/regional-prompting/grids.txt \
-  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out grids.png
-python research/regional-prompting/table.py   # the counts above, from results.csv
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out grids-turbo-20.png
+python research/regional-prompting/table.py   # the counts above, from our answers in results.csv
 ```
+
+The sheets aren't scored by the script. To count your own, edit `results.csv`.
 
 In your own code, prompts are encoded one at a time, as `generate.py`'s `TextEncoder` gives them:
 

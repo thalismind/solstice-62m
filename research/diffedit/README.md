@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can one item in a sprite be swapped, added or recoloured, with every other pixel left exactly as it was? The rest does stay exact. The edit itself worked in about a third of the swaps (10 of 30), about half of the additions (7 of 12) and 4 of 18 recolours on Turbo 20-step. Most of the other recolours, and about half of the other swaps, were only part done. Shields, flower crowns and gowns went best, and staffs, bows and a helmet with horns failed. Tested on Regular and Turbo 20-step with 30 edits of ten characters, two seeds each, judged by eye.
+Can one item in a sprite be swapped, added or recoloured, with the rest of the sprite left as it was? Outside the mask, every pixel stays exactly the same. Inside it, other things than the item can change too. The edit itself worked in about a third of the swaps (10 of 30), about half of the additions (7 of 12, one of them on a sprite that already had the item) and 4 of 18 recolours on Turbo 20-step. Most of the other recolours, and about half of the other swaps, were only part done. Shields, flower crowns and gowns went best, and staffs, bows and a helmet with horns failed. Tested on Regular and Turbo 20-step with 30 edits of ten characters, two seeds each, judged by eye.
 
 **It is in the [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes)**, as [Item Mask and Inpaint](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#equipment-item-mask-inpaint-item-extract-paper-doll). They have the same settings as "room 3" below. The nodes can also cut an item out as its own sprite and layer sprites like a paper doll; this page doesn't test that. For an example, see [Equipment swap](../../docs/techniques.md#equipment-swap-extract-and-paper-doll).
 
@@ -18,7 +18,7 @@ Can one item in a sprite be swapped, added or recoloured, with every other pixel
 ## Method
 
 1. **Find it.** Add noise to the sprite at levels 0.4, 0.5 and 0.6, eight times each. Average how much the old and the new prompt disagree at each pixel.
-2. **Make a mask.** Blur the map a little, keep what is above half of its highest value, drop specks, fill holes and add one pixel for the outline.
+2. **Make a mask.** Blur the map a little, keep what is above half of its highest value, drop specks, fill holes and add one pixel for the outline. Then drop whatever is more than four pixels away from the sprite.
 3. **Give it room.** Clear pixels within three of the mask join in, so that the new item can have another shape.
 4. **Redraw.** Draw the masked part from new noise with the new prompt. Put the other pixels back after every step, and take each step three more times as in RePaint.
 
@@ -45,9 +45,9 @@ Ten characters, three edits each, seeds 42 and 43. **Done** means the new item o
 | **Add an item, room 3** | 6 | 5 | 1 | 7 | 4 | 1 |
 | Recolour | 4 | 14 | 0 | 4 | 11 | 3 |
 
-There are 30 swaps, 12 additions and 18 recolours on each model.
+There are 30 swaps, 12 additions and 18 recolours on each model. Of the additions, one cleric on Turbo (seed 42) already had a shield before the edit, so its "done" doesn't show that the edit added one. Without that sprite, room 3 on Turbo gives 6 of 11.
 
-| With room 3: done, of 2 seeds | Regular | Turbo 20-step |
+| Swaps and additions with room 3, and recolours: done, of 2 seeds | Regular | Turbo 20-step |
 |---|---:|---:|
 | Tiara to flower crown, red to blue shield, pink to blue gown | 2 each | 2 each |
 | Mace to staff | 2 | 1 |
@@ -60,6 +60,8 @@ There are 30 swaps, 12 additions and 18 recolours on each model.
 | Helmet to wizard hat, add a fan | 1 each | 0 |
 | Tricorn to bandana | 0 | 1 |
 | The other 14 edits | 0 | 0 |
+
+Recolours have a single mask, the colour mask, with no room around it.
 
 ### Two ways to ask where an item is
 
@@ -105,15 +107,17 @@ python research/diffedit/draw.py --old "knight holding a sword" --new "knight ho
 python research/diffedit/draw.py --old "wizard in a blue robe" --new "wizard in a red robe" --recolour blue --out red.png
 ```
 
-`--source sprite.png` edits your own 32×32 sprite with a transparent background; describe it with `--old`. To repeat the tests, run these for `teacher` (Regular) and `student-20-step`:
+`--source sprite.png` edits your own 32×32 sprite with a transparent background; describe it with `--old`. To repeat the tests, run these for each model. This is Turbo 20-step; for Regular, use `teacher.safetensors` and other file names:
 
 ```sh
 python research/diffedit/draw.py --swaps research/diffedit/swaps.txt \
-  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out swaps.png
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out swaps-turbo-20.png
 python research/diffedit/draw.py --items research/diffedit/items.txt \
-  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out items.png
-python research/diffedit/table.py   # the counts above, from results.csv and items.csv
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out items-turbo-20.png
+python research/diffedit/table.py   # the counts above, from our answers in results.csv and items.csv
 ```
+
+The sheets aren't scored by the script. To count your own, edit the two files.
 
 ## The code
 

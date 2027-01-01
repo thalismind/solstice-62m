@@ -39,12 +39,14 @@ Three references (a blue knight, a wizard, a red dragon), each with three new po
 
 | | Regular: new pose | new colour | Turbo 20-step: new pose | new colour |
 |---|---:|---:|---:|---:|
-| No reference | 0.64 | 0.66 | 0.65 | 0.69 |
-| **Core, weight 1** (for poses) | 0.70 | 0.72 | 0.67 | 0.71 |
-| Core, weight 2 | 0.71 | 0.75 | 0.68 | 0.71 |
-| **Encoder + decoder, weight 2** (for colours) | 0.86 | 0.88 | 0.82 | 0.83 |
-| All blocks, weight 1 | 0.90 | 0.92 | 0.85 | 0.87 |
-| All blocks, weight 2 | 0.91 | 0.93 | 0.89 | 0.90 |
+| No reference | 0.64 [0.61, 0.69] | 0.66 | 0.65 [0.61, 0.70] | 0.69 |
+| **Core, weight 1** (for poses) | 0.70 [0.66, 0.74] | 0.72 | 0.67 [0.63, 0.72] | 0.71 |
+| Core, weight 2 | 0.71 [0.67, 0.76] | 0.75 | 0.68 [0.64, 0.73] | 0.71 |
+| **Encoder + decoder, weight 2** (for colours) | 0.86 [0.82, 0.89] | 0.88 | 0.82 [0.77, 0.86] | 0.83 |
+| All blocks, weight 1 | 0.90 [0.86, 0.93] | 0.92 | 0.85 [0.80, 0.90] | 0.87 |
+| All blocks, weight 2 | 0.91 [0.88, 0.95] | 0.93 | 0.89 [0.85, 0.93] | 0.90 |
+
+The brackets are 95% intervals from resampling the nine poses. Three colours are too few for one. At the core, weights 1 and 2 can't be told apart by this number.
 
 ### Turnarounds
 
@@ -84,14 +86,14 @@ Twelve subjects, two seeds, four views each. All views use the seed of the front
 - **Image to image.** At strength 0.85 most side views stay front views. Its backs are fine.
 - **Facing left or right** is sometimes ignored, with or without a reference. So is sitting, with the core blocks.
 
-**Which to use:** the encoder and decoder at weight 2 for a new colour, and the core at weight 1 for a new pose. For a turnaround, try the same seed without a reference first. If the colours drift, add the reference from 0.6 or 0.4 and check the back.
+**Which to use:** the encoder and decoder at weight 2 for a new colour, and the core for a new pose, where weight 2 showed no clear advantage over 1. For a turnaround, try the same seed without a reference first. If the colours drift, add the reference from 0.6 or 0.4 and check the back.
 
 ## Limits
 
 - One reference for each of three characters in the pose test, and three new colours in all.
 - Every reference was drawn by the model itself. Sprites from elsewhere weren't tested.
 - One viewer, who knew which method was which.
-- On Regular, the turnaround row "encoder + decoder, from 0.6" was drawn in a second run, with the same prompts, seeds and settings.
+- On Regular, the turnaround row "encoder + decoder, from 0.6" was drawn in a second run, with the same prompts, seeds and settings. Its scores and sprites were then put into the full files. `--methods all` draws it along with the others, so a repeat needs no such step.
 - Not tested: LoRAs, and the 10-, 5- and 2-step Turbo models.
 
 ## How to run
@@ -103,15 +105,19 @@ python research/reference-attention/draw.py poses --old "blue knight" --new "red
 python research/reference-attention/draw.py views "knight in silver armour with a red cape, holding a sword" --out views.png
 ```
 
-`--source sprite.png` takes your own 32×32 sprite as the reference for `poses`; describe it with `--old`. To repeat the tests, run these for `teacher` (Regular) and `student-20-step`:
+`--source sprite.png` takes your own 32×32 sprite as the reference for `poses`; describe it with `--old`. To repeat the tests, run these for each model. This is Turbo 20-step; for Regular, use `teacher.safetensors` and put `regular` in the file names in place of `turbo-20`:
 
 ```sh
 python research/reference-attention/draw.py views --subjects research/reference-attention/subjects.txt --methods all --seed 42 --seeds 2 \
-  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out views.png --json views.json
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors \
+  --out views-turbo-20.png --json research/reference-attention/results/views-turbo-20.json
 python research/reference-attention/draw.py poses --poses research/reference-attention/poses.txt --methods all \
-  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out poses.png --json poses.json
-python research/reference-attention/table.py   # the tables above, from results/ and faces.csv
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors \
+  --out poses-turbo-20.png --json research/reference-attention/results/poses-turbo-20.json
+python research/reference-attention/table.py
 ```
+
+`table.py` makes the tables above from `results/` and `faces.csv`. The new files take the place of ours in `results/`. The faces stay as we counted them: judge your own sheets and edit `faces.csv`.
 
 In your own code, wrap the model:
 

@@ -75,7 +75,7 @@ Four sets of four items, and three characters from the front, the side and the b
 - **Different things in one set.** The largest gain is in the helmets, and it comes at a price: next to a knight's helmet, all eight leather caps lose their plain cap shape, and several look like a hood or an open helmet.
 - **A character from several sides.** With the encoder and decoder, 7 of 12 back views show a face, a visor or a beard from the front on Regular, and 10 of 12 on Turbo. With the same seed alone it is 2 of 12 on both. Some of these are close calls at this size. [Reference attention](../reference-attention) that starts later in the draw keeps more of the views.
 - **The core alone** leaves the item sets as they are. Looking at all the others there did bring the three wizards closer, by putting the staff in the same hand more often.
-- **AdaIN** changed little that we could see or measure. We tried it only in the core.
+- **AdaIN** gained nothing over sharing in the core without it. The means of the item sets are the same. The largest change is a fault: for the Turbo wizard with seed 0, agreement rises from 0.75 to 0.96, because the side view turns into the front. We tried AdaIN only in the core.
 - **No positions.** Swords break up or turn into other things.
 - **Sharing instead of the same seed.** With a seed each, looking at all the others in the core doesn't bring the item sets together.
 - **Extras spread too.** When the first potion has a leaf or a splash, the others can get one.
@@ -97,13 +97,16 @@ Run these from the top of the repository, after [installing](../../README.md#ins
 python research/shared-attention/draw.py "iron sword, side view" "gold sword, side view" "wooden sword, side view" --out swords.png
 ```
 
-You get a row each for a seed per sprite, the same seed, and the same seed with sharing. To repeat the test, run this for `teacher` (Regular) and `student-20-step`:
+You get a row each for a seed per sprite, the same seed, and the same seed with sharing. To repeat the test, run this for each model. This is Turbo 20-step; for Regular, use `teacher.safetensors` and put `regular` in the file names in place of `turbo-20`:
 
 ```sh
 python research/shared-attention/draw.py --sets research/shared-attention/sets.txt --methods all \
-  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out test.png --json test.json
-python research/shared-attention/table.py   # the tables above, from results/
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors \
+  --out turbo-20.png --json research/shared-attention/results/turbo-20.json
+python research/shared-attention/table.py
 ```
+
+`table.py` makes the tables above from the files in `results/`. The new ones take the place of ours.
 
 In your own code, wrap the model. The batch is one or more whole sets:
 

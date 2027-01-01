@@ -98,7 +98,8 @@ def clean(mask, smallest=0.25):
 
 def to_mask(difference, sprite, threshold=0.5, room=3):
     """The pixels to redraw: blurred, cut at `threshold` of the largest difference, tidied and grown by a pixel for the
-    outline. Clear pixels within `room` of them join in, so that the new item can have another shape."""
+    outline. What is more than four pixels from the sprite is dropped. Clear pixels within `room` of the rest join in,
+    so that the new item can have another shape."""
     soft = torch.tensor([1.0, 2.0, 1.0], device=sprite.device) / 4
     soft = F.conv2d(F.pad(difference, (1, 1, 1, 1), mode="replicate"), (soft[:, None] * soft)[None, None])
     mask = grow(clean((soft >= threshold * soft.amax((1, 2, 3), keepdim=True)).float()), 1)

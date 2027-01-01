@@ -29,6 +29,8 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [Frozen Euler grid transfer](frozen-grid-transfer) | Do eight Euler intervals fitted to Regular help Turbo 8 too? | No on a 16-prompt development replay. Raw error to Regular Heun 30 fell for Regular but rose for Turbo versus both controls |
+| [Sparse MLP refresh](sparse-mlp-refresh) | Can we reuse MLP outputs and keep the outline closer to dense sampling? | Protecting the previous boundary cut mean opacity disagreements from 3.06 to 1.78 pixels at equal work. Both policies saved about 4% of sampler time at batch 16; the isolated sparse MLP was slower at batch one |
 | [TACache: trajectory-aware caching](tacache) | Can we skip model calls and keep the 40-step sprite? | 11 calls on Guidance 40 sped up batch-16 sampling by 3.60×. Correcting velocities beat plain reuse on mean error, but uniform 11-step Euler stayed closer at similar speed |
 | [Rectified-CFG++](rectified-cfg-plus-plus) | Does midpoint guidance improve colour binding or outlines at equal calls? | No clear gain at 47 calls. One shuffled AI reading confirmed 27/32 part-colour assignments vs 29/32 each for CFG Euler and Heun. |
 | [CFG-MP and CFG-MP+](cfg-mp) | At 75 calls, does projection with or without Anderson acceleration help? | No clear gain. One extra clear colour binding for plain projection at guidance 4, all tied at 8, on two shared seeds. |

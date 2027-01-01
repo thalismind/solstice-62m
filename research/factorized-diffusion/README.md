@@ -127,8 +127,8 @@ On Turbo with fewer steps, recolour stays at 97 to 98%. Retexture is about 75%, 
 
 By an automatic check, not by eye:
 
-- **Recolour:** the asked colour is the commonest hue and covers over 20% of the sprite, the outlines overlap by more than 0.9 (IoU), and light and dark still line up with the source (correlation above 0.8).
-- **Retexture:** [SigLIP](https://arxiv.org/abs/2303.15343) ([so400m](https://huggingface.co/google/siglip-so400m-patch14-384)) picks the right material out of 8 and the right subject out of 28, and the outlines overlap by more than 0.9.
+- **Recolour:** the asked colour is the commonest hue and covers over 20% of the sprite, the filled shapes overlap by more than 0.9 (IoU), and light and dark still line up with the source (correlation above 0.8).
+- **Retexture:** [SigLIP](https://arxiv.org/abs/2303.15343) ([so400m](https://huggingface.co/google/siglip-so400m-patch14-384)) picks the right material out of 8 and the right subject out of 28, and the filled shapes overlap by more than 0.9 (IoU).
 
 We chose the cut-offs. An overlap of 0.85 or 0.95 instead gives the same result for the held sprites. The intervals in the main table are 95% bootstrap intervals over the 224 pairs of subject and colour, or subject and material. They don't fully cover how much subjects differ from each other.
 

@@ -1,0 +1,194 @@
+[
+  {
+    "design": "beekeeper",
+    "prompt": "beekeeper in a white suit with a round mesh veil and yellow boots, front view",
+    "foil": "beekeeper in a white suit with a round mesh veil and green boots, front view",
+    "family": "people"
+  },
+  {
+    "design": "badger",
+    "prompt": "stocky gray badger with a striped black and white face, walking left",
+    "foil": "stocky gray badger with a striped black and white face, walking right",
+    "family": "animals"
+  },
+  {
+    "design": "bamboo",
+    "prompt": "two green bamboo stalks with dark joints and narrow leaves at the top",
+    "foil": "three green bamboo stalks with dark joints and narrow leaves at the top",
+    "family": "plants"
+  },
+  {
+    "design": "fishing-rod",
+    "prompt": "slender fishing rod with a curved tip, hanging line and red bobber",
+    "foil": "slender fishing rod with a curved tip, hanging line and blue bobber",
+    "family": "tools"
+  },
+  {
+    "design": "cheese-wedge",
+    "prompt": "wedge of yellow cheese with round holes and a red wax rind",
+    "foil": "wedge of yellow cheese with round holes and a black wax rind",
+    "family": "food"
+  },
+  {
+    "design": "bulldozer",
+    "prompt": "yellow bulldozer facing right with black tracks and a wide steel blade",
+    "foil": "yellow bulldozer facing left with black tracks and a wide steel blade",
+    "family": "transport"
+  },
+  {
+    "design": "domino",
+    "prompt": "upright white domino with two black dots above the divider and five below, front view",
+    "foil": "upright white domino with two black dots above the divider and four below, front view",
+    "family": "games"
+  },
+  {
+    "design": "watering-can",
+    "prompt": "green watering can with a loop handle and a long spout pointing left",
+    "foil": "green watering can with a loop handle and a long spout pointing right",
+    "family": "household"
+  },
+  {
+    "design": "open-hand",
+    "prompt": "open human hand with five fingers spread apart, palm facing forward, blue sleeve cuff",
+    "foil": "open human hand with four fingers spread apart, palm facing forward, blue sleeve cuff",
+    "family": "people"
+  },
+  {
+    "design": "flamingo",
+    "prompt": "pink flamingo standing on one leg with a curved neck and black beak tip, facing right",
+    "foil": "pink flamingo standing on one leg with a curved neck and black beak tip, facing left",
+    "family": "animals"
+  },
+  {
+    "design": "cactus",
+    "prompt": "round green cactus with golden spines in a squat purple clay pot",
+    "foil": "round green cactus with golden spines in a squat orange clay pot",
+    "family": "plants"
+  },
+  {
+    "design": "mallet",
+    "prompt": "wooden mallet with a thick cylindrical head and a red handle, tilted diagonally",
+    "foil": "wooden mallet with a thick cylindrical head and a blue handle, tilted diagonally",
+    "family": "tools"
+  },
+  {
+    "design": "sushi-roll",
+    "prompt": "single sushi roll with a green cucumber center, white rice and a black seaweed rim, end view",
+    "foil": "single sushi roll with a green cucumber center, white rice and a purple seaweed rim, end view",
+    "family": "food"
+  },
+  {
+    "design": "bicycle",
+    "prompt": "blue bicycle facing left with silver spokes, curved handlebars and a brown saddle",
+    "foil": "blue bicycle facing right with silver spokes, curved handlebars and a brown saddle",
+    "family": "transport"
+  },
+  {
+    "design": "jigsaw-piece",
+    "prompt": "single red jigsaw puzzle piece with rounded tabs and curved notches, front view",
+    "foil": "single yellow jigsaw puzzle piece with rounded tabs and curved notches, front view",
+    "family": "games"
+  },
+  {
+    "design": "soap-dispenser",
+    "prompt": "square soap dispenser with a blue pump and a white ceramic base",
+    "foil": "square soap dispenser with a white pump and a blue ceramic base",
+    "family": "household"
+  },
+  {
+    "design": "conductor",
+    "prompt": "orchestra conductor in a black tailcoat raising a thin white baton, back view",
+    "foil": "orchestra conductor in a black tailcoat raising a thin white baton, front view",
+    "family": "people"
+  },
+  {
+    "design": "ant",
+    "prompt": "red ant with six thin legs and two bent antennae, facing left",
+    "foil": "red ant with six thin legs and two bent antennae, facing right",
+    "family": "animals"
+  },
+  {
+    "design": "moss",
+    "prompt": "low mound of bright green moss with a ragged brown base, side view",
+    "foil": "low mound of dark green moss with a ragged brown base, side view",
+    "family": "plants"
+  },
+  {
+    "design": "power-drill",
+    "prompt": "orange power drill with a black grip and a short silver bit pointing right",
+    "foil": "orange power drill with a black grip and a short silver bit pointing left",
+    "family": "tools"
+  },
+  {
+    "design": "pea-pod",
+    "prompt": "open green pea pod holding four round peas in a row, side view",
+    "foil": "open green pea pod holding three round peas in a row, side view",
+    "family": "food"
+  },
+  {
+    "design": "sailboat",
+    "prompt": "small sailboat with a thin mast, red triangular sail and blue hull, side view",
+    "foil": "small sailboat with a thin mast, blue triangular sail and red hull, side view",
+    "family": "transport"
+  },
+  {
+    "design": "joystick",
+    "prompt": "arcade joystick with a red ball handle on a square black base",
+    "foil": "arcade joystick with a green ball handle on a square black base",
+    "family": "games"
+  },
+  {
+    "design": "laundry-basket",
+    "prompt": "oval wicker laundry basket filled with folded blue towels, three quarter view",
+    "foil": "oval wicker laundry basket filled with folded pink towels, three quarter view",
+    "family": "household"
+  },
+  {
+    "design": "mail-carrier",
+    "prompt": "mail carrier in a navy uniform with a tan shoulder bag and a peaked cap, facing left",
+    "foil": "mail carrier in a navy uniform with a tan shoulder bag and a peaked cap, facing right",
+    "family": "people"
+  },
+  {
+    "design": "penguin",
+    "prompt": "black and white penguin standing upright with an orange beak and gray feet",
+    "foil": "black and white penguin standing upright with a gray beak and orange feet",
+    "family": "animals"
+  },
+  {
+    "design": "cattails",
+    "prompt": "three brown cattail spikes on thin green stems among long pointed leaves",
+    "foil": "two brown cattail spikes on thin green stems among long pointed leaves",
+    "family": "plants"
+  },
+  {
+    "design": "pitchfork",
+    "prompt": "upright pitchfork with four pointed steel prongs and a long wooden shaft",
+    "foil": "upright pitchfork with three pointed steel prongs and a long wooden shaft",
+    "family": "tools"
+  },
+  {
+    "design": "pickle-jar",
+    "prompt": "glass jar packed with green pickles and sealed with a red metal lid",
+    "foil": "glass jar packed with green pickles and sealed with a blue metal lid",
+    "family": "food"
+  },
+  {
+    "design": "hot-air-balloon",
+    "prompt": "hot air balloon with wide purple and cream stripes and a small wicker basket",
+    "foil": "hot air balloon with wide green and cream stripes and a small wicker basket",
+    "family": "transport"
+  },
+  {
+    "design": "playing-card",
+    "prompt": "single white playing card with three black spades in a vertical row, front view",
+    "foil": "single white playing card with three black clubs in a vertical row, front view",
+    "family": "games"
+  },
+  {
+    "design": "candlestick",
+    "prompt": "brass candlestick with two curved arms holding a blue candle on the left and a red candle on the right",
+    "foil": "brass candlestick with two curved arms holding a red candle on the left and a blue candle on the right",
+    "family": "household"
+  }
+]

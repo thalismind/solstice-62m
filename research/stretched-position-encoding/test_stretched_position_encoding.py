@@ -11,7 +11,8 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/stretched-position-encoding")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/stretched-position-encoding"),
+                str(ROOT / "research/factorized-diffusion")]
 import canvas as C  # noqa: E402
 import draw as D  # noqa: E402
 import enlarge as L  # noqa: E402

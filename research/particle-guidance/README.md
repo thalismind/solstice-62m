@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Ask for 64 bicycles and you get nearly the same bicycle 64 times. Do you get more designs if the sprites of a batch push each other apart while they are drawn? **Short answer: yes, more designs, but worse sprites. It failed the test we set beforehand.** Lowering the guidance to 1 gives about two thirds of that gain at no cost in model runs, with no more broken sprites than usual.
+Ask for 64 bicycles and you get nearly the same bicycle 64 times. Do you get more designs if the sprites of a batch push each other apart while they are drawn? **Short answer: yes, more designs, but worse sprites. It failed the test we set beforehand.** Lowering the guidance to 1 gives about two thirds of that gain at no cost in model runs, with no more broken sprites than usual and 2.6 points fewer on prompt.
 
 It isn't in `generate.py` or the ComfyUI nodes.
 

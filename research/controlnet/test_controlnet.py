@@ -17,6 +17,7 @@ import controlnet as C  # noqa: E402
 import draw_controlnet as D  # noqa: E402
 import evaluate_inputs as I  # noqa: E402
 import maps as M  # noqa: E402
+import solstice_control as S  # noqa: E402
 import train_controlnet as R  # noqa: E402
 from model import SolsticeGenerator  # noqa: E402
 from test_factorized_diffusion import Backend, Encoder, sprite  # noqa: E402
@@ -546,3 +547,28 @@ def test_whole_test_draws_on_regular(tmp_path, monkeypatch, task):
 
 
 redraw = I.D.redraw
+
+
+def test_generate_py_uses_the_same_maps_and_net():
+    """solstice_control.py, which generate.py --control needs, is a copy: same maps, same features, same numbers."""
+    x = sprite((1.0, -0.5, 0.2))
+    area = torch.zeros(1, 1, 32, 32)
+    area[..., 4:14, 6:24] = 1
+    for kind in ("edge", "scribble"):
+        assert torch.equal(getattr(S, kind)(x), getattr(M, kind)(x))
+    assert torch.equal(S.inpaint(x, area), M.inpaint(x, area))
+    colours = torch.rand(1, 6, 3, generator=torch.Generator().manual_seed(1))
+    assert torch.equal(S.palette(colours), M.palette(colours))
+    for channels in (3, *M.CHANNELS.values()):
+        model, inputs = toy_model(), toy_inputs()
+        control = C.attach(model, channels)
+        fill(control)
+        control.map = torch.rand(1, channels, 32, 32, generator=torch.Generator().manual_seed(2))
+        ours = run(model, inputs)
+        control.remove()
+        plain = run(model, inputs)
+        theirs = S.Control(model, S.Branch(model, channels))
+        theirs.branch.load_state_dict(control.branch.state_dict())
+        theirs.map = control.map
+        assert torch.equal(run(model, inputs), ours)
+        assert not torch.equal(ours, plain)

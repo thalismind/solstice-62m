@@ -4,7 +4,7 @@
 
 Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. Pose is trained but not tested yet.
 
-It isn't in `generate.py`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose and [inpaint](#inpaint) included.
+[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose and [inpaint](#inpaint) included.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -145,11 +145,17 @@ The source sprites, the plain prompt and the guide can be redrawn from the publi
 
 ```sh
 hf download ThalisAI/solstice-62m-controlnet --local-dir controlnet
+
+# one sprite, at the recommended strength
+python generate.py --control controlnet/edge.safetensors --control-image sprite.png \
+    --prompt "snake made of autumn leaves, side view" --output snake.png
+
+# a sheet of four seeds, next to the map, the plain prompt and the free guide
 python research/controlnet/draw_controlnet.py --control controlnet/edge.safetensors --strength 0.6 \
-    --source sprite.png --prompt "snake made of autumn leaves, side view" --out snake.png
+    --source sprite.png --prompt "snake made of autumn leaves, side view" --out snake-sheet.png
 ```
 
-The source is a 32×32 PNG with a transparent background, and the script makes the map from it. Use strength 0.6 for edge and depth, 1.2 for segmentation and scribble, and 1.0 for pose.
+The source is a 32×32 PNG with a transparent background, and both make the map from it. They draw the same pixels for the same seed. In the second command, use strength 0.6 for edge and depth, 1.2 for segmentation and scribble, and 1.0 for pose.
 
 ## Inpaint
 
@@ -161,8 +167,14 @@ This net gets the sprite with an area erased, and the area. You describe the who
 
 ```sh
 python generate.py --prompt "knight in silver armour, front view" --output knight.png
+
+# one sprite
+python generate.py --control controlnet/inpaint.safetensors --control-image knight.png --control-box 0 0 32 13 \
+    --prompt "knight in silver armour wearing a golden crown, front view" --output crown.png
+
+# a sheet of four seeds, next to the plain prompt and the same drawing without the net
 python research/controlnet/draw_controlnet.py --control controlnet/inpaint.safetensors --strength 0.6 \
-    --source knight.png --box 0 0 32 13 --prompt "knight in silver armour wearing a golden crown, front view" --out crown.png
+    --source knight.png --box 0 0 32 13 --prompt "knight in silver armour wearing a golden crown, front view" --out crown-sheet.png
 ```
 
 - **Map, 5 channels:** the sprite's colours and opacity with the area erased, and the area itself.
@@ -170,7 +182,29 @@ python research/controlnet/draw_controlnet.py --control controlnet/inpaint.safet
 - **Training:** new areas at every step: one to three neighbouring SAM regions (40%), a box (30%), everything on one side of a line (20%) or the whole canvas (10%). Parts are erased as a box with 1 to 4 pixels of room, so that their old outline doesn't show. A tenth of the captions are empty, not half.
 - **Held-out loss:** 0.1019 before training, 0.0572 and 0.0582 after it in the two trainings. The first is the published file.
 
-`evaluate_inputs.py` is the test against the free method, [DiffEdit's redraw](../diffedit/README.md).
+### Does it fill the area better than the free method?
+
+**On Turbo it joins the new part more smoothly, and gets the new item right about as often.** It isn't better at following the prompt. The free method is the redraw that our [DiffEdit page](../diffedit/README.md) and the ComfyUI Inpaint node use: no extra file, but 77 model steps against 20 (each of the net's steps also runs the net).
+
+We gave 14 characters a new hat or a new item in the hand: 224 requests, 4 seeds each, Turbo 20-step, strength 0.6.
+
+| Method | Success | Join, lower is smoother |
+|---|---:|---:|
+| **Net, first training (published)** | 89.2% | **48.4** |
+| Net, second training | 89.1% | 48.9 |
+| Free method | 88.7% | 50.7 |
+| The kept pixels put back at every step, no net | 84.9% | 52.4 |
+| The prompt alone, a whole new sprite | 93.5% | - |
+| The source sprite, at the same place | - | 43.1 |
+
+- **Success:** SigLIP picks the new item out of 8 and the right character out of 14.
+- **Join:** the mean step in colour and opacity across the border of the area, from 0 to 255.
+- **Against the free method,** with 95% intervals over the characters: join -2.3 (-4.0 to -0.7) and -1.7 (-3.5 to -0.1) in the two trainings, success +0.4 points (-1.0 to +2.1) and +0.3 (-1.5 to +2.2).
+- **The gain is in headwear:** join -4.2 (-7.5 to -1.1) and -3.8 (-7.1 to -0.7). For held items there is no clear difference.
+- **Put the kept pixels back.** Without that, the net alone keeps only about 78% of them. All our tools do it.
+- The strength was chosen on 8 other characters. 0.6 to 1.2 were nearly equal there; higher ones joined more smoothly.
+
+The test is `evaluate_inputs.py`.
 
 ## Train one on your own sprites
 
@@ -203,6 +237,8 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
 - [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
 - [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
 - [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape.
+
+[`solstice_control.py`](../../solstice_control.py) in the main folder is the part that `generate.py` needs.
 
 Test: `python -m pytest research/controlnet/test_controlnet.py`
 

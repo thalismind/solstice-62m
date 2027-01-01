@@ -27,6 +27,7 @@ Every option of [`generate.py`](../generate.py), picture and doodle to sprite, p
 | `--source-prompt` | with `--init-image`, [invert and redraw](#fireflow-and-inversion-experimental) instead of adding random noise. `--strength` then defaults to 1.0 (full inversion) |
 | `--reference-image`, `--reference-until` | draws from noise with your picture as a hint until `t` reaches `--reference-until` (default 0.5; 0.2 for line art). Best for uncoloured line drawings, which it colours from the prompt. Safetensors Regular and Turbo models, and the Regular ONNX export (the Turbo ONNX exports have no input for it) |
 | `--tileset` | draws a 16-tile terrain set with the tileset LoRA (see [Tilesets](#tilesets)) |
+| `--control` and the other `--control-...` options | repaint part of a sprite, or follow another sprite's edges, depth, parts, scribble or pose, with a [ControlNet](#controlnet) |
 | `--palette` | draws inside a palette instead of quantising afterwards: `pico8`, `gb`, `nes`, `endesga32` or your own `"#rrggbb,#rrggbb,..."`. The default `--palette-mode lock` pulls the sampler's estimate toward the palette from halfway through sampling and snaps every opaque pixel to it at the end; `guide` is a soft pull with no snap, `scheme` leans the sprite's hues toward 2-4 colours you give, `snap` only quantises. `--palette-max-colors 6` keeps the six entries each sprite uses most (cleaner with big palettes); `--palette-outline 0.2` keeps dark outlines black in palettes without black. Two-colour and single-hue palettes (Game Boy) are matched by tone: each sprite's light-to-dark range is spread over the palette's. See [`palette.py`](../palette.py) |
 
 ```sh
@@ -116,6 +117,44 @@ python generate.py pytorch/d62-1224/student-20-step.safetensors \
 - **Large palettes:** `--palette-max-colors 6` keeps the six entries each sprite uses most, which is cleaner than letting it use all of them.
 - **Outlines:** `--palette-outline 0.2` keeps dark outlines black in palettes that have no black.
 - **Dithering** (`--palette-dither`, `snap` mode only) is not recommended.
+
+## ControlNet
+
+`--control` adds one of the [Solstice 62M ControlNets](https://huggingface.co/ThalisAI/solstice-62m-controlnet), small networks for Solstice 62M 1.0. Download the files first:
+
+```sh
+hf download ThalisAI/solstice-62m-controlnet --local-dir controlnet
+```
+
+**Inpaint** draws something new in an area and keeps every other pixel. Describe the whole new sprite:
+
+```sh
+python generate.py --prompt "knight in silver armour, front view" --output knight.png
+python generate.py --control controlnet/inpaint.safetensors --control-image knight.png --control-box 0 0 32 13 \
+  --prompt "knight in silver armour wearing a golden crown, front view" --output crown.png
+```
+
+**Edge, depth, segmentation, scribble and pose** draw a new sprite after the one you give:
+
+```sh
+python generate.py --control controlnet/edge.safetensors --control-image knight.png \
+  --prompt "knight made of blue ice, front view" --output ice.png
+```
+
+| Option | What it does |
+|---|---|
+| `--control` | the ControlNet file. Its kind is read from the file |
+| `--control-image` | your sprite: a 32×32 PNG with a transparent background. The map is made from it |
+| `--control-mask` or `--control-box` | inpaint only: the area to redraw, as a 32×32 picture (white is redrawn) or as a box: left, top, right and bottom in pixels |
+| `--control-colours` | palette only: 4 to 16 colours, a preset name or `"#rrggbb,#rrggbb,..."`. Or give `--control-image` to take a sprite's main colours |
+| `--control-strength` | default: 0.6 for inpaint, edge and depth, 1.2 for segmentation, scribble and palette, 1.0 for pose |
+
+- **For exact colours,** use [`--palette`](#palette-lock), not the palette net. It works together with the other nets; with inpaint it only changes the area.
+- **Depth, segmentation and pose** download a small extra model that makes the map. Pose also needs `scipy`.
+- **Works with** `--batch`, `--prompts-file`, `--lora`, and Regular as well as Turbo. It needs a `.safetensors` model of 1.0 and the torch engine, without `--compile`, `--cuda-graph`, BNS or fitted schedules.
+- **In Python:** `generate(prompt, control=solstice_control.make_control("inpaint.safetensors", image="knight.png", box=(0, 0, 32, 13)))`.
+
+How the nets work and how they were tested: [the ControlNet research page](https://github.com/thalismind/solstice-62m/tree/main/research/controlnet).
 
 ## Redraw likely defects with Sieve
 

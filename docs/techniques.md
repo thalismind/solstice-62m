@@ -6,6 +6,7 @@ What Solstice 62M can do beyond a plain prompt, each with a command or workflow 
 |---|---|---|
 | Sample Regular in 19 or 15 model calls (Prism 60M only) | `generate.py`, `generate_sieved.py` | [BNS and fitted schedules](usage.md#bns-and-fitted-schedules) |
 | Draw inside a fixed palette, or lean toward a colour scheme | `generate.py`, ComfyUI, browser | [Palette lock and colour guidance](#palette-lock-and-colour-guidance) |
+| Replace part of a sprite, or follow another sprite's edges or depth | `generate.py`, ComfyUI | [ControlNet](usage.md#controlnet) |
 | Turn a picture or doodle into a sprite | `generate.py`, ComfyUI, browser | [Picture or doodle to sprite](#picture-or-doodle-to-sprite) |
 | Make a sprite lighter or darker, warmer or cooler | `generate.py`, ComfyUI | [Sliders](#sliders) |
 | Restyle any sprite: tarot card, watercolour, gold, ugly sweater... | `generate.py`, ComfyUI | [Style and holiday LoRAs](#style-and-holiday-loras) |

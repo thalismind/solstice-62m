@@ -746,7 +746,7 @@ def check_regular_checkpoint(checkpoint):
 
 def validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype=None,
                       engine=None, lora=None, palette=None, init=None, reference=None, tileset=None,
-                      cuda_graph=False, compile=None):
+                      cuda_graph=False, compile=None, control=None):
     """Reject incompatible profiles before loading models or creating output files."""
     if not uses_profile(sampler, scheduler):
         return
@@ -757,8 +757,8 @@ def validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_enco
     if (encoder != "prism-60m" or text_encoder_dtype is not None
             or TEXT_ENCODERS["prism-60m"][1] != "6a290b0490f7b3dfd824d860019b177c57fa646a"):
         raise ValueError("BNS and fitted require --text-encoder prism-60m with its default dtype")
-    if any(x is not None for x in (lora, palette, init, reference, tileset)):
-        raise ValueError("BNS and fitted require plain text to image (no LoRA, palette, init, reference or tileset)")
+    if any(x is not None for x in (lora, palette, init, reference, tileset, control)):
+        raise ValueError("BNS and fitted require plain text to image (no LoRA, palette, init, reference, tileset or ControlNet)")
     if cuda_graph or compile:
         raise ValueError("BNS and fitted require eager torch without --cuda-graph or --compile")
     if (checkpoint is None or str(checkpoint) == solstice_hub.DEFAULT_CHECKPOINT
@@ -980,7 +980,7 @@ def to_image(x):
 def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="auto", text_encoder=None,
              sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None, batch=1, cuda_graph=False,
              palette=None, init_image=None, strength=1.0, reference_image=None, reference_until=0.5, engine=None,
-             compile=None, settings=None, source_prompt=None, scheduler="uniform"):
+             compile=None, settings=None, source_prompt=None, scheduler="uniform", control=None):
     """Return a 32x32 PIL RGBA image, or a list of `batch` images (seeds seed, seed + 1, ...) when batch > 1.
     Checkpoint may be .safetensors or .onnx; None is Turbo 20-step. Released checkpoints that are not on this computer
     are downloaded on first use (solstice_hub.checkpoint).
@@ -1012,15 +1012,20 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
     t >= reference_until (Safetensors models and the Regular ONNX export). With source_prompt and init_image,
     invert the picture under source_prompt and resample under prompt, even at strength 1. See sample().
 
+    control: a ControlNet and what it reads, from solstice_control.make_control: an inpaint net with a sprite and the area to
+    redraw, a net that follows a sprite's edges, depth, parts, scribble or pose, or a palette net (.safetensors with the
+    torch engine).
+
     settings: a dict to receive the steps, sampler and scheduler actually used (defaults filled in), e.g.
     for a1111_parameters().
     """
     if source_prompt is not None and init_image is None:
         raise ValueError("source_prompt needs init_image")
     validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype,
-                      engine, lora, palette, init_image, reference_image, cuda_graph=cuda_graph, compile=compile)
+                      engine, lora, palette, init_image, reference_image, cuda_graph=cuda_graph, compile=compile, control=control)
     device = resolve_device(device)
     backend = make_backend(checkpoint, device, lora, lora_strength, cuda_graph, engine, compile)
+    palette = attach_control(backend, control, palette)
     steps, sampler = resolve_sampling(backend, steps, sampler, scheduler, settings)
     if batch < 1:
         raise ValueError("batch must be positive")
@@ -1045,6 +1050,14 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
     return images if batch > 1 else images[0]
 
 
+def attach_control(backend, control, palette=None):
+    """Put a ControlNet (solstice_control.make_control, or None) on a backend -> the hook for sample(palette=...)."""
+    if control is None:
+        return palette
+    import solstice_control
+    return solstice_control.attach(backend, control, palette)
+
+
 def make_backend(checkpoint, device, lora=None, lora_strength=1.0, cuda_graph=False, engine=None, compile=None):
     """The backend generate() and generate_many() sample with: ONNX Runtime for .onnx, else PyTorch (with Flare,
     CUDA graphs or torch.compile when asked)."""
@@ -1063,22 +1076,25 @@ def make_backend(checkpoint, device, lora=None, lora_strength=1.0, cuda_graph=Fa
 
 def iter_generate_many(prompts, checkpoint=None, seed=0, per_prompt=1, pack=32, steps=None, guidance=4.0, device="auto",
                        text_encoder=None, sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None,
-                       cuda_graph=False, palette=None, engine=None, compile=None, settings=None, scheduler="uniform"):
+                       cuda_graph=False, palette=None, engine=None, compile=None, settings=None, scheduler="uniform",
+                       control=None):
     """Many prompts, drawn `pack` sprites per pass: yields (index, prompt, seed, image) in prompt order, a pass at
     a time. Each prompt gets `per_prompt` sprites, seeds seed..seed+per_prompt-1, and each sprite is the one
     generate(prompt, seed=s) draws, up to batched rounding (a few pixels in bf16). The model and text encoder load
     once; prompts are encoded a pass at a time. With CUDA graphs, compile or Flare the last pass is padded to
     `pack` rows, so every pass has one shape (no extra capture or compile). settings: a dict to receive the steps
-    and sampling options actually used, filled before the first sprite is yielded."""
+    and sampling options actually used, filled before the first sprite is yielded. control: as in generate(), one for
+    all sprites."""
     prompts = [p for p in prompts]
     if not prompts:
         return
     if pack < 1 or per_prompt < 1:
         raise ValueError("pack and per_prompt must be positive")
     validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype,
-                      engine, lora, palette, cuda_graph=cuda_graph, compile=compile)
+                      engine, lora, palette, cuda_graph=cuda_graph, compile=compile, control=control)
     device = resolve_device(device)
     backend = make_backend(checkpoint, device, lora, lora_strength, cuda_graph, engine, compile)
+    palette = attach_control(backend, control, palette)
     steps, sampler = resolve_sampling(backend, steps, sampler, scheduler, settings)
     encoder = TextEncoder(text_encoder or DEFAULT_TEXT_ENCODER, device, text_encoder_dtype)
     jobs = [(i, p, seed + k) for i, p in enumerate(prompts) for k in range(per_prompt)]
@@ -1142,6 +1158,17 @@ HASH_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / 
 _RELEASE_DIR = re.compile(r"^[a-z]+\d+-\d{4}")   # d62-1224, l62-1204, s80-1201-100k, ...
 _LORA_TAG_NAME = re.compile(r"^[a-zA-Z0-9_.-]+$")  # what Civitai's <lora:name:weight> pattern accepts
 _HASH_MEMO = {}   # (absolute path, size, mtime_ns) -> SHA-256, for this process
+
+
+def control_from_args(args):
+    """The ControlNet of --control and its options, or None."""
+    if not args.control:
+        if any(v is not None for v in (args.control_image, args.control_mask, args.control_box, args.control_colours, args.control_strength)):
+            raise ValueError("the --control-... options need --control")
+        return None
+    import solstice_control
+    return solstice_control.make_control(args.control, args.control_image, args.control_mask, args.control_box,
+                                         args.control_colours, args.control_strength)
 
 
 def file_sha256(path, cache=HASH_CACHE):
@@ -1318,6 +1345,8 @@ def cli_parameters(args, settings, prompt, seed, extra=()):
         extra.append(("Source prompt", args.source_prompt))
     if getattr(args, "palette", None):
         extra.append(("Palette", f"{args.palette} ({args.palette_mode})"))
+    if getattr(args, "control_spec", None) is not None:
+        extra.append(("ControlNet", f"{args.control_spec.kind} {args.control_spec.strength:g}"))
     return a1111_parameters(
         prompt, steps=settings["steps"], sampler=settings["sampler"], guidance=args.guidance, seed=seed,
         checkpoint=args.checkpoint, loras=[(args.lora, args.lora_strength)] if args.lora else [],
@@ -1383,6 +1412,20 @@ def main():
                         help="feed this picture as the self-conditioning input while t >= "
                              "--reference-until, a hint the model refines (works with or without --init-image)")
     parser.add_argument("--reference-until", type=float, default=0.5)
+    parser.add_argument("--control", type=Path,
+                        help="a ControlNet file from https://huggingface.co/ThalisAI/solstice-62m-controlnet: inpaint, edge, "
+                             "depth, segmentation, scribble, pose or palette (see solstice_control.py)")
+    parser.add_argument("--control-image", type=Path,
+                        help="the 32x32 sprite, with a transparent background, that the net follows or repaints; for a "
+                             "palette net, a sprite to take the colours from")
+    parser.add_argument("--control-mask", type=Path,
+                        help="inpaint: a 32x32 picture, white where the sprite is redrawn; the rest stays as it is")
+    parser.add_argument("--control-box", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
+                        help="inpaint: redraw this box instead of a mask, in pixels")
+    parser.add_argument("--control-colours", help="palette: 4 to 16 colours, a preset or \"#rrggbb,#rrggbb,...\"")
+    parser.add_argument("--control-strength", type=float,
+                        help="default: the one recommended for the kind of net (0.6 for inpaint, edge and depth, 1.2 for "
+                             "segmentation, scribble and palette, 1.0 for pose)")
     parser.add_argument("--tileset", nargs=2, metavar=("FIRST", "SECOND"),
                         help="draw a 16-tile Wang tileset with the Solstice Tileset LoRA (pass it with --lora): FIRST "
                              "fills the corners set in each tile's number, SECOND the rest; --output is a folder "
@@ -1428,9 +1471,12 @@ def main():
     if args.source_prompt is not None and not 0 < args.strength <= 1:
         parser.error("inversion needs --strength in (0, 1]")
     try:
+        args.control_spec = control_from_args(args)
+        if args.control_spec and args.tileset:
+            raise ValueError("--tileset does not take a ControlNet")
         validate_sampling(args.checkpoint, args.steps, args.sampler, args.scheduler, args.guidance, args.text_encoder,
                           args.text_encoder_dtype, args.engine, args.lora, args.palette, args.init_image,
-                          args.reference_image, args.tileset, args.cuda_graph, args.compile)
+                          args.reference_image, args.tileset, args.cuda_graph, args.compile, args.control_spec)
         args.checkpoint = solstice_hub.checkpoint(args.checkpoint)
     except (ValueError, OSError) as e:
         parser.error(str(e))
@@ -1461,7 +1507,7 @@ def main():
                      args.palette_max_colors, args.palette_outline, args.palette_dither, args.palette_match)
         if args.palette else None,
         args.init_image, args.strength, args.reference_image, args.reference_until, args.engine, args.compile,
-        settings=settings, source_prompt=args.source_prompt, scheduler=args.scheduler,
+        settings=settings, source_prompt=args.source_prompt, scheduler=args.scheduler, control=args.control_spec,
     )
     if args.batch == 1:
         save_image(images, args.output, cli_parameters(args, settings, args.prompt, args.seed))
@@ -1498,7 +1544,8 @@ def main_many(args, parser):
                 guidance=args.guidance, device=args.device, text_encoder=args.text_encoder, sampler=args.sampler,
                 lora=args.lora, lora_strength=args.lora_strength, text_encoder_dtype=args.text_encoder_dtype,
                 cuda_graph=args.cuda_graph, palette=palette, engine=args.engine, compile=args.compile,
-                settings=settings, scheduler=getattr(args, "scheduler", "uniform")):
+                settings=settings, scheduler=getattr(args, "scheduler", "uniform"),
+                control=getattr(args, "control_spec", None)):
             name = f"{i + 1:0{width}d}-{_slug(prompt)}-{seed}.png"
             save_image(image, args.output / name, cli_parameters(args, settings, prompt, seed))
             index.write(json.dumps({"prompt": prompt, "seed": seed, "file": name}) + "\n")

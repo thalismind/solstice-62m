@@ -6,7 +6,7 @@ The detail behind the [model card](https://huggingface.co/ThalisAI/solstice-62m-
 
 | Page | What it covers |
 |---|---|
-| [Using generate.py](usage.md) | Every `generate.py` option; text encoders; generation settings saved in each PNG; picture and doodle to sprite; palette lock; Sieve redraws; the fp32, bf16 and fp8 Safetensors files; ONNX inputs and variants; loading LoRAs; tilesets; the [diffusers](usage.md#using-diffusers) pipeline |
+| [Using generate.py](usage.md) | Every `generate.py` option; text encoders; generation settings saved in each PNG; picture and doodle to sprite; palette lock; ControlNet; Sieve redraws; the fp32, bf16 and fp8 Safetensors files; ONNX inputs and variants; loading LoRAs; tilesets; the [diffusers](usage.md#using-diffusers) pipeline |
 | [Prompting guide](prompting.md) | The caption pattern the model was trained on; colour words; views and facing directions; counts, poses and expressions; prompt weights |
 | [Gallery](gallery.md) | The 144-sprite gallery, the 36 fantasy subjects of the earlier releases with their prompts, and the same prompts on the beta |
 | [Speed](speed.md) | Timings for every 1.0 model in PyTorch and ONNX; the Flare engine; many prompts at once on NVIDIA, AMD and the CPU; `--compile`; the whole chain with each text encoder; text encoder memory |

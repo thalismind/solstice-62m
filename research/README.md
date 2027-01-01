@@ -8,7 +8,7 @@ Teaching the model or a LoRA something new.
 
 | Project | Question | Result |
 |---|---|---|
-| [Semantic Residual Transfer](semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
+| [Semantic Residual Transfer](semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background. On eight styles without a LoRA it adds a look of its own, but stronger guidance gives the asked style more often |
 | [Looped LoRAs](looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
 | [Finding wrong captions by loss](finding-wrong-captions-by-loss) | Can the model itself tell which captions in a training set are wrong? | A caption from another picture, nearly always, before any training. One wrong detail, only some of the time; more with a LoRA trained on the style. Tested on sprites the model drew itself. In the trainer as `--score-images` |
 | [Hard example mining with adaptive repeats](adaptive-repeats) | Does a LoRA get better if the images it learns worst are shown more often? | Not in our test (one character, two seeds). By highest loss, the weak group ended 3% worse on unseen sprites; by loss for its detail, nothing changed. In the trainer as `--adaptive-repeats`, off by default |

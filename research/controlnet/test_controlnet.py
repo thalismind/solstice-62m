@@ -1,0 +1,308 @@
+"""research/controlnet on the CPU with a toy model: an untrained branch changes nothing at all, the maps are what
+maps.py says and mirror with their sprites, training moves only the branch, and files load on Regular and Turbo. No downloads, no GPU.
+
+    python -m pytest research/controlnet/test_controlnet.py -q
+"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/controlnet"), str(ROOT / "research/factorized-diffusion")]
+import controlnet as C  # noqa: E402
+import draw_controlnet as D  # noqa: E402
+import maps as M  # noqa: E402
+import train_controlnet as R  # noqa: E402
+from model import SolsticeGenerator  # noqa: E402
+from test_factorized_diffusion import Backend, Encoder, sprite  # noqa: E402
+from test_train_lora_slider import TOY, FakeTexts, sprite_folder, toy_inputs, toy_model  # noqa: E402
+
+T = R.T
+
+
+def run(model, inputs, **more):
+    with torch.no_grad():
+        return model(*inputs[:5], sc=inputs[5], **more)
+
+
+def fill(control):
+    """Stand in for training: the zero convolutions get values."""
+    with torch.no_grad():
+        for name, p in control.branch.named_parameters():
+            if name.startswith(("link_", "read_map.2")):
+                p.normal_(0, 0.1)
+
+
+def maps(rows):
+    return M.edge(torch.cat([sprite((0.5, 0, 0), (8 - i, 24 - i)) for i in range(rows)]))
+
+
+def test_untrained_branch_is_exactly_the_base_model():
+    plain, model, inputs = toy_model(), toy_model(), toy_inputs()
+    want = run(plain, inputs)
+    control = C.attach(model)
+    assert torch.equal(run(model, inputs), want)          # no map
+    control.map = maps(3)
+    assert torch.equal(run(model, inputs), want)          # a map, zero convolutions still at zero
+    assert control.branch.stem_conv.weight is not model.stem_conv.weight
+    fill(control)
+    assert (run(model, inputs) - want).abs().max() > 1e-3
+    control.strength = 0.0
+    assert torch.equal(run(model, inputs), want)
+    control.strength = 1.0
+    control.remove()
+    assert torch.equal(run(model, inputs), want)
+
+
+def test_each_link_reaches_the_output():
+    model, inputs = toy_model(), toy_inputs()
+    want, control = run(model, inputs), C.attach(model)
+    control.map = maps(3)
+    for name in ("link_32", "link_16", "link_8"):
+        link = getattr(control.branch, name)
+        torch.nn.init.normal_(link.weight, 0, 0.1)
+        assert (run(model, inputs) - want).abs().max() > 1e-4, name
+        torch.nn.init.zeros_(link.weight)
+
+
+def test_branch_follows_the_models_own_encoder():
+    """With an all-zero map reading, the copy computes the features the model itself hands to its decoder."""
+    model, inputs, seen = toy_model(), toy_inputs(), {}
+    model.fuse_16.register_forward_pre_hook(lambda m, a: seen.update(s16=a[0][:, model.outer_dim:]))
+    model.fuse_32.register_forward_pre_hook(lambda m, a: seen.update(s32=a[0][:, model.stem_conv.out_channels:]))
+    run(model, inputs)
+    branch = C.Branch(model)
+    for link in (branch.link_32, branch.link_16):
+        torch.nn.init.dirac_(link.weight)
+    with torch.no_grad():
+        f32, f16, _ = branch(maps(3), *inputs[:5], sc=inputs[5])
+    torch.testing.assert_close(f32, seen["s32"])
+    torch.testing.assert_close(f16, seen["s16"])
+
+
+def test_edge():
+    x = sprite((0, 0, 0), (8, 24))
+    lines, inside, _ = M.edge(x)[0]
+    assert inside.sum() == 16 * 16 and lines.sum() == 16 * 4 - 4   # one dark outline, one colour inside it: no inner lines
+    x[:, 3, 14:18, 14:18] = -1                                     # a hole has an edge of its own, without corners
+    assert M.edge(x)[0, 0].sum() == 60 + 16
+    assert M.edge(torch.ones(1, 4, 32, 32))[0, 0].sum() == 32 * 4 - 4   # a shape is closed at the canvas border
+    y = sprite((0.5, 0.5, 0.5), (8, 24))
+    y[:, :3, 9:23, 16:23] = -0.5                                   # two halves: the darker side of the seam
+    lines = M.edge(y)[0, 0]
+    assert lines[9:23, 16].sum() == 14 and lines[9:23, 15].sum() == 0 and lines.sum() == 60 + 14
+    assert C.overlap(x, M.shape(x)).item() == 1
+
+
+def test_scribble():
+    x = torch.cat([sprite((0.5, 0, 0), (4, 28))] * 8)
+    still = M.scribble(x)
+    assert torch.equal(still[:, 0], M.edge(x)[:, 0]) and not still[:, 1:].any()
+    drawn = M.scribble(x, torch.Generator().manual_seed(0))
+    assert not torch.equal(drawn[0], drawn[1]) and 0.5 < drawn.sum() / still.sum() < 1.3
+    far = torch.nn.functional.max_pool2d(still[:, :1], 7, 1, 3)
+    assert (drawn[:, :1] * (1 - far)).sum() == 0                   # never far from the real line
+    lines = torch.zeros(1, 1, 32, 32)
+    lines[0, 0, 5, 3:7], lines[0, 0, 20, 3:12] = 1, 1
+    assert M.long_lines(lines)[0, 0].sum(1).nonzero().flatten().tolist() == [20]
+
+
+def stored(tmp_path, kind, names, data):
+    torch.manual_seed(0)
+    M.np.savez(tmp_path / f"{kind}.npz", kind=kind, names=M.np.array(names), maps=data, scores=M.np.zeros(0))
+    return str(tmp_path / f"{kind}.npz")
+
+
+def pose(shift=0.0):
+    at = dict(head=(0, 6), nose=(1, 7), neck=(0, 10), shoulder=(3, 11), elbow=(6, 14), hand=(9, 18), hip=(2, 19), knee=(3, 24), foot=(3, 29))
+    j = torch.ones(15, 3)
+    for k, name in enumerate(M.JOINTS):
+        x, j[k, 1] = at[name.split("_")[-1]]
+        j[k, 0] = 16 + shift + x * (-1 if name.startswith("r_") else 1)
+    return j
+
+
+def test_stored_maps_mirror_with_their_sprites(tmp_path):
+    x = torch.cat([sprite((0.5, 0, 0), (8 - i, 24)) for i in range(2)])
+    flip = torch.tensor([False, True])
+    mirrored = torch.stack([x[0], x[1].flip(-1)])
+    data = M.np.random.default_rng(0).integers(1, 255, (2, 32, 32), M.np.uint8)
+    for kind in ("depth", "segmentation"):
+        source = M.Maps(kind, stored(tmp_path, kind, ["b", "a"], data), ["a", "b"])
+        plain, turned = source.get(x, torch.arange(2)), source.get(mirrored, torch.arange(2), flip)
+        assert torch.equal(turned[0], plain[0]) and torch.equal(turned[1], plain[1].flip(-1)) and not torch.equal(plain[0], plain[1])
+    poses = torch.stack([pose(2), pose(-1)]).numpy()
+    source = M.Maps("pose", stored(tmp_path, "pose", ["a", "b"], poses), ["a", "missing", "b"])
+    assert source.missing == [1]
+    plain, turned = source.get(x, torch.tensor([0, 2])), source.get(mirrored, torch.tensor([0, 2]), flip)
+    assert torch.equal(turned[0], plain[0])
+    assert torch.equal(turned[1].amax(0) > 0, plain[1].flip(-1).amax(0) > 0)        # the figure is turned around
+    assert not torch.allclose(turned[1], plain[1].flip(-1))                         # and its right arm is now its left
+    with pytest.raises(SystemExit, match="--maps"):
+        M.Maps("depth")
+    with pytest.raises(SystemExit, match="holds pose maps"):
+        M.Maps("depth", str(tmp_path / "pose.npz"))
+
+
+def test_pose_figure():
+    j = pose()[None]
+    whole = M.draw_pose(j)
+    right = whole[0, :, :, :14].sum((1, 2))
+    assert right[0] > right[2] and whole[0, 2, :, 18:].sum() > whole[0, 0, :, 18:].sum()   # right is red, left is blue
+    k = M.JOINTS.index("r_hand")
+    j[0, k, 2] = 0.5
+    hidden = M.draw_pose(j)
+    j[0, k, 2] = 0
+    gone = M.draw_pose(j)
+    assert whole.sum() > hidden.sum() > gone.sum()
+
+
+def test_region_colours():
+    regions = torch.zeros(2, 32, 32, dtype=torch.uint8)
+    regions[:, 8:24, 8:24], regions[:, 10:14, 10:14] = 1, 2
+    same = M.region_colours(regions)
+    assert torch.equal(same[0], same[1]) and not same[0, :, 0, 0].any()
+    drawn = M.region_colours(regions, torch.Generator().manual_seed(1))
+    assert not torch.equal(drawn[0], drawn[1])
+    assert all(len(torch.unique(v.flatten(1), dim=1)[0]) == 3 for v in drawn)
+
+
+def test_guidance_doubles_the_maps():
+    model, inputs = toy_model(), toy_inputs()
+    control = C.attach(model)
+    fill(control)
+    control.map = maps(3)
+    want = run(model, inputs)
+    twice = [torch.cat([v, v]) for v in inputs]
+    torch.testing.assert_close(run(model, twice), torch.cat([want, want]), atol=1e-5, rtol=1e-4)
+    control.map = maps(2)
+    with pytest.raises(ValueError, match="2 maps for a batch of 3"):
+        run(model, inputs)
+
+
+@pytest.fixture
+def toys(tmp_path, monkeypatch):
+    sprite_folder(tmp_path / "data", 12, 1.0)
+    monkeypatch.setattr(T, "Texts", FakeTexts)
+    monkeypatch.setattr(T, "load_teacher", lambda device, *_: toy_model().to(device).requires_grad_(False))
+    return tmp_path
+
+
+def options(toys, *more):
+    return ["--kind", "edge", "--data", str(toys / "data"), "--out", str(toys / "run"), "--steps", "6", "--batch", "4", "--warmup", "2",
+            "--val-frac", "0.25", "--eval-every", "3", "--lr", "1e-2", "--device", "cpu", "--model", "d62-1224", *more]
+
+
+def test_training_saving_and_loading(toys, monkeypatch):
+    config = T.G.CONFIG
+    frozen = {}
+
+    def teacher(device, *_):
+        frozen["model"] = toy_model().requires_grad_(False)
+        return frozen["model"]
+    monkeypatch.setattr(T, "load_teacher", teacher)
+    monkeypatch.setattr(T.G, "teacher_sampling", lambda c: (2, "heun"))
+    R.main(options(toys, "--draw", "2"))
+    log = [json.loads(line) for line in open(toys / "run/log.jsonl")]
+    evals = [r for r in log if "val" in r]
+    assert [r["step"] for r in evals] == [0, 3, 6] and evals[0]["val"] == evals[0]["base"] != evals[-1]["val"]
+    assert all("overlap" in r for r in evals) and (toys / "run/held_000006.png").exists()
+    fresh = toy_model()
+    hooked = frozen["model"].state_dict()
+    assert all(torch.equal(v, hooked[k]) for k, v in fresh.state_dict().items())   # the base model did not move
+    assert T.train.__module__ == "train_lora" and config is not None
+
+    plain = run(toy_model(), toy_inputs())
+    model = toy_model()
+    control = C.load(model, toys / "run/control.safetensors")
+    assert control.branch.link_32.weight.abs().max() > 0 and control.branch.read_map[2].weight.abs().max() > 0
+    assert torch.equal(run(model, toy_inputs()), plain)
+    control.map = maps(3)
+    trained = run(model, toy_inputs())
+    assert not torch.equal(trained, plain)
+
+    # Turbo has a guidance input on top; the same file loads there, and the branch leaves it out
+    turbo = SolsticeGenerator(**dict(TOY["constructor"], guidance=True)).eval()
+    turbo.load_state_dict(toy_model().state_dict(), strict=False)
+    C.load(turbo, toys / "run/control.safetensors").map = maps(3)
+    torch.testing.assert_close(run(turbo, toy_inputs(), w=torch.full((3,), 4.0)), trained)
+
+
+def test_held_ids_and_refused_options(toys):
+    names = sorted(p.name for p in (toys / "data").glob("*.png"))[:2]
+    (toys / "held.txt").write_text("\n".join(names))
+    R.main(options(toys, "--draw", "0", "--held-ids", str(toys / "held.txt")))
+    for more in (["--patience", "2"], ["--prior-frac", "0.5"]):
+        with pytest.raises(SystemExit, match=more[0]):
+            R.main(options(toys, *more))
+
+
+@pytest.mark.parametrize("kind", M.KINDS)
+def test_every_kind_trains(toys, kind):
+    names, more = sorted(p.name for p in (toys / "data").glob("*.png")), []
+    if kind in M.STORED:
+        data = torch.stack([pose()] * 11).numpy() if kind == "pose" else M.np.ones((11, 32, 32), M.np.uint8)
+        more = ["--maps", stored(toys, kind, names[1:], data)]      # one sprite has no map: it is left out
+    R.main([*options(toys, "--draw", "0"), "--kind", kind, *more])
+    control = C.load(toy_model(), toys / "run/control.safetensors")
+    assert control.kind == kind and control.branch.link_16.weight.abs().max() > 0
+
+
+def test_pausing_and_resuming_changes_nothing(toys, monkeypatch, capsys):
+    import os
+    import signal
+    R.main(options(toys, "--draw", "0"))
+    whole = C.load(toy_model(), toys / "run/control.safetensors").branch.state_dict()
+    (toys / "run/control.safetensors").unlink()
+    real, calls = T.lr_factor, []
+
+    def factor(step, *more):
+        calls.append(step)
+        if step == 4:
+            os.kill(os.getpid(), signal.SIGTERM)
+        return real(step, *more)
+    monkeypatch.setattr(T, "lr_factor", factor)
+    R.main(options(toys, "--draw", "0"))
+    assert calls == [1, 2, 3, 4] and not (toys / "run/control.safetensors").exists()
+    assert "paused after step 4" in capsys.readouterr().out
+    R.main(options(toys, "--draw", "0", "--resume"))
+    assert calls == [1, 2, 3, 4, 5, 6]
+    again = C.load(toy_model(), toys / "run/control.safetensors").branch.state_dict()
+    assert all(torch.equal(v, again[k]) for k, v in whole.items())
+
+
+def test_compiled_training_is_the_same(toys, monkeypatch):
+    real = torch.compile
+    monkeypatch.setattr(torch, "compile", lambda m, mode=None: real(m, backend="aot_eager"))   # no C compiler needed
+    saved = []
+    for how in ("off", "default"):
+        R.main([*options(toys, "--draw", "0"), "--compile", how, "--lr", "1e-3"])
+        saved.append(C.load(toy_model(), toys / "run/control.safetensors").branch.state_dict())
+    start = C.attach(toy_model()).branch.state_dict()
+    assert all(torch.allclose(v, saved[1][k], atol=1e-5) for k, v in saved[0].items())
+    assert saved[1]["link_16.weight"].abs().max() > 0 and not torch.equal(saved[1]["stem_conv.weight"], start["stem_conv.weight"])
+
+
+def test_coco_points_become_joints():
+    import estimate as E
+    k = M.np.arange(34, dtype=M.np.float32).reshape(17, 2)
+    k[:, 1] = 10
+    j = E.coco_joints(k)
+    assert j[M.JOINTS.index("r_hand"), 0] == k[10, 0] and j[M.JOINTS.index("l_knee"), 0] == k[13, 0]
+    assert j[M.JOINTS.index("neck"), 0] == 11 and j[M.JOINTS.index("l_foot"), 1] == pytest.approx(10.7)
+
+
+def test_draw(tmp_path, monkeypatch):
+    model = toy_model()
+    C.save(C.attach(model), tmp_path / "c.safetensors", {"kind": "edge"})
+    monkeypatch.setattr(D.G, "TorchBackend", Backend)
+    monkeypatch.setattr(D.G, "TextEncoder", Encoder)
+    source = tmp_path / "s.png"
+    D.G.to_images(sprite((0.5, 0, 0)))[0].save(source)
+    rows = D.main(["--control", str(tmp_path / "c.safetensors"), "--source", str(source), "--prompt", "owl", "--seeds", "2",
+                   "--out", str(tmp_path / "o.png"), "--device", "cpu"])
+    assert torch.equal(rows["plain prompt"], rows["ControlNet"]) and not torch.equal(rows["plain prompt"], rows["fixed guide"])
+    assert (tmp_path / "o.png").exists()

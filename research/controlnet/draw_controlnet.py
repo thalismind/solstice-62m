@@ -1,0 +1,91 @@
+"""Draw a prompt after a map: the plain prompt, the fixed guide and the trained branch, with the same seeds.
+
+    python research/controlnet/draw_controlnet.py --control control.safetensors --source sprite.png \
+        --prompt "blue knight, front view" --out knight.png
+
+The source is a 32x32 PNG with a transparent background. The branch gets the kind of map it was trained on, made from the
+source (depth, segmentation and pose download their estimator); the fixed guide gets the source's filled shape. Rows: the
+source, its map, the plain prompt, the fixed guide, the trained branch. Columns are seeds.
+"""
+import argparse
+import sys
+from pathlib import Path
+
+import controlnet as C
+import maps as M
+import numpy as np
+import torch
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "factorized-diffusion"))
+import generate as G  # noqa: E402
+from guides import Hold, retexture  # noqa: E402
+
+
+@torch.inference_mode()
+def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=0, steps=None, strength=1.0):
+    """{label: sprites}. The guide is the Structure Guide's silhouette alone (dark=0): it copies none of the source's colours."""
+    condition, empty = encoder.encode_many([prompt])
+    rows = {"source": source.expand(seeds, -1, -1, -1)}
+    for label in ("plain prompt", "fixed guide", "ControlNet"):
+        control.map, control.strength = (drawn_map if label == "ControlNet" else None), strength
+        guide = Hold(lambda x, s: retexture(x, s, dark=0), rows["source"]) if label == "fixed guide" else None
+        rows[label] = G.sample(backend, condition, empty, steps or backend.steps, 4.0, seed, backend.sampler, seeds, palette=guide)
+    control.map = None
+    return rows
+
+
+def map_of(kind, image, source):
+    """The source's map of this kind, [1, 3, 32, 32]."""
+    if kind == "edge":
+        return M.edge(source)
+    if kind == "scribble":
+        return M.scribble(source)
+    import estimate as E
+    run = {"depth": E.Depth, "segmentation": E.Segmentation, "pose": E.Pose}[kind](E.MODELS[kind], source.device)
+    found = run(np.asarray(image.convert("RGBA")))
+    if kind == "pose":
+        return M.draw_pose(torch.from_numpy(found[0])[None]).to(source)
+    found = torch.from_numpy(found)[None]
+    if kind == "segmentation":
+        return M.region_colours(found).to(source)
+    return torch.cat([found[:, None].to(source) / 255, M.shape(source), torch.zeros_like(source[:, :1])], 1)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--control", type=Path, required=True, help="a file written by train_controlnet.py")
+    p.add_argument("--source", type=Path, required=True)
+    p.add_argument("--prompt", required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--strength", type=float, default=1.0)
+    p.add_argument("--seeds", type=int, default=4)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--checkpoint", default=G.solstice_hub.DEFAULT_CHECKPOINT)
+    p.add_argument("--text-encoder", default="prism-60m")
+    p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    a = p.parse_args(argv)
+    device = G.resolve_device(a.device)
+    with Image.open(a.source) as image:
+        if image.size != (32, 32):
+            p.error(f"--source must be 32x32 pixels, not {image.width}x{image.height}")
+        source, image = G.init_from_image(image).to(device), image.copy()
+    if not (source[:, 3] < 0).any():
+        p.error("--source needs a transparent background")
+    backend = G.TorchBackend(G.solstice_hub.checkpoint(a.checkpoint), device)
+    control = C.load(backend.model, a.control)
+    with torch.inference_mode():
+        drawn_map = map_of(control.kind, image, source)
+    rows = compare(backend, G.TextEncoder(a.text_encoder, device), control, a.prompt, source, drawn_map, a.seeds, a.seed,
+                   strength=a.strength)
+    for label, x in list(rows.items())[1:]:
+        print(f"{label:14s} outline overlap {C.overlap(x, M.shape(source)).mean():.2f}")
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    pictures = list(rows.values())
+    C.sheet([pictures[0], drawn_map.expand(a.seeds, -1, -1, -1), *pictures[1:]]).save(a.out)
+    print("saved", a.out)
+    return rows
+
+
+if __name__ == "__main__":
+    main()

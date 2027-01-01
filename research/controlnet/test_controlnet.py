@@ -572,3 +572,21 @@ def test_generate_py_uses_the_same_maps_and_net():
         theirs.map = control.map
         assert torch.equal(run(model, inputs), ours)
         assert not torch.equal(ours, plain)
+
+
+def test_published_input_scores_give_the_published_tables():
+    found = {(task, run): I.results(task, about["requests"], scores) for task in ("inpaint", "palette")
+             for run in ("turbo", "regular") for about, scores in [I.published(task, run)]}
+    assert {k: v[1] for k, v in found.items()} == {("inpaint", "turbo"): "joins better, no clear cost", ("inpaint", "regular"): "not better",
+                                                   ("palette", "turbo"): "not better", ("palette", "regular"): "not better"}
+    show = lambda task, run, what, by, digits, names: [round(by * found[task, run][0][n][what][0], digits) for n in names]
+    methods = ("net-1", "net-2", "repaint", "held")
+    assert show("inpaint", "turbo", "success", 100, 1, (*methods, "prompt")) == [89.2, 89.1, 88.7, 84.9, 93.5]
+    assert show("inpaint", "turbo", "join", 1, 1, (*methods, "source")) == [48.4, 48.9, 50.7, 52.4, 43.1]
+    assert show("inpaint", "regular", "success", 100, 1, (*methods, "prompt")) == [94.2, 93.8, 91.1, 93.8, 93.8]
+    assert show("inpaint", "regular", "join", 1, 1, (*methods, "source")) == [47.9, 48.2, 49.1, 50.1, 43.5]
+    assert show("palette", "turbo", "distance", 1, 3, ("prompt", "net-1", "net-2", "named", "lock")) == [0.105, 0.094, 0.095, 0.075, 0]
+    assert show("palette", "turbo", "subject", 100, 1, ("prompt", "net-1", "net-2", "named", "lock")) == [99.7, 99.2, 99.5, 98.4, 98.7]
+    for task, strength in (("inpaint", 0.6), ("palette", 1.2)):
+        about, scores = I.published(task, "tuning")
+        assert I.best_strength(task, about["requests"], scores, about["strengths"]) == strength

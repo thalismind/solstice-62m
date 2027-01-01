@@ -123,8 +123,10 @@ By automatic checks. These are the strict ones; the section above says what the 
 ### Check the numbers
 
 ```sh
-# the tables above, with every interval, from our scores (seconds, on a CPU)
+# the tables above, and those of inpaint and palette below, with every interval, from our scores (seconds, on a CPU)
 python research/controlnet/evaluate_controlnet.py table
+python research/controlnet/evaluate_inputs.py table inpaint
+python research/controlnet/evaluate_inputs.py table palette
 
 # score our drawings again: first Turbo, then Regular
 python research/controlnet/evaluate_controlnet.py score --kind edge
@@ -135,11 +137,11 @@ python research/controlnet/evaluate_controlnet.py draw --control runs/edge/contr
 python research/controlnet/evaluate_controlnet.py score --kind edge --drawings my-test/turbo --out my-test.npz
 ```
 
-[`scores.npz`](scores.npz) has every score behind the tables, strict and tolerant. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
+[`scores.npz`](scores.npz) has every score behind the tables, strict and tolerant. [`scores-inputs.npz`](scores-inputs.npz) has those of inpaint and palette, on Turbo, on Regular and from the choice of the strength; their drawings aren't included. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
 
 The source sprites, the plain prompt and the guide can be redrawn from the public weights. So can one of the two trainings of each net: `edge-2`, `depth-1`, `segmentation-1` and `scribble-1` are [the published files](https://huggingface.co/ThalisAI/solstice-62m-controlnet). The other training's drawings can be scored again but not redrawn. A redraw isn't identical to the last bit: in ours, under 0.4% of the pixels changed by more than 8 of 255 levels.
 
-**Not tested yet:** pose. Its net is trained, but the test needs poses marked by hand. The strengths other than the chosen one have no published scores.
+**Not tested yet:** pose. Its net is trained, but the test needs poses marked by hand. For edge, depth, segmentation and scribble, the strengths other than the chosen one have no published scores.
 
 ## Use the trained nets
 
@@ -217,7 +219,7 @@ We gave 14 characters a new hat or a new item in the hand: 224 requests, 4 seeds
 
 Against the free method: success +3.1 points (0.0 to +6.7) and +2.7 (0.0 to +5.8), join -1.2 (-3.7 to +1.1) and -0.9 (-2.9 to +1.1). Putting the kept pixels back without a net did about as well.
 
-The test is `evaluate_inputs.py`.
+The test is [`evaluate_inputs.py`](evaluate_inputs.py). `table inpaint` prints these numbers from [our scores](#check-the-numbers).
 
 ## Palette
 
@@ -240,7 +242,9 @@ The test is `evaluate_inputs.py`.
 - **Distance:** from each opaque pixel to the nearest palette colour in OKLab, averaged.
 - **Map, 125 channels:** a 5×5×5 grid of colour space, the same at every pixel. Each colour is spread over the 8 grid points around it, so the order of the colours doesn't matter.
 - **Training:** the palette is 4 to 16 of the sprite's own colours, found by k-means. The held-out loss hardly moved: 0.1019 before, 0.1017 after, in both trainings.
+- **Regular, one seed:** the same picture. Distance 0.100 and 0.099 with the two nets, 0.075 with the colours named, 0.105 with the plain prompt.
 - **Strength:** 1.2 was the closest of 0.6 to 1.2 on 12 other subjects.
+- `evaluate_inputs.py table palette` prints these numbers from [our scores](#check-the-numbers).
 
 ```sh
 python generate.py --control controlnet/palette.safetensors --control-colours "#0b1d3a,#1f4e8c,#4f9bd9,#a9dcf5,#ffffff" \

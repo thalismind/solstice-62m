@@ -3,6 +3,7 @@
     python research/controlnet/evaluate_inputs.py draw inpaint --control inpaint-1.safetensors inpaint-2.safetensors --out my-test
     python research/controlnet/evaluate_inputs.py score inpaint my-test
     python research/controlnet/evaluate_inputs.py table inpaint my-test
+    python research/controlnet/evaluate_inputs.py table inpaint          # our own test, from scores-inputs.npz
 
 The same for palette. `draw --tuning` takes the subjects that the strength is chosen on, and several --strengths. The files
 are my-test.npz (drawings), my-test.json (what was asked) and my-test-scores.npz. `score` downloads SigLIP.
@@ -59,6 +60,8 @@ TUNING_PALETTES = {
     "sunset": ("#1b1030,#3d1e5c,#7a2f74,#b8407a,#e85d6c,#f98b5e,#fdb863,#fedc8c,#fff4cf,#2a4a7f,#5b8fc9,#a8d0ee", "in purple, pink, orange and blue"),
 }
 SPRITES = 64   # in one pass
+SCORES = Path(__file__).with_name("scores-inputs.npz")
+STRENGTHS = [0.6, 0.8, 1.0, 1.2]   # tried in our tuning
 
 
 def everyone(tuning):
@@ -326,24 +329,38 @@ def best_strength(task, asked, scores, strengths):
     return max(strengths, key=lambda s: (nets[s]["subject"][0], -abs(s - 1)))
 
 
+def published(task, run):
+    """Our scores of one run (turbo, regular, or tuning: the choice of the strength, on Turbo), and what was asked."""
+    found = {k.split("/", 2)[2]: v.astype(np.float32) for k, v in np.load(SCORES).items() if k.startswith(f"{run}/{task}/")}
+    tuning = run == "tuning"
+    return dict(task=task, tuning=tuning, strengths=STRENGTHS if tuning else [1.0], requests=requests(task, tuning)), found
+
+
 def table(a):
-    about, scores = json.loads(Path(f"{a.out}.json").read_text()), dict(np.load(f"{a.out}-scores.npz"))
+    if a.out:
+        return print_table(a.task, json.loads(Path(f"{a.out}.json").read_text()), dict(np.load(f"{a.out}-scores.npz")))
+    for run in ("turbo", "regular", "tuning"):
+        print(f"\n=== {run} ===")
+        print_table(a.task, *published(a.task, run))
+
+
+def print_table(task, about, scores):
     asked = about["requests"]
     parts = {"all": None}
-    if a.task == "inpaint":
+    if task == "inpaint":
         parts |= {"headwear": [r[4] == 0 for r in asked], "held items": [r[4] == 1 for r in asked]}
     elif not about["tuning"]:
         parts |= {"subjects with a fixed colour": [r[2] >= len(E.SUBJECTS) for r in asked]}
     for part, only in parts.items():
-        found, text = results(a.task, asked, scores, only)
-        print(f"\n{a.task}, {part}" + (f": {text}" if only is None else ""))
+        found, text = results(task, asked, scores, only)
+        print(f"\n{task}, {part}" + (f": {text}" if only is None and not about["tuning"] else ""))
         for name, entry in found.items():
             for what, (mean, low, high) in entry.items():
                 if not what.endswith("_gain"):
                     gain = entry.get(what + "_gain")
                     print(f"  {name:14s} {what:10s} {mean:8.3f} ({low:.3f} to {high:.3f})" + ("   minus free method {:+.3f} ({:+.3f} to {:+.3f})".format(*gain) if gain else ""))
     if len(about["strengths"]) > 1:
-        print("strength:", "%g" % best_strength(a.task, asked, scores, about["strengths"]))
+        print("strength:", "%g" % best_strength(task, asked, scores, about["strengths"]))
 
 
 def main(argv=None):
@@ -362,7 +379,7 @@ def main(argv=None):
     for name in ("score", "table"):
         s = sub.add_parser(name)
         s.add_argument("task", choices=("inpaint", "palette"))
-        s.add_argument("out", type=Path)
+        s.add_argument("out", type=Path, nargs="?" if name == "table" else None, help="without it, table prints our own test" if name == "table" else None)
     for q in sub.choices.values():
         q.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     a = p.parse_args(argv)

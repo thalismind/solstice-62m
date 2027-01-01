@@ -1,0 +1,200 @@
+{
+  "cases": [
+    {
+      "id": "00991",
+      "group": "part",
+      "source": "glass bottle with a brown cork stopper containing a green leafy sprig, front view",
+      "old": "green leafy sprig",
+      "new": "red flower",
+      "target": "glass bottle with a brown cork stopper containing a red flower, front view",
+      "preserve": "glass bottle and cork; reflections and outline",
+      "sha256": "d45caace6ba1113e8853ccf658633c62bec2afdff575262c74325fbdc2683bde",
+      "allowed_part": "Replace only the green sprig inside the glass with a red flower",
+      "keep": "Tall straight sides and stepped shoulders; pale right shoulder glare and blue grey left edge and flat foot; narrow neck with wide glass lip and chunky brown cork",
+      "source_mismatch": "None apparent",
+      "marks": {
+        "A": {
+          "solver": "heun",
+          "change": "yes",
+          "outside": "yes",
+          "notes": "Red bloom on green stem; glass contour and shoulder glare and cork retained"
+        },
+        "B": {
+          "solver": "fireflow",
+          "change": "yes",
+          "outside": "yes",
+          "notes": "Red flower inside; same glass edges and foot and neck reflections with slight tint shift"
+        },
+        "C": {
+          "solver": "euler",
+          "change": "yes",
+          "outside": "yes",
+          "notes": "Red flower with leaves; matched outline and lip and cork and right glint"
+        }
+      }
+    },
+    {
+      "id": "00340",
+      "group": "recolour",
+      "source": "cloisonne vase, a white enamel vase with a blue floral pattern and gold trim, front view",
+      "old": "blue floral pattern",
+      "new": "red floral pattern",
+      "target": "cloisonne vase, a white enamel vase with a red floral pattern and gold trim, front view",
+      "preserve": "pattern geometry; white enamel and gold trim",
+      "sha256": "a380f834bf70ab40f2ade579f23a898f8c1950d62b56060fad9efdf46a251cac",
+      "allowed_part": "Recolour blue floral motifs red only",
+      "keep": "Central pointed bloom with warm centre and mirrored side dots and curling lower branches; blue shoulder pattern geometry; white oval body and gold lip and foot and trim",
+      "source_mismatch": "Small motifs are abstract but visible",
+      "marks": {
+        "A": {
+          "solver": "heun",
+          "change": "yes",
+          "outside": "no",
+          "notes": "Red floral design; red bleeds onto top lip and shoulder scallops flatten"
+        },
+        "B": {
+          "solver": "fireflow",
+          "change": "yes",
+          "outside": "unclear",
+          "notes": "Red flowers with same overall layout; gold face of lip and foot remain but upper edge pales and small shoulder drops fade"
+        },
+        "C": {
+          "solver": "euler",
+          "change": "yes",
+          "outside": "no",
+          "notes": "Red flowers; red brown strip replaces gold across top lip and shoulder dots recede"
+        }
+      }
+    },
+    {
+      "id": "00629",
+      "group": "recolour",
+      "source": "ramen, a red bowl of noodles in broth with a dark seaweed sheet, a halved egg and green onion, three-quarter view",
+      "old": "red bowl",
+      "new": "blue bowl",
+      "target": "ramen, a blue bowl of noodles in broth with a dark seaweed sheet, a halved egg and green onion, three-quarter view",
+      "preserve": "bowl shape and rim; contents including egg and seaweed",
+      "sha256": "eb8b7747036696998e98dd580a768fba2a65f7c09bda43286cdabe8a603e3dc8",
+      "allowed_part": "Recolour red bowl surfaces blue only",
+      "keep": "Wide bowed silhouette and small flat foot; rim geometry and left glint; tan noodle strip and orange broth; pale egg shapes left and right with yellow centres and green middle garnish; dark upright sheet at back right",
+      "source_mismatch": "Noodles and garnish are schematic; two egg-like halves visible",
+      "marks": {
+        "A": {
+          "solver": "fireflow",
+          "change": "yes",
+          "outside": "no",
+          "notes": "Blue bowl; noodle strip expands down across front rim and seaweed brightens"
+        },
+        "B": {
+          "solver": "heun",
+          "change": "yes",
+          "outside": "unclear",
+          "notes": "Blue bowl; eggs and sheet and silhouette retained but thicker noodle row blurs front rim boundary"
+        },
+        "C": {
+          "solver": "euler",
+          "change": "yes",
+          "outside": "unclear",
+          "notes": "Blue bowl with muted purple rim; ingredients in place but front edge between noodles and bowl less distinct and slightly lower"
+        }
+      }
+    },
+    {
+      "id": "00384",
+      "group": "part",
+      "source": "brown wooden barrel with gold bands, filled with gold coins heaped on top, front view",
+      "old": "gold coins",
+      "new": "red apples",
+      "target": "brown wooden barrel with gold bands, filled with red apples heaped on top, front view",
+      "preserve": "barrel boards and bands; rim below the heap",
+      "sha256": "0dd36e6d1c244164fa5315490d854c3eaebb9174e92b640ba881f6ee82ac01d2",
+      "allowed_part": "Replace gold heap above barrel with heaped red apples",
+      "keep": "Thick brown front rim with dark notch beneath pile; bowed staves with dark left and lit right; two curved gold bands and narrow wooden base",
+      "source_mismatch": "Coins read as a stepped yellow gold pile rather than individually outlined discs",
+      "marks": {
+        "A": {
+          "solver": "fireflow",
+          "change": "yes",
+          "outside": "no",
+          "notes": "Heap of red apples; front wooden rim lost between fruit and upper band"
+        },
+        "B": {
+          "solver": "heun",
+          "change": "yes",
+          "outside": "no",
+          "notes": "Red apples piled up; front apple replaces rim and bends upper band downward"
+        },
+        "C": {
+          "solver": "euler",
+          "change": "yes",
+          "outside": "no",
+          "notes": "Heap of red apples; brown rim above gold band disappears under fruit"
+        }
+      }
+    }
+  ],
+  "forward_times": {
+    "euler": [
+      0.0,
+      0.1111111119389534,
+      0.2222222238779068,
+      0.3333333432674408,
+      0.4444444477558136,
+      0.5555555820465088,
+      0.6666666865348816,
+      0.7777777910232544,
+      0.8888888955116272,
+      1.0,
+      0.8888888955116272,
+      0.7777777910232544,
+      0.6666666865348816,
+      0.5555555820465088,
+      0.4444444477558136,
+      0.3333333432674408,
+      0.2222222238779068,
+      0.1111111119389534
+    ],
+    "heun": [
+      0.0,
+      0.20000000298023224,
+      0.20000000298023224,
+      0.4000000059604645,
+      0.4000000059604645,
+      0.6000000238418579,
+      0.6000000238418579,
+      0.800000011920929,
+      0.800000011920929,
+      1.0,
+      0.800000011920929,
+      0.800000011920929,
+      0.6000000238418579,
+      0.6000000238418579,
+      0.4000000059604645,
+      0.4000000059604645,
+      0.20000000298023224,
+      0.20000000298023224
+    ],
+    "fireflow": [
+      0.0,
+      0.0625,
+      0.1875,
+      0.3125,
+      0.4375,
+      0.5625,
+      0.6875,
+      0.8125,
+      0.9375,
+      1.0,
+      0.9375,
+      0.8125,
+      0.6875,
+      0.5625,
+      0.4375,
+      0.3125,
+      0.1875,
+      0.0625
+    ]
+  },
+  "native_rgba_sha256": "777898e2ea42c7e6fee176561e5a60f693f496309957dddc4f48b1151ca79f29",
+  "blind_rgb_sha256": "a38279fe03e1f51edad8c91637ea0e17197a4f21769d9d8eaeff8e2431e14215"
+}

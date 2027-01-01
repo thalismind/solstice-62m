@@ -4,6 +4,8 @@
 
 **Stage: inference.** Can FireFlow bring a sprite closer to its original colours than Euler or Heun for the same number of model calls? **Short answer: yes on the one potion we checked.** All three kept exactly the same silhouette. None recovered the colours exactly.
 
+For a change of prompt rather than a round trip, see [FireFlow: edit locality](edit-locality.md).
+
 FireFlow is an experimental option in [generate.py](../../generate.py) ([CLI instructions](../../docs/usage.md#fireflow-and-inversion-experimental)) and in the [ComfyUI Pixel Art Sampler and Pixel Art Edit](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#fireflow) as `pixel_art_fireflow`. For a plain round trip in Pixel Art Edit, use `rf_inversion` with `gamma` and `eta` both at 0.
 
 ![A red potion bottle with a loop and a gold star, followed by the FireFlow, Euler and Heun reconstructions](sheet.png)

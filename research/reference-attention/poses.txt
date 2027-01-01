@@ -1,0 +1,13 @@
+# The pose and colour test, seeds 0 to 3: the prompt of the reference | the prompt of the new sprite
+knight in blue steel plate armour with a visored helmet, holding a sword | knight in blue steel plate armour with a visored helmet, holding a sword, facing left
+knight in blue steel plate armour with a visored helmet, holding a sword | knight in blue steel plate armour with a visored helmet, holding a sword, sitting
+knight in blue steel plate armour with a visored helmet, holding a sword | knight in blue steel plate armour with a visored helmet, holding a sword, running
+knight in blue steel plate armour with a visored helmet, holding a sword | knight in red steel plate armour with a visored helmet, holding a sword
+old wizard with a long white beard in a blue robe and pointed hat, holding a staff | old wizard with a long white beard in a blue robe and pointed hat, holding a staff, facing right
+old wizard with a long white beard in a blue robe and pointed hat, holding a staff | old wizard with a long white beard in a blue robe and pointed hat, holding a staff, casting a spell
+old wizard with a long white beard in a blue robe and pointed hat, holding a staff | old wizard with a long white beard in a blue robe and pointed hat, holding a staff, sitting
+old wizard with a long white beard in a blue robe and pointed hat, holding a staff | old wizard with a long white beard in a green robe and pointed hat, holding a staff
+red dragon with orange-yellow wings spread and a long tail | red dragon flying with wings spread, facing right
+red dragon with orange-yellow wings spread and a long tail | red dragon sleeping, curled up
+red dragon with orange-yellow wings spread and a long tail | red dragon breathing fire
+red dragon with orange-yellow wings spread and a long tail | blue dragon with light blue wings spread and a long tail

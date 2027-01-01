@@ -1,0 +1,19 @@
+{
+  "format": "solstice-timesteps-v1",
+  "timesteps": [
+    1.0,
+    0.8484848737716675,
+    0.7058823704719543,
+    0.5714285969734192,
+    0.4444444477558136,
+    0.3243243098258972,
+    0.21052631735801697,
+    0.10256410390138626,
+    0.0
+  ],
+  "steps": 8,
+  "sampler": "euler",
+  "guidance": 4.0,
+  "checkpoint_sha256": "45fadbfab8d53c2dec34d99941b18e192469dc31ff11b6f3967e9bf06b7d8d1e",
+  "text_encoder": "prism-60m"
+}

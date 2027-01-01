@@ -1,0 +1,962 @@
+[
+  {
+    "prompt_id": 1,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 1,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 1,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 2,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 2,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 2,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 3,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 3,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 3,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 4,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 4,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 4,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 5,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 5,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 5,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 6,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 6,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 6,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 7,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 7,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 7,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 8,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 8,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 8,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 9,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 9,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 9,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 10,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 10,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 10,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 11,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 11,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 11,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 12,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 12,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 12,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 13,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 13,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 13,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 14,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 14,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 14,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 15,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 15,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 15,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 16,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 16,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 16,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 17,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 17,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 17,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 18,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 18,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 18,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 19,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 19,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 19,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 20,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 20,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 20,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 21,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 21,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 21,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 22,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 22,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 22,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 23,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 23,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 23,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 24,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 24,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 24,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 25,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 25,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 25,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 26,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 26,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 26,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 27,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 27,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 27,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 28,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 28,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 28,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 29,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 29,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 29,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 30,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 30,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 30,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 31,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 31,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 31,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 32,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 32,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 32,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 33,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 33,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 33,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 34,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 34,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 34,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 35,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 35,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 35,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 36,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 36,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 36,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 37,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 37,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 37,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 38,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 38,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 38,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 39,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 39,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 39,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 40,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 40,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 40,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 41,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 41,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 41,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 42,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 42,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 42,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 43,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 43,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 43,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 44,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 44,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 44,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 45,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 45,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 45,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 46,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 46,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 46,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 47,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 47,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 47,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 48,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 48,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 48,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 49,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 49,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 49,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 50,
+    "row": "A",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 50,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 50,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 51,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 51,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 51,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 52,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 52,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 52,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 53,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 53,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 53,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 54,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 54,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 54,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 55,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 55,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 55,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 56,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 56,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 56,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 57,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 57,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 57,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 58,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 58,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 58,
+    "row": "C",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 59,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 59,
+    "row": "B",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 59,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 60,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 60,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 60,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 61,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 61,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 61,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 62,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 62,
+    "row": "B",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 62,
+    "row": "C",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 63,
+    "row": "A",
+    "arm": "fitted"
+  },
+  {
+    "prompt_id": 63,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 63,
+    "row": "C",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 64,
+    "row": "A",
+    "arm": "shifted"
+  },
+  {
+    "prompt_id": 64,
+    "row": "B",
+    "arm": "uniform"
+  },
+  {
+    "prompt_id": 64,
+    "row": "C",
+    "arm": "fitted"
+  }
+]

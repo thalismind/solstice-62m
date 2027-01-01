@@ -1,0 +1,62 @@
+{
+  "format": "solstice-timesteps-v1",
+  "timesteps": [
+    1.0,
+    0.7771836519241333,
+    0.7058823704719543,
+    0.5714285969734192,
+    0.3843843936920166,
+    0.3543543517589569,
+    0.15654520690441132,
+    0.1295546591281891,
+    0.0
+  ],
+  "checkpoint_sha256": "45fadbfab8d53c2dec34d99941b18e192469dc31ff11b6f3967e9bf06b7d8d1e",
+  "steps": 8,
+  "sampler": "euler",
+  "guidance": 4.0,
+  "text_encoder": "prism-60m",
+  "reference_sha256": "cef2731f5db023e5be5b1e8d8e72ba494abaa4b709bbb14e1bee16dc442514ef",
+  "reference_steps": 30,
+  "reference_sampler": "heun",
+  "dev_sha256": "bc7d77e4324247492e8fe4b0ad6f7c32fe0c64e4c40d11ed07f53037cb90ca5e",
+  "seeds": [
+    3
+  ],
+  "pack": 16,
+  "sweeps": 1,
+  "shifts": [
+    0.8,
+    0.95,
+    1.05,
+    1.25
+  ],
+  "shifted_timesteps": [
+    1.0,
+    0.8484848737716675,
+    0.7058823704719543,
+    0.5714285969734192,
+    0.4444444477558136,
+    0.3243243098258972,
+    0.21052631735801697,
+    0.10256410390138626,
+    0.0
+  ],
+  "evaluations_per_sprite": 8,
+  "shift": 0.8,
+  "candidates": 19,
+  "dev_mse": {
+    "uniform": 0.2002982199192047,
+    "fitted": 0.15452203154563904,
+    "shifted": 0.17742590606212616
+  },
+  "held_out_sha256": "8de61d8a0c8d300ae44d4415795846d60d6c81d4444cfd0b5a1bf0093bfde558",
+  "held_out_seeds": [
+    4
+  ],
+  "held_out_mse": {
+    "uniform": 0.05167735368013382,
+    "fitted": 0.0682516098022461,
+    "shifted": 0.06950603425502777
+  }
+}

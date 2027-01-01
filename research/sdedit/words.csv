@@ -1,0 +1,1201 @@
+model,edit,source_seed,method,noise_seed,model_runs,edit_visible,pixels_changed
+Turbo 20-step,add a red cape,0,SDEdit 0.6,1000,12,,0.126
+Turbo 20-step,add a red cape,0,SDEdit 0.6,1001,12,,0.1182
+Turbo 20-step,add a red cape,0,SDEdit 0.6,1002,12,,0.1025
+Turbo 20-step,add a red cape,0,SDEdit 0.6,1003,12,,0.1074
+Turbo 20-step,add a red cape,2,SDEdit 0.6,1000,12,,0.0791
+Turbo 20-step,add a red cape,2,SDEdit 0.6,1001,12,,0.0889
+Turbo 20-step,add a red cape,2,SDEdit 0.6,1002,12,,0.0977
+Turbo 20-step,add a red cape,2,SDEdit 0.6,1003,12,,0.1152
+Turbo 20-step,add a red cape,3,SDEdit 0.6,1000,12,,0.0947
+Turbo 20-step,add a red cape,3,SDEdit 0.6,1001,12,,0.0967
+Turbo 20-step,add a red cape,3,SDEdit 0.6,1002,12,,0.1094
+Turbo 20-step,add a red cape,3,SDEdit 0.6,1003,12,,0.1113
+Turbo 20-step,add a red cape,4,SDEdit 0.6,1000,12,,0.0859
+Turbo 20-step,add a red cape,4,SDEdit 0.6,1001,12,,0.0938
+Turbo 20-step,add a red cape,4,SDEdit 0.6,1002,12,,0.0869
+Turbo 20-step,add a red cape,4,SDEdit 0.6,1003,12,,0.1064
+Turbo 20-step,sword to axe,0,SDEdit 0.6,1000,12,,0.1201
+Turbo 20-step,sword to axe,0,SDEdit 0.6,1001,12,,0.1094
+Turbo 20-step,sword to axe,0,SDEdit 0.6,1002,12,,0.1162
+Turbo 20-step,sword to axe,0,SDEdit 0.6,1003,12,,0.123
+Turbo 20-step,sword to axe,1,SDEdit 0.6,1000,12,,0.1357
+Turbo 20-step,sword to axe,1,SDEdit 0.6,1001,12,,0.1133
+Turbo 20-step,sword to axe,1,SDEdit 0.6,1002,12,,0.1045
+Turbo 20-step,sword to axe,1,SDEdit 0.6,1003,12,,0.123
+Turbo 20-step,sword to axe,2,SDEdit 0.6,1000,12,,0.0879
+Turbo 20-step,sword to axe,2,SDEdit 0.6,1001,12,,0.0918
+Turbo 20-step,sword to axe,2,SDEdit 0.6,1002,12,,0.0781
+Turbo 20-step,sword to axe,2,SDEdit 0.6,1003,12,,0.1006
+Turbo 20-step,sword to axe,3,SDEdit 0.6,1000,12,,0.0918
+Turbo 20-step,sword to axe,3,SDEdit 0.6,1001,12,,0.0879
+Turbo 20-step,sword to axe,3,SDEdit 0.6,1002,12,,0.0967
+Turbo 20-step,sword to axe,3,SDEdit 0.6,1003,12,,0.1211
+Turbo 20-step,add a gold crown,0,SDEdit 0.6,1000,12,,0.1426
+Turbo 20-step,add a gold crown,0,SDEdit 0.6,1001,12,,0.1416
+Turbo 20-step,add a gold crown,0,SDEdit 0.6,1002,12,,0.1387
+Turbo 20-step,add a gold crown,0,SDEdit 0.6,1003,12,,0.1289
+Turbo 20-step,add a gold crown,1,SDEdit 0.6,1000,12,,0.1143
+Turbo 20-step,add a gold crown,1,SDEdit 0.6,1001,12,,0.1162
+Turbo 20-step,add a gold crown,1,SDEdit 0.6,1002,12,,0.1211
+Turbo 20-step,add a gold crown,1,SDEdit 0.6,1003,12,,0.1201
+Turbo 20-step,add a gold crown,2,SDEdit 0.6,1000,12,,0.1289
+Turbo 20-step,add a gold crown,2,SDEdit 0.6,1001,12,,0.1318
+Turbo 20-step,add a gold crown,2,SDEdit 0.6,1002,12,,0.1172
+Turbo 20-step,add a gold crown,2,SDEdit 0.6,1003,12,,0.1201
+Turbo 20-step,add a gold crown,3,SDEdit 0.6,1000,12,,0.0703
+Turbo 20-step,add a gold crown,3,SDEdit 0.6,1001,12,,0.0947
+Turbo 20-step,add a gold crown,3,SDEdit 0.6,1002,12,,0.0596
+Turbo 20-step,add a gold crown,3,SDEdit 0.6,1003,12,,0.0801
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.6,1000,12,,0.0879
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.6,1001,12,,0.085
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.6,1002,12,,0.0723
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.6,1003,12,,0.0957
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.6,1000,12,,0.0762
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.6,1001,12,,0.0781
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.6,1002,12,,0.0742
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.6,1003,12,,0.0645
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.6,1000,12,,0.0654
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.6,1001,12,,0.0684
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.6,1002,12,,0.0664
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.6,1003,12,,0.0664
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.6,1000,12,,0.084
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.6,1001,12,,0.1182
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.6,1002,12,,0.0664
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.6,1003,12,,0.0879
+Turbo 20-step,red potion to blue,0,SDEdit 0.6,1000,12,,0.1572
+Turbo 20-step,red potion to blue,0,SDEdit 0.6,1001,12,,0.0469
+Turbo 20-step,red potion to blue,0,SDEdit 0.6,1002,12,,0.2012
+Turbo 20-step,red potion to blue,0,SDEdit 0.6,1003,12,,0.1289
+Turbo 20-step,red potion to blue,1,SDEdit 0.6,1000,12,,0.21
+Turbo 20-step,red potion to blue,1,SDEdit 0.6,1001,12,,0.1152
+Turbo 20-step,red potion to blue,1,SDEdit 0.6,1002,12,,0.2061
+Turbo 20-step,red potion to blue,1,SDEdit 0.6,1003,12,,0.2266
+Turbo 20-step,red potion to blue,2,SDEdit 0.6,1000,12,,0.1553
+Turbo 20-step,red potion to blue,2,SDEdit 0.6,1001,12,,0.0537
+Turbo 20-step,red potion to blue,2,SDEdit 0.6,1002,12,,0.2002
+Turbo 20-step,red potion to blue,2,SDEdit 0.6,1003,12,,0.2119
+Turbo 20-step,red potion to blue,3,SDEdit 0.6,1000,12,,0.1279
+Turbo 20-step,red potion to blue,3,SDEdit 0.6,1001,12,,0.0596
+Turbo 20-step,red potion to blue,3,SDEdit 0.6,1002,12,,0.1709
+Turbo 20-step,red potion to blue,3,SDEdit 0.6,1003,12,,0.1904
+Turbo 20-step,add a red cape,0,SDEdit 0.7,1000,14,1,0.2061
+Turbo 20-step,add a red cape,0,SDEdit 0.7,1001,14,0,0.1357
+Turbo 20-step,add a red cape,0,SDEdit 0.7,1002,14,0,0.1514
+Turbo 20-step,add a red cape,0,SDEdit 0.7,1003,14,1,0.207
+Turbo 20-step,add a red cape,2,SDEdit 0.7,1000,14,0,0.1104
+Turbo 20-step,add a red cape,2,SDEdit 0.7,1001,14,1,0.1846
+Turbo 20-step,add a red cape,2,SDEdit 0.7,1002,14,0,0.1357
+Turbo 20-step,add a red cape,2,SDEdit 0.7,1003,14,1,0.1895
+Turbo 20-step,add a red cape,3,SDEdit 0.7,1000,14,1,0.1416
+Turbo 20-step,add a red cape,3,SDEdit 0.7,1001,14,0,0.1182
+Turbo 20-step,add a red cape,3,SDEdit 0.7,1002,14,1,0.1191
+Turbo 20-step,add a red cape,3,SDEdit 0.7,1003,14,0,0.167
+Turbo 20-step,add a red cape,4,SDEdit 0.7,1000,14,0,0.1211
+Turbo 20-step,add a red cape,4,SDEdit 0.7,1001,14,0,0.1221
+Turbo 20-step,add a red cape,4,SDEdit 0.7,1002,14,0,0.1221
+Turbo 20-step,add a red cape,4,SDEdit 0.7,1003,14,1,0.1943
+Turbo 20-step,sword to axe,0,SDEdit 0.7,1000,14,1,0.2412
+Turbo 20-step,sword to axe,0,SDEdit 0.7,1001,14,0,0.1367
+Turbo 20-step,sword to axe,0,SDEdit 0.7,1002,14,0,0.1367
+Turbo 20-step,sword to axe,0,SDEdit 0.7,1003,14,1,0.2109
+Turbo 20-step,sword to axe,1,SDEdit 0.7,1000,14,0,0.1797
+Turbo 20-step,sword to axe,1,SDEdit 0.7,1001,14,0,0.1729
+Turbo 20-step,sword to axe,1,SDEdit 0.7,1002,14,0,0.1387
+Turbo 20-step,sword to axe,1,SDEdit 0.7,1003,14,0,0.1797
+Turbo 20-step,sword to axe,2,SDEdit 0.7,1000,14,0,0.125
+Turbo 20-step,sword to axe,2,SDEdit 0.7,1001,14,1,0.1816
+Turbo 20-step,sword to axe,2,SDEdit 0.7,1002,14,0,0.1592
+Turbo 20-step,sword to axe,2,SDEdit 0.7,1003,14,1,0.1523
+Turbo 20-step,sword to axe,3,SDEdit 0.7,1000,14,0,0.1191
+Turbo 20-step,sword to axe,3,SDEdit 0.7,1001,14,0,0.1221
+Turbo 20-step,sword to axe,3,SDEdit 0.7,1002,14,0,0.1123
+Turbo 20-step,sword to axe,3,SDEdit 0.7,1003,14,1,0.1562
+Turbo 20-step,add a gold crown,0,SDEdit 0.7,1000,14,1,0.207
+Turbo 20-step,add a gold crown,0,SDEdit 0.7,1001,14,1,0.2881
+Turbo 20-step,add a gold crown,0,SDEdit 0.7,1002,14,1,0.2783
+Turbo 20-step,add a gold crown,0,SDEdit 0.7,1003,14,1,0.1797
+Turbo 20-step,add a gold crown,1,SDEdit 0.7,1000,14,1,0.1689
+Turbo 20-step,add a gold crown,1,SDEdit 0.7,1001,14,1,0.1621
+Turbo 20-step,add a gold crown,1,SDEdit 0.7,1002,14,1,0.1719
+Turbo 20-step,add a gold crown,1,SDEdit 0.7,1003,14,1,0.2197
+Turbo 20-step,add a gold crown,2,SDEdit 0.7,1000,14,1,0.1709
+Turbo 20-step,add a gold crown,2,SDEdit 0.7,1001,14,1,0.1592
+Turbo 20-step,add a gold crown,2,SDEdit 0.7,1002,14,1,0.1494
+Turbo 20-step,add a gold crown,2,SDEdit 0.7,1003,14,1,0.1455
+Turbo 20-step,add a gold crown,3,SDEdit 0.7,1000,14,1,0.2129
+Turbo 20-step,add a gold crown,3,SDEdit 0.7,1001,14,1,0.2393
+Turbo 20-step,add a gold crown,3,SDEdit 0.7,1002,14,1,0.1035
+Turbo 20-step,add a gold crown,3,SDEdit 0.7,1003,14,1,0.1592
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.7,1000,14,1,0.0918
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.7,1001,14,1,0.1211
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.7,1002,14,1,0.1143
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.7,1003,14,1,0.1094
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.7,1000,14,1,0.1055
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.7,1001,14,1,0.1123
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.7,1002,14,1,0.1084
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.7,1003,14,1,0.0947
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.7,1000,14,1,0.0811
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.7,1001,14,1,0.0957
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.7,1002,14,1,0.0723
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.7,1003,14,1,0.0938
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.7,1000,14,1,0.0928
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.7,1001,14,1,0.1328
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.7,1002,14,1,0.0947
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.7,1003,14,1,0.085
+Turbo 20-step,red potion to blue,0,SDEdit 0.7,1000,14,1,0.3193
+Turbo 20-step,red potion to blue,0,SDEdit 0.7,1001,14,0,0.1523
+Turbo 20-step,red potion to blue,0,SDEdit 0.7,1002,14,1,0.3369
+Turbo 20-step,red potion to blue,0,SDEdit 0.7,1003,14,1,0.3057
+Turbo 20-step,red potion to blue,1,SDEdit 0.7,1000,14,1,0.2373
+Turbo 20-step,red potion to blue,1,SDEdit 0.7,1001,14,0,0.1592
+Turbo 20-step,red potion to blue,1,SDEdit 0.7,1002,14,1,0.2285
+Turbo 20-step,red potion to blue,1,SDEdit 0.7,1003,14,1,0.2402
+Turbo 20-step,red potion to blue,2,SDEdit 0.7,1000,14,1,0.2227
+Turbo 20-step,red potion to blue,2,SDEdit 0.7,1001,14,1,0.1963
+Turbo 20-step,red potion to blue,2,SDEdit 0.7,1002,14,1,0.2256
+Turbo 20-step,red potion to blue,2,SDEdit 0.7,1003,14,1,0.2256
+Turbo 20-step,red potion to blue,3,SDEdit 0.7,1000,14,1,0.2373
+Turbo 20-step,red potion to blue,3,SDEdit 0.7,1001,14,0,0.1807
+Turbo 20-step,red potion to blue,3,SDEdit 0.7,1002,14,1,0.2314
+Turbo 20-step,red potion to blue,3,SDEdit 0.7,1003,14,1,0.251
+Turbo 20-step,add a red cape,0,SDEdit 0.8,1000,16,1,0.2988
+Turbo 20-step,add a red cape,0,SDEdit 0.8,1001,16,1,0.2393
+Turbo 20-step,add a red cape,0,SDEdit 0.8,1002,16,1,0.3721
+Turbo 20-step,add a red cape,0,SDEdit 0.8,1003,16,1,0.2959
+Turbo 20-step,add a red cape,2,SDEdit 0.8,1000,16,0,0.2148
+Turbo 20-step,add a red cape,2,SDEdit 0.8,1001,16,1,0.2861
+Turbo 20-step,add a red cape,2,SDEdit 0.8,1002,16,0,0.1914
+Turbo 20-step,add a red cape,2,SDEdit 0.8,1003,16,1,0.2891
+Turbo 20-step,add a red cape,3,SDEdit 0.8,1000,16,1,0.2021
+Turbo 20-step,add a red cape,3,SDEdit 0.8,1001,16,1,0.1992
+Turbo 20-step,add a red cape,3,SDEdit 0.8,1002,16,1,0.2354
+Turbo 20-step,add a red cape,3,SDEdit 0.8,1003,16,1,0.2764
+Turbo 20-step,add a red cape,4,SDEdit 0.8,1000,16,1,0.3008
+Turbo 20-step,add a red cape,4,SDEdit 0.8,1001,16,1,0.2451
+Turbo 20-step,add a red cape,4,SDEdit 0.8,1002,16,1,0.251
+Turbo 20-step,add a red cape,4,SDEdit 0.8,1003,16,1,0.2344
+Turbo 20-step,sword to axe,0,SDEdit 0.8,1000,16,1,0.3096
+Turbo 20-step,sword to axe,0,SDEdit 0.8,1001,16,1,0.2539
+Turbo 20-step,sword to axe,0,SDEdit 0.8,1002,16,1,0.2607
+Turbo 20-step,sword to axe,0,SDEdit 0.8,1003,16,1,0.3135
+Turbo 20-step,sword to axe,1,SDEdit 0.8,1000,16,1,0.3545
+Turbo 20-step,sword to axe,1,SDEdit 0.8,1001,16,1,0.4297
+Turbo 20-step,sword to axe,1,SDEdit 0.8,1002,16,1,0.2715
+Turbo 20-step,sword to axe,1,SDEdit 0.8,1003,16,1,0.2734
+Turbo 20-step,sword to axe,2,SDEdit 0.8,1000,16,1,0.2881
+Turbo 20-step,sword to axe,2,SDEdit 0.8,1001,16,1,0.2764
+Turbo 20-step,sword to axe,2,SDEdit 0.8,1002,16,1,0.2246
+Turbo 20-step,sword to axe,2,SDEdit 0.8,1003,16,1,0.2471
+Turbo 20-step,sword to axe,3,SDEdit 0.8,1000,16,1,0.3301
+Turbo 20-step,sword to axe,3,SDEdit 0.8,1001,16,0,0.1533
+Turbo 20-step,sword to axe,3,SDEdit 0.8,1002,16,0,0.2949
+Turbo 20-step,sword to axe,3,SDEdit 0.8,1003,16,1,0.2324
+Turbo 20-step,add a gold crown,0,SDEdit 0.8,1000,16,1,0.3486
+Turbo 20-step,add a gold crown,0,SDEdit 0.8,1001,16,1,0.3457
+Turbo 20-step,add a gold crown,0,SDEdit 0.8,1002,16,1,0.3477
+Turbo 20-step,add a gold crown,0,SDEdit 0.8,1003,16,1,0.3174
+Turbo 20-step,add a gold crown,1,SDEdit 0.8,1000,16,1,0.376
+Turbo 20-step,add a gold crown,1,SDEdit 0.8,1001,16,1,0.5088
+Turbo 20-step,add a gold crown,1,SDEdit 0.8,1002,16,1,0.2324
+Turbo 20-step,add a gold crown,1,SDEdit 0.8,1003,16,1,0.3125
+Turbo 20-step,add a gold crown,2,SDEdit 0.8,1000,16,1,0.2451
+Turbo 20-step,add a gold crown,2,SDEdit 0.8,1001,16,1,0.4102
+Turbo 20-step,add a gold crown,2,SDEdit 0.8,1002,16,1,0.2402
+Turbo 20-step,add a gold crown,2,SDEdit 0.8,1003,16,1,0.2422
+Turbo 20-step,add a gold crown,3,SDEdit 0.8,1000,16,1,0.3877
+Turbo 20-step,add a gold crown,3,SDEdit 0.8,1001,16,1,0.3018
+Turbo 20-step,add a gold crown,3,SDEdit 0.8,1002,16,1,0.207
+Turbo 20-step,add a gold crown,3,SDEdit 0.8,1003,16,1,0.251
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.8,1000,16,1,0.1064
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.8,1001,16,1,0.1367
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.8,1002,16,1,0.1592
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.8,1003,16,1,0.1299
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.8,1000,16,1,0.1387
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.8,1001,16,1,0.1689
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.8,1002,16,1,0.1445
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.8,1003,16,1,0.1074
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.8,1000,16,1,0.1309
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.8,1001,16,1,0.1211
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.8,1002,16,1,0.0771
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.8,1003,16,1,0.123
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.8,1000,16,1,0.1143
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.8,1001,16,1,0.1387
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.8,1002,16,1,0.1094
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.8,1003,16,1,0.0889
+Turbo 20-step,red potion to blue,0,SDEdit 0.8,1000,16,1,0.3271
+Turbo 20-step,red potion to blue,0,SDEdit 0.8,1001,16,0,0.2148
+Turbo 20-step,red potion to blue,0,SDEdit 0.8,1002,16,1,0.3701
+Turbo 20-step,red potion to blue,0,SDEdit 0.8,1003,16,1,0.3164
+Turbo 20-step,red potion to blue,1,SDEdit 0.8,1000,16,1,0.2383
+Turbo 20-step,red potion to blue,1,SDEdit 0.8,1001,16,1,0.2256
+Turbo 20-step,red potion to blue,1,SDEdit 0.8,1002,16,1,0.2432
+Turbo 20-step,red potion to blue,1,SDEdit 0.8,1003,16,1,0.2588
+Turbo 20-step,red potion to blue,2,SDEdit 0.8,1000,16,1,0.2236
+Turbo 20-step,red potion to blue,2,SDEdit 0.8,1001,16,1,0.2246
+Turbo 20-step,red potion to blue,2,SDEdit 0.8,1002,16,1,0.2275
+Turbo 20-step,red potion to blue,2,SDEdit 0.8,1003,16,1,0.2295
+Turbo 20-step,red potion to blue,3,SDEdit 0.8,1000,16,1,0.252
+Turbo 20-step,red potion to blue,3,SDEdit 0.8,1001,16,1,0.2432
+Turbo 20-step,red potion to blue,3,SDEdit 0.8,1002,16,1,0.249
+Turbo 20-step,red potion to blue,3,SDEdit 0.8,1003,16,1,0.252
+Turbo 20-step,add a red cape,0,SDEdit 0.9,1000,18,,0.4062
+Turbo 20-step,add a red cape,0,SDEdit 0.9,1001,18,,0.4736
+Turbo 20-step,add a red cape,0,SDEdit 0.9,1002,18,,0.4619
+Turbo 20-step,add a red cape,0,SDEdit 0.9,1003,18,,0.4854
+Turbo 20-step,add a red cape,2,SDEdit 0.9,1000,18,,0.29
+Turbo 20-step,add a red cape,2,SDEdit 0.9,1001,18,,0.3242
+Turbo 20-step,add a red cape,2,SDEdit 0.9,1002,18,,0.3691
+Turbo 20-step,add a red cape,2,SDEdit 0.9,1003,18,,0.3408
+Turbo 20-step,add a red cape,3,SDEdit 0.9,1000,18,,0.3945
+Turbo 20-step,add a red cape,3,SDEdit 0.9,1001,18,,0.375
+Turbo 20-step,add a red cape,3,SDEdit 0.9,1002,18,,0.3164
+Turbo 20-step,add a red cape,3,SDEdit 0.9,1003,18,,0.3379
+Turbo 20-step,add a red cape,4,SDEdit 0.9,1000,18,,0.3691
+Turbo 20-step,add a red cape,4,SDEdit 0.9,1001,18,,0.2881
+Turbo 20-step,add a red cape,4,SDEdit 0.9,1002,18,,0.3516
+Turbo 20-step,add a red cape,4,SDEdit 0.9,1003,18,,0.3135
+Turbo 20-step,sword to axe,0,SDEdit 0.9,1000,18,,0.3691
+Turbo 20-step,sword to axe,0,SDEdit 0.9,1001,18,,0.4268
+Turbo 20-step,sword to axe,0,SDEdit 0.9,1002,18,,0.4072
+Turbo 20-step,sword to axe,0,SDEdit 0.9,1003,18,,0.4316
+Turbo 20-step,sword to axe,1,SDEdit 0.9,1000,18,,0.4619
+Turbo 20-step,sword to axe,1,SDEdit 0.9,1001,18,,0.4639
+Turbo 20-step,sword to axe,1,SDEdit 0.9,1002,18,,0.3564
+Turbo 20-step,sword to axe,1,SDEdit 0.9,1003,18,,0.4756
+Turbo 20-step,sword to axe,2,SDEdit 0.9,1000,18,,0.3174
+Turbo 20-step,sword to axe,2,SDEdit 0.9,1001,18,,0.4414
+Turbo 20-step,sword to axe,2,SDEdit 0.9,1002,18,,0.2871
+Turbo 20-step,sword to axe,2,SDEdit 0.9,1003,18,,0.3291
+Turbo 20-step,sword to axe,3,SDEdit 0.9,1000,18,,0.4043
+Turbo 20-step,sword to axe,3,SDEdit 0.9,1001,18,,0.4385
+Turbo 20-step,sword to axe,3,SDEdit 0.9,1002,18,,0.3145
+Turbo 20-step,sword to axe,3,SDEdit 0.9,1003,18,,0.3564
+Turbo 20-step,add a gold crown,0,SDEdit 0.9,1000,18,,0.4297
+Turbo 20-step,add a gold crown,0,SDEdit 0.9,1001,18,,0.5742
+Turbo 20-step,add a gold crown,0,SDEdit 0.9,1002,18,,0.4131
+Turbo 20-step,add a gold crown,0,SDEdit 0.9,1003,18,,0.4639
+Turbo 20-step,add a gold crown,1,SDEdit 0.9,1000,18,,0.4453
+Turbo 20-step,add a gold crown,1,SDEdit 0.9,1001,18,,0.5547
+Turbo 20-step,add a gold crown,1,SDEdit 0.9,1002,18,,0.458
+Turbo 20-step,add a gold crown,1,SDEdit 0.9,1003,18,,0.459
+Turbo 20-step,add a gold crown,2,SDEdit 0.9,1000,18,,0.501
+Turbo 20-step,add a gold crown,2,SDEdit 0.9,1001,18,,0.5029
+Turbo 20-step,add a gold crown,2,SDEdit 0.9,1002,18,,0.3682
+Turbo 20-step,add a gold crown,2,SDEdit 0.9,1003,18,,0.3789
+Turbo 20-step,add a gold crown,3,SDEdit 0.9,1000,18,,0.4531
+Turbo 20-step,add a gold crown,3,SDEdit 0.9,1001,18,,0.4932
+Turbo 20-step,add a gold crown,3,SDEdit 0.9,1002,18,,0.3379
+Turbo 20-step,add a gold crown,3,SDEdit 0.9,1003,18,,0.3857
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.9,1000,18,,0.1445
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.9,1001,18,,0.1572
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.9,1002,18,,0.2256
+Turbo 20-step,brown hair to blonde,0,SDEdit 0.9,1003,18,,0.1826
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.9,1000,18,,0.2754
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.9,1001,18,,0.2139
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.9,1002,18,,0.1885
+Turbo 20-step,brown hair to blonde,1,SDEdit 0.9,1003,18,,0.1592
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.9,1000,18,,0.1699
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.9,1001,18,,0.1748
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.9,1002,18,,0.1025
+Turbo 20-step,brown hair to blonde,2,SDEdit 0.9,1003,18,,0.1572
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.9,1000,18,,0.1514
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.9,1001,18,,0.167
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.9,1002,18,,0.207
+Turbo 20-step,brown hair to blonde,3,SDEdit 0.9,1003,18,,0.1152
+Turbo 20-step,red potion to blue,0,SDEdit 0.9,1000,18,,0.3867
+Turbo 20-step,red potion to blue,0,SDEdit 0.9,1001,18,,0.3369
+Turbo 20-step,red potion to blue,0,SDEdit 0.9,1002,18,,0.3809
+Turbo 20-step,red potion to blue,0,SDEdit 0.9,1003,18,,0.3506
+Turbo 20-step,red potion to blue,1,SDEdit 0.9,1000,18,,0.2451
+Turbo 20-step,red potion to blue,1,SDEdit 0.9,1001,18,,0.2559
+Turbo 20-step,red potion to blue,1,SDEdit 0.9,1002,18,,0.2725
+Turbo 20-step,red potion to blue,1,SDEdit 0.9,1003,18,,0.2627
+Turbo 20-step,red potion to blue,2,SDEdit 0.9,1000,18,,0.249
+Turbo 20-step,red potion to blue,2,SDEdit 0.9,1001,18,,0.2246
+Turbo 20-step,red potion to blue,2,SDEdit 0.9,1002,18,,0.2285
+Turbo 20-step,red potion to blue,2,SDEdit 0.9,1003,18,,0.2314
+Turbo 20-step,red potion to blue,3,SDEdit 0.9,1000,18,,0.2852
+Turbo 20-step,red potion to blue,3,SDEdit 0.9,1001,18,,0.252
+Turbo 20-step,red potion to blue,3,SDEdit 0.9,1002,18,,0.25
+Turbo 20-step,red potion to blue,3,SDEdit 0.9,1003,18,,0.2598
+Turbo 20-step,add a red cape,0,FlowEdit 0.6,1000,48,,0.001
+Turbo 20-step,add a red cape,0,FlowEdit 0.6,1001,48,,0.0
+Turbo 20-step,add a red cape,0,FlowEdit 0.6,1002,48,,0.001
+Turbo 20-step,add a red cape,0,FlowEdit 0.6,1003,48,,0.0
+Turbo 20-step,add a red cape,2,FlowEdit 0.6,1000,48,,0.0
+Turbo 20-step,add a red cape,2,FlowEdit 0.6,1001,48,,0.0
+Turbo 20-step,add a red cape,2,FlowEdit 0.6,1002,48,,0.0
+Turbo 20-step,add a red cape,2,FlowEdit 0.6,1003,48,,0.0
+Turbo 20-step,add a red cape,3,FlowEdit 0.6,1000,48,,0.001
+Turbo 20-step,add a red cape,3,FlowEdit 0.6,1001,48,,0.001
+Turbo 20-step,add a red cape,3,FlowEdit 0.6,1002,48,,0.0
+Turbo 20-step,add a red cape,3,FlowEdit 0.6,1003,48,,0.0
+Turbo 20-step,add a red cape,4,FlowEdit 0.6,1000,48,,0.0
+Turbo 20-step,add a red cape,4,FlowEdit 0.6,1001,48,,0.0
+Turbo 20-step,add a red cape,4,FlowEdit 0.6,1002,48,,0.0
+Turbo 20-step,add a red cape,4,FlowEdit 0.6,1003,48,,0.0
+Turbo 20-step,sword to axe,0,FlowEdit 0.6,1000,48,,0.002
+Turbo 20-step,sword to axe,0,FlowEdit 0.6,1001,48,,0.0059
+Turbo 20-step,sword to axe,0,FlowEdit 0.6,1002,48,,0.0059
+Turbo 20-step,sword to axe,0,FlowEdit 0.6,1003,48,,0.0029
+Turbo 20-step,sword to axe,1,FlowEdit 0.6,1000,48,,0.001
+Turbo 20-step,sword to axe,1,FlowEdit 0.6,1001,48,,0.001
+Turbo 20-step,sword to axe,1,FlowEdit 0.6,1002,48,,0.001
+Turbo 20-step,sword to axe,1,FlowEdit 0.6,1003,48,,0.002
+Turbo 20-step,sword to axe,2,FlowEdit 0.6,1000,48,,0.0
+Turbo 20-step,sword to axe,2,FlowEdit 0.6,1001,48,,0.001
+Turbo 20-step,sword to axe,2,FlowEdit 0.6,1002,48,,0.001
+Turbo 20-step,sword to axe,2,FlowEdit 0.6,1003,48,,0.0
+Turbo 20-step,sword to axe,3,FlowEdit 0.6,1000,48,,0.0117
+Turbo 20-step,sword to axe,3,FlowEdit 0.6,1001,48,,0.0117
+Turbo 20-step,sword to axe,3,FlowEdit 0.6,1002,48,,0.0127
+Turbo 20-step,sword to axe,3,FlowEdit 0.6,1003,48,,0.0117
+Turbo 20-step,add a gold crown,0,FlowEdit 0.6,1000,48,,0.0078
+Turbo 20-step,add a gold crown,0,FlowEdit 0.6,1001,48,,0.0059
+Turbo 20-step,add a gold crown,0,FlowEdit 0.6,1002,48,,0.0059
+Turbo 20-step,add a gold crown,0,FlowEdit 0.6,1003,48,,0.0049
+Turbo 20-step,add a gold crown,1,FlowEdit 0.6,1000,48,,0.0146
+Turbo 20-step,add a gold crown,1,FlowEdit 0.6,1001,48,,0.0127
+Turbo 20-step,add a gold crown,1,FlowEdit 0.6,1002,48,,0.0137
+Turbo 20-step,add a gold crown,1,FlowEdit 0.6,1003,48,,0.0127
+Turbo 20-step,add a gold crown,2,FlowEdit 0.6,1000,48,,0.0078
+Turbo 20-step,add a gold crown,2,FlowEdit 0.6,1001,48,,0.0059
+Turbo 20-step,add a gold crown,2,FlowEdit 0.6,1002,48,,0.0068
+Turbo 20-step,add a gold crown,2,FlowEdit 0.6,1003,48,,0.0078
+Turbo 20-step,add a gold crown,3,FlowEdit 0.6,1000,48,,0.0059
+Turbo 20-step,add a gold crown,3,FlowEdit 0.6,1001,48,,0.0059
+Turbo 20-step,add a gold crown,3,FlowEdit 0.6,1002,48,,0.0049
+Turbo 20-step,add a gold crown,3,FlowEdit 0.6,1003,48,,0.0068
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.6,1000,48,,0.0518
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.6,1001,48,,0.0518
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.6,1002,48,,0.0518
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.6,1003,48,,0.0527
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.6,1000,48,,0.0283
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.6,1001,48,,0.0283
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.6,1002,48,,0.0293
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.6,1003,48,,0.0303
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.6,1000,48,,0.0312
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.6,1001,48,,0.0312
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.6,1002,48,,0.0312
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.6,1003,48,,0.0322
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.6,1000,48,,0.041
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.6,1001,48,,0.042
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.6,1002,48,,0.042
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.6,1003,48,,0.0439
+Turbo 20-step,red potion to blue,0,FlowEdit 0.6,1000,48,,0.0439
+Turbo 20-step,red potion to blue,0,FlowEdit 0.6,1001,48,,0.0186
+Turbo 20-step,red potion to blue,0,FlowEdit 0.6,1002,48,,0.0361
+Turbo 20-step,red potion to blue,0,FlowEdit 0.6,1003,48,,0.0615
+Turbo 20-step,red potion to blue,1,FlowEdit 0.6,1000,48,,0.1533
+Turbo 20-step,red potion to blue,1,FlowEdit 0.6,1001,48,,0.0752
+Turbo 20-step,red potion to blue,1,FlowEdit 0.6,1002,48,,0.0967
+Turbo 20-step,red potion to blue,1,FlowEdit 0.6,1003,48,,0.0811
+Turbo 20-step,red potion to blue,2,FlowEdit 0.6,1000,48,,0.1064
+Turbo 20-step,red potion to blue,2,FlowEdit 0.6,1001,48,,0.0879
+Turbo 20-step,red potion to blue,2,FlowEdit 0.6,1002,48,,0.0996
+Turbo 20-step,red potion to blue,2,FlowEdit 0.6,1003,48,,0.1104
+Turbo 20-step,red potion to blue,3,FlowEdit 0.6,1000,48,,0.0977
+Turbo 20-step,red potion to blue,3,FlowEdit 0.6,1001,48,,0.0869
+Turbo 20-step,red potion to blue,3,FlowEdit 0.6,1002,48,,0.0879
+Turbo 20-step,red potion to blue,3,FlowEdit 0.6,1003,48,,0.0879
+Turbo 20-step,add a red cape,0,FlowEdit 0.8,1000,64,1,0.041
+Turbo 20-step,add a red cape,0,FlowEdit 0.8,1001,64,1,0.0527
+Turbo 20-step,add a red cape,0,FlowEdit 0.8,1002,64,0,0.001
+Turbo 20-step,add a red cape,0,FlowEdit 0.8,1003,64,1,0.0518
+Turbo 20-step,add a red cape,2,FlowEdit 0.8,1000,64,1,0.0527
+Turbo 20-step,add a red cape,2,FlowEdit 0.8,1001,64,1,0.0557
+Turbo 20-step,add a red cape,2,FlowEdit 0.8,1002,64,1,0.0469
+Turbo 20-step,add a red cape,2,FlowEdit 0.8,1003,64,1,0.0518
+Turbo 20-step,add a red cape,3,FlowEdit 0.8,1000,64,1,0.0215
+Turbo 20-step,add a red cape,3,FlowEdit 0.8,1001,64,1,0.0273
+Turbo 20-step,add a red cape,3,FlowEdit 0.8,1002,64,1,0.0273
+Turbo 20-step,add a red cape,3,FlowEdit 0.8,1003,64,1,0.0674
+Turbo 20-step,add a red cape,4,FlowEdit 0.8,1000,64,1,0.0459
+Turbo 20-step,add a red cape,4,FlowEdit 0.8,1001,64,1,0.0625
+Turbo 20-step,add a red cape,4,FlowEdit 0.8,1002,64,1,0.0459
+Turbo 20-step,add a red cape,4,FlowEdit 0.8,1003,64,1,0.0732
+Turbo 20-step,sword to axe,0,FlowEdit 0.8,1000,64,1,0.0664
+Turbo 20-step,sword to axe,0,FlowEdit 0.8,1001,64,1,0.0732
+Turbo 20-step,sword to axe,0,FlowEdit 0.8,1002,64,1,0.0732
+Turbo 20-step,sword to axe,0,FlowEdit 0.8,1003,64,1,0.0771
+Turbo 20-step,sword to axe,1,FlowEdit 0.8,1000,64,0,0.0205
+Turbo 20-step,sword to axe,1,FlowEdit 0.8,1001,64,1,0.0811
+Turbo 20-step,sword to axe,1,FlowEdit 0.8,1002,64,0,0.0371
+Turbo 20-step,sword to axe,1,FlowEdit 0.8,1003,64,0,0.0234
+Turbo 20-step,sword to axe,2,FlowEdit 0.8,1000,64,0,0.0156
+Turbo 20-step,sword to axe,2,FlowEdit 0.8,1001,64,1,0.0664
+Turbo 20-step,sword to axe,2,FlowEdit 0.8,1002,64,1,0.0781
+Turbo 20-step,sword to axe,2,FlowEdit 0.8,1003,64,0,0.0508
+Turbo 20-step,sword to axe,3,FlowEdit 0.8,1000,64,0,0.0205
+Turbo 20-step,sword to axe,3,FlowEdit 0.8,1001,64,0,0.0156
+Turbo 20-step,sword to axe,3,FlowEdit 0.8,1002,64,0,0.0215
+Turbo 20-step,sword to axe,3,FlowEdit 0.8,1003,64,0,0.0234
+Turbo 20-step,add a gold crown,0,FlowEdit 0.8,1000,64,1,0.0088
+Turbo 20-step,add a gold crown,0,FlowEdit 0.8,1001,64,1,0.0088
+Turbo 20-step,add a gold crown,0,FlowEdit 0.8,1002,64,1,0.0117
+Turbo 20-step,add a gold crown,0,FlowEdit 0.8,1003,64,1,0.0059
+Turbo 20-step,add a gold crown,1,FlowEdit 0.8,1000,64,1,0.0146
+Turbo 20-step,add a gold crown,1,FlowEdit 0.8,1001,64,1,0.0137
+Turbo 20-step,add a gold crown,1,FlowEdit 0.8,1002,64,1,0.0186
+Turbo 20-step,add a gold crown,1,FlowEdit 0.8,1003,64,1,0.0156
+Turbo 20-step,add a gold crown,2,FlowEdit 0.8,1000,64,1,0.0137
+Turbo 20-step,add a gold crown,2,FlowEdit 0.8,1001,64,1,0.0107
+Turbo 20-step,add a gold crown,2,FlowEdit 0.8,1002,64,1,0.0107
+Turbo 20-step,add a gold crown,2,FlowEdit 0.8,1003,64,1,0.0098
+Turbo 20-step,add a gold crown,3,FlowEdit 0.8,1000,64,1,0.0107
+Turbo 20-step,add a gold crown,3,FlowEdit 0.8,1001,64,1,0.0098
+Turbo 20-step,add a gold crown,3,FlowEdit 0.8,1002,64,1,0.0098
+Turbo 20-step,add a gold crown,3,FlowEdit 0.8,1003,64,1,0.0098
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.8,1000,64,1,0.0518
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.8,1001,64,1,0.0527
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.8,1002,64,1,0.0527
+Turbo 20-step,brown hair to blonde,0,FlowEdit 0.8,1003,64,1,0.0527
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.8,1000,64,1,0.0293
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.8,1001,64,1,0.0322
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.8,1002,64,1,0.0303
+Turbo 20-step,brown hair to blonde,1,FlowEdit 0.8,1003,64,1,0.0303
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.8,1000,64,1,0.0361
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.8,1001,64,1,0.0371
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.8,1002,64,1,0.0332
+Turbo 20-step,brown hair to blonde,2,FlowEdit 0.8,1003,64,1,0.0361
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.8,1000,64,1,0.043
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.8,1001,64,1,0.0459
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.8,1002,64,1,0.041
+Turbo 20-step,brown hair to blonde,3,FlowEdit 0.8,1003,64,1,0.0459
+Turbo 20-step,red potion to blue,0,FlowEdit 0.8,1000,64,1,0.2969
+Turbo 20-step,red potion to blue,0,FlowEdit 0.8,1001,64,1,0.2969
+Turbo 20-step,red potion to blue,0,FlowEdit 0.8,1002,64,1,0.2959
+Turbo 20-step,red potion to blue,0,FlowEdit 0.8,1003,64,1,0.2979
+Turbo 20-step,red potion to blue,1,FlowEdit 0.8,1000,64,1,0.2168
+Turbo 20-step,red potion to blue,1,FlowEdit 0.8,1001,64,1,0.2188
+Turbo 20-step,red potion to blue,1,FlowEdit 0.8,1002,64,1,0.2188
+Turbo 20-step,red potion to blue,1,FlowEdit 0.8,1003,64,1,0.2188
+Turbo 20-step,red potion to blue,2,FlowEdit 0.8,1000,64,1,0.2129
+Turbo 20-step,red potion to blue,2,FlowEdit 0.8,1001,64,1,0.2129
+Turbo 20-step,red potion to blue,2,FlowEdit 0.8,1002,64,1,0.2119
+Turbo 20-step,red potion to blue,2,FlowEdit 0.8,1003,64,1,0.2148
+Turbo 20-step,red potion to blue,3,FlowEdit 0.8,1000,64,1,0.2168
+Turbo 20-step,red potion to blue,3,FlowEdit 0.8,1001,64,1,0.2168
+Turbo 20-step,red potion to blue,3,FlowEdit 0.8,1002,64,1,0.2168
+Turbo 20-step,red potion to blue,3,FlowEdit 0.8,1003,64,1,0.2178
+Turbo 20-step,add a red cape,0,RF-Inversion,1000,40,1,0.4014
+Turbo 20-step,add a red cape,0,RF-Inversion,1001,40,1,0.4326
+Turbo 20-step,add a red cape,0,RF-Inversion,1002,40,1,0.4639
+Turbo 20-step,add a red cape,0,RF-Inversion,1003,40,1,0.4531
+Turbo 20-step,add a red cape,2,RF-Inversion,1000,40,0,0.2686
+Turbo 20-step,add a red cape,2,RF-Inversion,1001,40,1,0.3037
+Turbo 20-step,add a red cape,2,RF-Inversion,1002,40,1,0.3145
+Turbo 20-step,add a red cape,2,RF-Inversion,1003,40,1,0.3291
+Turbo 20-step,add a red cape,3,RF-Inversion,1000,40,1,0.2959
+Turbo 20-step,add a red cape,3,RF-Inversion,1001,40,1,0.3027
+Turbo 20-step,add a red cape,3,RF-Inversion,1002,40,1,0.2891
+Turbo 20-step,add a red cape,3,RF-Inversion,1003,40,1,0.3252
+Turbo 20-step,add a red cape,4,RF-Inversion,1000,40,1,0.3359
+Turbo 20-step,add a red cape,4,RF-Inversion,1001,40,1,0.2773
+Turbo 20-step,add a red cape,4,RF-Inversion,1002,40,1,0.3311
+Turbo 20-step,add a red cape,4,RF-Inversion,1003,40,1,0.2861
+Turbo 20-step,sword to axe,0,RF-Inversion,1000,40,1,0.3154
+Turbo 20-step,sword to axe,0,RF-Inversion,1001,40,1,0.3564
+Turbo 20-step,sword to axe,0,RF-Inversion,1002,40,1,0.3994
+Turbo 20-step,sword to axe,0,RF-Inversion,1003,40,1,0.3564
+Turbo 20-step,sword to axe,1,RF-Inversion,1000,40,1,0.4424
+Turbo 20-step,sword to axe,1,RF-Inversion,1001,40,1,0.4619
+Turbo 20-step,sword to axe,1,RF-Inversion,1002,40,1,0.3359
+Turbo 20-step,sword to axe,1,RF-Inversion,1003,40,1,0.4316
+Turbo 20-step,sword to axe,2,RF-Inversion,1000,40,1,0.3076
+Turbo 20-step,sword to axe,2,RF-Inversion,1001,40,1,0.3984
+Turbo 20-step,sword to axe,2,RF-Inversion,1002,40,1,0.248
+Turbo 20-step,sword to axe,2,RF-Inversion,1003,40,1,0.3037
+Turbo 20-step,sword to axe,3,RF-Inversion,1000,40,1,0.3877
+Turbo 20-step,sword to axe,3,RF-Inversion,1001,40,1,0.3848
+Turbo 20-step,sword to axe,3,RF-Inversion,1002,40,0,0.3057
+Turbo 20-step,sword to axe,3,RF-Inversion,1003,40,1,0.3467
+Turbo 20-step,add a gold crown,0,RF-Inversion,1000,40,1,0.4092
+Turbo 20-step,add a gold crown,0,RF-Inversion,1001,40,1,0.5176
+Turbo 20-step,add a gold crown,0,RF-Inversion,1002,40,1,0.3857
+Turbo 20-step,add a gold crown,0,RF-Inversion,1003,40,1,0.374
+Turbo 20-step,add a gold crown,1,RF-Inversion,1000,40,1,0.4268
+Turbo 20-step,add a gold crown,1,RF-Inversion,1001,40,1,0.5439
+Turbo 20-step,add a gold crown,1,RF-Inversion,1002,40,1,0.418
+Turbo 20-step,add a gold crown,1,RF-Inversion,1003,40,1,0.4229
+Turbo 20-step,add a gold crown,2,RF-Inversion,1000,40,1,0.4971
+Turbo 20-step,add a gold crown,2,RF-Inversion,1001,40,1,0.4844
+Turbo 20-step,add a gold crown,2,RF-Inversion,1002,40,1,0.3369
+Turbo 20-step,add a gold crown,2,RF-Inversion,1003,40,1,0.3389
+Turbo 20-step,add a gold crown,3,RF-Inversion,1000,40,1,0.4053
+Turbo 20-step,add a gold crown,3,RF-Inversion,1001,40,1,0.3066
+Turbo 20-step,add a gold crown,3,RF-Inversion,1002,40,1,0.2734
+Turbo 20-step,add a gold crown,3,RF-Inversion,1003,40,1,0.2998
+Turbo 20-step,brown hair to blonde,0,RF-Inversion,1000,40,1,0.1396
+Turbo 20-step,brown hair to blonde,0,RF-Inversion,1001,40,1,0.1514
+Turbo 20-step,brown hair to blonde,0,RF-Inversion,1002,40,1,0.1973
+Turbo 20-step,brown hair to blonde,0,RF-Inversion,1003,40,1,0.1523
+Turbo 20-step,brown hair to blonde,1,RF-Inversion,1000,40,1,0.1797
+Turbo 20-step,brown hair to blonde,1,RF-Inversion,1001,40,1,0.2021
+Turbo 20-step,brown hair to blonde,1,RF-Inversion,1002,40,1,0.1777
+Turbo 20-step,brown hair to blonde,1,RF-Inversion,1003,40,1,0.1357
+Turbo 20-step,brown hair to blonde,2,RF-Inversion,1000,40,1,0.1533
+Turbo 20-step,brown hair to blonde,2,RF-Inversion,1001,40,1,0.1348
+Turbo 20-step,brown hair to blonde,2,RF-Inversion,1002,40,1,0.0762
+Turbo 20-step,brown hair to blonde,2,RF-Inversion,1003,40,1,0.125
+Turbo 20-step,brown hair to blonde,3,RF-Inversion,1000,40,1,0.1455
+Turbo 20-step,brown hair to blonde,3,RF-Inversion,1001,40,1,0.1533
+Turbo 20-step,brown hair to blonde,3,RF-Inversion,1002,40,1,0.1699
+Turbo 20-step,brown hair to blonde,3,RF-Inversion,1003,40,1,0.0967
+Turbo 20-step,red potion to blue,0,RF-Inversion,1000,40,1,0.373
+Turbo 20-step,red potion to blue,0,RF-Inversion,1001,40,1,0.3311
+Turbo 20-step,red potion to blue,0,RF-Inversion,1002,40,1,0.3555
+Turbo 20-step,red potion to blue,0,RF-Inversion,1003,40,1,0.3164
+Turbo 20-step,red potion to blue,1,RF-Inversion,1000,40,1,0.2393
+Turbo 20-step,red potion to blue,1,RF-Inversion,1001,40,1,0.2324
+Turbo 20-step,red potion to blue,1,RF-Inversion,1002,40,1,0.2715
+Turbo 20-step,red potion to blue,1,RF-Inversion,1003,40,1,0.2617
+Turbo 20-step,red potion to blue,2,RF-Inversion,1000,40,1,0.2344
+Turbo 20-step,red potion to blue,2,RF-Inversion,1001,40,1,0.2246
+Turbo 20-step,red potion to blue,2,RF-Inversion,1002,40,1,0.2285
+Turbo 20-step,red potion to blue,2,RF-Inversion,1003,40,1,0.2314
+Turbo 20-step,red potion to blue,3,RF-Inversion,1000,40,1,0.252
+Turbo 20-step,red potion to blue,3,RF-Inversion,1001,40,1,0.2441
+Turbo 20-step,red potion to blue,3,RF-Inversion,1002,40,1,0.25
+Turbo 20-step,red potion to blue,3,RF-Inversion,1003,40,1,0.2598
+Regular,add a red cape,0,SDEdit 0.6,1000,70,,0.1123
+Regular,add a red cape,0,SDEdit 0.6,1001,70,,0.1162
+Regular,add a red cape,0,SDEdit 0.6,1002,70,,0.083
+Regular,add a red cape,0,SDEdit 0.6,1003,70,,0.1191
+Regular,add a red cape,2,SDEdit 0.6,1000,70,,0.0918
+Regular,add a red cape,2,SDEdit 0.6,1001,70,,0.085
+Regular,add a red cape,2,SDEdit 0.6,1002,70,,0.0996
+Regular,add a red cape,2,SDEdit 0.6,1003,70,,0.0977
+Regular,add a red cape,3,SDEdit 0.6,1000,70,,0.1123
+Regular,add a red cape,3,SDEdit 0.6,1001,70,,0.085
+Regular,add a red cape,3,SDEdit 0.6,1002,70,,0.1094
+Regular,add a red cape,3,SDEdit 0.6,1003,70,,0.1133
+Regular,add a red cape,4,SDEdit 0.6,1000,70,,0.0723
+Regular,add a red cape,4,SDEdit 0.6,1001,70,,0.127
+Regular,add a red cape,4,SDEdit 0.6,1002,70,,0.0801
+Regular,add a red cape,4,SDEdit 0.6,1003,70,,0.082
+Regular,sword to axe,0,SDEdit 0.6,1000,70,,0.1201
+Regular,sword to axe,0,SDEdit 0.6,1001,70,,0.1064
+Regular,sword to axe,0,SDEdit 0.6,1002,70,,0.1152
+Regular,sword to axe,0,SDEdit 0.6,1003,70,,0.1201
+Regular,sword to axe,1,SDEdit 0.6,1000,70,,0.1172
+Regular,sword to axe,1,SDEdit 0.6,1001,70,,0.1074
+Regular,sword to axe,1,SDEdit 0.6,1002,70,,0.1064
+Regular,sword to axe,1,SDEdit 0.6,1003,70,,0.1318
+Regular,sword to axe,2,SDEdit 0.6,1000,70,,0.0947
+Regular,sword to axe,2,SDEdit 0.6,1001,70,,0.083
+Regular,sword to axe,2,SDEdit 0.6,1002,70,,0.0879
+Regular,sword to axe,2,SDEdit 0.6,1003,70,,0.1074
+Regular,sword to axe,3,SDEdit 0.6,1000,70,,0.0947
+Regular,sword to axe,3,SDEdit 0.6,1001,70,,0.0986
+Regular,sword to axe,3,SDEdit 0.6,1002,70,,0.0986
+Regular,sword to axe,3,SDEdit 0.6,1003,70,,0.1035
+Regular,add a gold crown,0,SDEdit 0.6,1000,70,,0.1562
+Regular,add a gold crown,0,SDEdit 0.6,1001,70,,0.1396
+Regular,add a gold crown,0,SDEdit 0.6,1002,70,,0.124
+Regular,add a gold crown,0,SDEdit 0.6,1003,70,,0.1094
+Regular,add a gold crown,1,SDEdit 0.6,1000,70,,0.124
+Regular,add a gold crown,1,SDEdit 0.6,1001,70,,0.1436
+Regular,add a gold crown,1,SDEdit 0.6,1002,70,,0.1172
+Regular,add a gold crown,1,SDEdit 0.6,1003,70,,0.1396
+Regular,add a gold crown,2,SDEdit 0.6,1000,70,,0.127
+Regular,add a gold crown,2,SDEdit 0.6,1001,70,,0.1055
+Regular,add a gold crown,2,SDEdit 0.6,1002,70,,0.1123
+Regular,add a gold crown,2,SDEdit 0.6,1003,70,,0.1045
+Regular,add a gold crown,3,SDEdit 0.6,1000,70,,0.0674
+Regular,add a gold crown,3,SDEdit 0.6,1001,70,,0.0986
+Regular,add a gold crown,3,SDEdit 0.6,1002,70,,0.0654
+Regular,add a gold crown,3,SDEdit 0.6,1003,70,,0.0908
+Regular,brown hair to blonde,0,SDEdit 0.6,1000,70,,0.0791
+Regular,brown hair to blonde,0,SDEdit 0.6,1001,70,,0.0752
+Regular,brown hair to blonde,0,SDEdit 0.6,1002,70,,0.0596
+Regular,brown hair to blonde,0,SDEdit 0.6,1003,70,,0.084
+Regular,brown hair to blonde,1,SDEdit 0.6,1000,70,,0.0811
+Regular,brown hair to blonde,1,SDEdit 0.6,1001,70,,0.0713
+Regular,brown hair to blonde,1,SDEdit 0.6,1002,70,,0.0771
+Regular,brown hair to blonde,1,SDEdit 0.6,1003,70,,0.0791
+Regular,brown hair to blonde,2,SDEdit 0.6,1000,70,,0.0625
+Regular,brown hair to blonde,2,SDEdit 0.6,1001,70,,0.0869
+Regular,brown hair to blonde,2,SDEdit 0.6,1002,70,,0.0742
+Regular,brown hair to blonde,2,SDEdit 0.6,1003,70,,0.0654
+Regular,brown hair to blonde,3,SDEdit 0.6,1000,70,,0.0781
+Regular,brown hair to blonde,3,SDEdit 0.6,1001,70,,0.125
+Regular,brown hair to blonde,3,SDEdit 0.6,1002,70,,0.0586
+Regular,brown hair to blonde,3,SDEdit 0.6,1003,70,,0.0791
+Regular,red potion to blue,0,SDEdit 0.6,1000,70,,0.1904
+Regular,red potion to blue,0,SDEdit 0.6,1001,70,,0.1025
+Regular,red potion to blue,0,SDEdit 0.6,1002,70,,0.2744
+Regular,red potion to blue,0,SDEdit 0.6,1003,70,,0.1621
+Regular,red potion to blue,1,SDEdit 0.6,1000,70,,0.1953
+Regular,red potion to blue,1,SDEdit 0.6,1001,70,,0.1152
+Regular,red potion to blue,1,SDEdit 0.6,1002,70,,0.208
+Regular,red potion to blue,1,SDEdit 0.6,1003,70,,0.2188
+Regular,red potion to blue,2,SDEdit 0.6,1000,70,,0.1562
+Regular,red potion to blue,2,SDEdit 0.6,1001,70,,0.0859
+Regular,red potion to blue,2,SDEdit 0.6,1002,70,,0.1973
+Regular,red potion to blue,2,SDEdit 0.6,1003,70,,0.1123
+Regular,red potion to blue,3,SDEdit 0.6,1000,70,,0.1338
+Regular,red potion to blue,3,SDEdit 0.6,1001,70,,0.0625
+Regular,red potion to blue,3,SDEdit 0.6,1002,70,,0.1572
+Regular,red potion to blue,3,SDEdit 0.6,1003,70,,0.1289
+Regular,add a red cape,0,SDEdit 0.7,1000,82,,0.1904
+Regular,add a red cape,0,SDEdit 0.7,1001,82,,0.1436
+Regular,add a red cape,0,SDEdit 0.7,1002,82,,0.1084
+Regular,add a red cape,0,SDEdit 0.7,1003,82,,0.1885
+Regular,add a red cape,2,SDEdit 0.7,1000,82,,0.1191
+Regular,add a red cape,2,SDEdit 0.7,1001,82,,0.1279
+Regular,add a red cape,2,SDEdit 0.7,1002,82,,0.123
+Regular,add a red cape,2,SDEdit 0.7,1003,82,,0.2031
+Regular,add a red cape,3,SDEdit 0.7,1000,82,,0.1699
+Regular,add a red cape,3,SDEdit 0.7,1001,82,,0.1191
+Regular,add a red cape,3,SDEdit 0.7,1002,82,,0.1553
+Regular,add a red cape,3,SDEdit 0.7,1003,82,,0.1602
+Regular,add a red cape,4,SDEdit 0.7,1000,82,,0.0947
+Regular,add a red cape,4,SDEdit 0.7,1001,82,,0.1367
+Regular,add a red cape,4,SDEdit 0.7,1002,82,,0.1006
+Regular,add a red cape,4,SDEdit 0.7,1003,82,,0.1904
+Regular,sword to axe,0,SDEdit 0.7,1000,82,,0.2031
+Regular,sword to axe,0,SDEdit 0.7,1001,82,,0.1641
+Regular,sword to axe,0,SDEdit 0.7,1002,82,,0.127
+Regular,sword to axe,0,SDEdit 0.7,1003,82,,0.209
+Regular,sword to axe,1,SDEdit 0.7,1000,82,,0.165
+Regular,sword to axe,1,SDEdit 0.7,1001,82,,0.1709
+Regular,sword to axe,1,SDEdit 0.7,1002,82,,0.1602
+Regular,sword to axe,1,SDEdit 0.7,1003,82,,0.166
+Regular,sword to axe,2,SDEdit 0.7,1000,82,,0.123
+Regular,sword to axe,2,SDEdit 0.7,1001,82,,0.1846
+Regular,sword to axe,2,SDEdit 0.7,1002,82,,0.1357
+Regular,sword to axe,2,SDEdit 0.7,1003,82,,0.126
+Regular,sword to axe,3,SDEdit 0.7,1000,82,,0.1426
+Regular,sword to axe,3,SDEdit 0.7,1001,82,,0.1113
+Regular,sword to axe,3,SDEdit 0.7,1002,82,,0.1035
+Regular,sword to axe,3,SDEdit 0.7,1003,82,,0.1719
+Regular,add a gold crown,0,SDEdit 0.7,1000,82,,0.2324
+Regular,add a gold crown,0,SDEdit 0.7,1001,82,,0.291
+Regular,add a gold crown,0,SDEdit 0.7,1002,82,,0.291
+Regular,add a gold crown,0,SDEdit 0.7,1003,82,,0.2197
+Regular,add a gold crown,1,SDEdit 0.7,1000,82,,0.1719
+Regular,add a gold crown,1,SDEdit 0.7,1001,82,,0.1768
+Regular,add a gold crown,1,SDEdit 0.7,1002,82,,0.167
+Regular,add a gold crown,1,SDEdit 0.7,1003,82,,0.2051
+Regular,add a gold crown,2,SDEdit 0.7,1000,82,,0.167
+Regular,add a gold crown,2,SDEdit 0.7,1001,82,,0.1201
+Regular,add a gold crown,2,SDEdit 0.7,1002,82,,0.1514
+Regular,add a gold crown,2,SDEdit 0.7,1003,82,,0.1318
+Regular,add a gold crown,3,SDEdit 0.7,1000,82,,0.2432
+Regular,add a gold crown,3,SDEdit 0.7,1001,82,,0.1465
+Regular,add a gold crown,3,SDEdit 0.7,1002,82,,0.1172
+Regular,add a gold crown,3,SDEdit 0.7,1003,82,,0.1572
+Regular,brown hair to blonde,0,SDEdit 0.7,1000,82,,0.0889
+Regular,brown hair to blonde,0,SDEdit 0.7,1001,82,,0.1328
+Regular,brown hair to blonde,0,SDEdit 0.7,1002,82,,0.1113
+Regular,brown hair to blonde,0,SDEdit 0.7,1003,82,,0.1064
+Regular,brown hair to blonde,1,SDEdit 0.7,1000,82,,0.0996
+Regular,brown hair to blonde,1,SDEdit 0.7,1001,82,,0.1123
+Regular,brown hair to blonde,1,SDEdit 0.7,1002,82,,0.1211
+Regular,brown hair to blonde,1,SDEdit 0.7,1003,82,,0.0957
+Regular,brown hair to blonde,2,SDEdit 0.7,1000,82,,0.0889
+Regular,brown hair to blonde,2,SDEdit 0.7,1001,82,,0.1045
+Regular,brown hair to blonde,2,SDEdit 0.7,1002,82,,0.082
+Regular,brown hair to blonde,2,SDEdit 0.7,1003,82,,0.0869
+Regular,brown hair to blonde,3,SDEdit 0.7,1000,82,,0.0918
+Regular,brown hair to blonde,3,SDEdit 0.7,1001,82,,0.1338
+Regular,brown hair to blonde,3,SDEdit 0.7,1002,82,,0.082
+Regular,brown hair to blonde,3,SDEdit 0.7,1003,82,,0.0869
+Regular,red potion to blue,0,SDEdit 0.7,1000,82,,0.2451
+Regular,red potion to blue,0,SDEdit 0.7,1001,82,,0.1533
+Regular,red potion to blue,0,SDEdit 0.7,1002,82,,0.3213
+Regular,red potion to blue,0,SDEdit 0.7,1003,82,,0.3066
+Regular,red potion to blue,1,SDEdit 0.7,1000,82,,0.2354
+Regular,red potion to blue,1,SDEdit 0.7,1001,82,,0.1338
+Regular,red potion to blue,1,SDEdit 0.7,1002,82,,0.2295
+Regular,red potion to blue,1,SDEdit 0.7,1003,82,,0.2402
+Regular,red potion to blue,2,SDEdit 0.7,1000,82,,0.2227
+Regular,red potion to blue,2,SDEdit 0.7,1001,82,,0.2002
+Regular,red potion to blue,2,SDEdit 0.7,1002,82,,0.2236
+Regular,red potion to blue,2,SDEdit 0.7,1003,82,,0.2275
+Regular,red potion to blue,3,SDEdit 0.7,1000,82,,0.2383
+Regular,red potion to blue,3,SDEdit 0.7,1001,82,,0.1396
+Regular,red potion to blue,3,SDEdit 0.7,1002,82,,0.2285
+Regular,red potion to blue,3,SDEdit 0.7,1003,82,,0.248
+Regular,add a red cape,0,SDEdit 0.8,1000,91,1,0.333
+Regular,add a red cape,0,SDEdit 0.8,1001,91,1,0.2471
+Regular,add a red cape,0,SDEdit 0.8,1002,91,1,0.3779
+Regular,add a red cape,0,SDEdit 0.8,1003,91,1,0.3291
+Regular,add a red cape,2,SDEdit 0.8,1000,91,0,0.2314
+Regular,add a red cape,2,SDEdit 0.8,1001,91,1,0.2861
+Regular,add a red cape,2,SDEdit 0.8,1002,91,0,0.1543
+Regular,add a red cape,2,SDEdit 0.8,1003,91,1,0.292
+Regular,add a red cape,3,SDEdit 0.8,1000,91,1,0.2129
+Regular,add a red cape,3,SDEdit 0.8,1001,91,1,0.2363
+Regular,add a red cape,3,SDEdit 0.8,1002,91,1,0.2061
+Regular,add a red cape,3,SDEdit 0.8,1003,91,1,0.2803
+Regular,add a red cape,4,SDEdit 0.8,1000,91,1,0.2832
+Regular,add a red cape,4,SDEdit 0.8,1001,91,1,0.2559
+Regular,add a red cape,4,SDEdit 0.8,1002,91,1,0.2549
+Regular,add a red cape,4,SDEdit 0.8,1003,91,1,0.2412
+Regular,sword to axe,0,SDEdit 0.8,1000,91,1,0.3301
+Regular,sword to axe,0,SDEdit 0.8,1001,91,1,0.2686
+Regular,sword to axe,0,SDEdit 0.8,1002,91,1,0.2227
+Regular,sword to axe,0,SDEdit 0.8,1003,91,1,0.3389
+Regular,sword to axe,1,SDEdit 0.8,1000,91,1,0.4219
+Regular,sword to axe,1,SDEdit 0.8,1001,91,1,0.417
+Regular,sword to axe,1,SDEdit 0.8,1002,91,1,0.2705
+Regular,sword to axe,1,SDEdit 0.8,1003,91,1,0.3652
+Regular,sword to axe,2,SDEdit 0.8,1000,91,1,0.2881
+Regular,sword to axe,2,SDEdit 0.8,1001,91,1,0.29
+Regular,sword to axe,2,SDEdit 0.8,1002,91,1,0.2285
+Regular,sword to axe,2,SDEdit 0.8,1003,91,1,0.21
+Regular,sword to axe,3,SDEdit 0.8,1000,91,1,0.1846
+Regular,sword to axe,3,SDEdit 0.8,1001,91,1,0.1826
+Regular,sword to axe,3,SDEdit 0.8,1002,91,0,0.2041
+Regular,sword to axe,3,SDEdit 0.8,1003,91,1,0.2314
+Regular,add a gold crown,0,SDEdit 0.8,1000,91,1,0.3906
+Regular,add a gold crown,0,SDEdit 0.8,1001,91,1,0.3125
+Regular,add a gold crown,0,SDEdit 0.8,1002,91,1,0.3535
+Regular,add a gold crown,0,SDEdit 0.8,1003,91,1,0.2559
+Regular,add a gold crown,1,SDEdit 0.8,1000,91,1,0.3828
+Regular,add a gold crown,1,SDEdit 0.8,1001,91,1,0.4053
+Regular,add a gold crown,1,SDEdit 0.8,1002,91,1,0.2324
+Regular,add a gold crown,1,SDEdit 0.8,1003,91,1,0.2734
+Regular,add a gold crown,2,SDEdit 0.8,1000,91,1,0.2393
+Regular,add a gold crown,2,SDEdit 0.8,1001,91,1,0.3525
+Regular,add a gold crown,2,SDEdit 0.8,1002,91,1,0.1787
+Regular,add a gold crown,2,SDEdit 0.8,1003,91,1,0.2275
+Regular,add a gold crown,3,SDEdit 0.8,1000,91,1,0.3457
+Regular,add a gold crown,3,SDEdit 0.8,1001,91,1,0.2578
+Regular,add a gold crown,3,SDEdit 0.8,1002,91,1,0.2207
+Regular,add a gold crown,3,SDEdit 0.8,1003,91,1,0.2764
+Regular,brown hair to blonde,0,SDEdit 0.8,1000,91,1,0.1123
+Regular,brown hair to blonde,0,SDEdit 0.8,1001,91,1,0.1465
+Regular,brown hair to blonde,0,SDEdit 0.8,1002,91,1,0.125
+Regular,brown hair to blonde,0,SDEdit 0.8,1003,91,1,0.124
+Regular,brown hair to blonde,1,SDEdit 0.8,1000,91,1,0.1299
+Regular,brown hair to blonde,1,SDEdit 0.8,1001,91,1,0.1406
+Regular,brown hair to blonde,1,SDEdit 0.8,1002,91,1,0.1543
+Regular,brown hair to blonde,1,SDEdit 0.8,1003,91,1,0.1104
+Regular,brown hair to blonde,2,SDEdit 0.8,1000,91,1,0.1055
+Regular,brown hair to blonde,2,SDEdit 0.8,1001,91,1,0.125
+Regular,brown hair to blonde,2,SDEdit 0.8,1002,91,1,0.084
+Regular,brown hair to blonde,2,SDEdit 0.8,1003,91,1,0.1113
+Regular,brown hair to blonde,3,SDEdit 0.8,1000,91,1,0.1016
+Regular,brown hair to blonde,3,SDEdit 0.8,1001,91,1,0.1338
+Regular,brown hair to blonde,3,SDEdit 0.8,1002,91,1,0.1016
+Regular,brown hair to blonde,3,SDEdit 0.8,1003,91,1,0.0918
+Regular,red potion to blue,0,SDEdit 0.8,1000,91,1,0.3262
+Regular,red potion to blue,0,SDEdit 0.8,1001,91,0,0.1992
+Regular,red potion to blue,0,SDEdit 0.8,1002,91,1,0.3516
+Regular,red potion to blue,0,SDEdit 0.8,1003,91,1,0.3184
+Regular,red potion to blue,1,SDEdit 0.8,1000,91,1,0.2363
+Regular,red potion to blue,1,SDEdit 0.8,1001,91,0,0.166
+Regular,red potion to blue,1,SDEdit 0.8,1002,91,1,0.2373
+Regular,red potion to blue,1,SDEdit 0.8,1003,91,1,0.2598
+Regular,red potion to blue,2,SDEdit 0.8,1000,91,1,0.2236
+Regular,red potion to blue,2,SDEdit 0.8,1001,91,0,0.1504
+Regular,red potion to blue,2,SDEdit 0.8,1002,91,1,0.2236
+Regular,red potion to blue,2,SDEdit 0.8,1003,91,1,0.2314
+Regular,red potion to blue,3,SDEdit 0.8,1000,91,1,0.251
+Regular,red potion to blue,3,SDEdit 0.8,1001,91,0,0.1768
+Regular,red potion to blue,3,SDEdit 0.8,1002,91,1,0.251
+Regular,red potion to blue,3,SDEdit 0.8,1003,91,1,0.25
+Regular,add a red cape,0,SDEdit 0.9,1000,97,,0.3887
+Regular,add a red cape,0,SDEdit 0.9,1001,97,,0.4707
+Regular,add a red cape,0,SDEdit 0.9,1002,97,,0.4453
+Regular,add a red cape,0,SDEdit 0.9,1003,97,,0.4775
+Regular,add a red cape,2,SDEdit 0.9,1000,97,,0.3066
+Regular,add a red cape,2,SDEdit 0.9,1001,97,,0.3486
+Regular,add a red cape,2,SDEdit 0.9,1002,97,,0.3633
+Regular,add a red cape,2,SDEdit 0.9,1003,97,,0.333
+Regular,add a red cape,3,SDEdit 0.9,1000,97,,0.3271
+Regular,add a red cape,3,SDEdit 0.9,1001,97,,0.3242
+Regular,add a red cape,3,SDEdit 0.9,1002,97,,0.3369
+Regular,add a red cape,3,SDEdit 0.9,1003,97,,0.3418
+Regular,add a red cape,4,SDEdit 0.9,1000,97,,0.3369
+Regular,add a red cape,4,SDEdit 0.9,1001,97,,0.2803
+Regular,add a red cape,4,SDEdit 0.9,1002,97,,0.374
+Regular,add a red cape,4,SDEdit 0.9,1003,97,,0.3037
+Regular,sword to axe,0,SDEdit 0.9,1000,97,,0.3574
+Regular,sword to axe,0,SDEdit 0.9,1001,97,,0.4346
+Regular,sword to axe,0,SDEdit 0.9,1002,97,,0.416
+Regular,sword to axe,0,SDEdit 0.9,1003,97,,0.374
+Regular,sword to axe,1,SDEdit 0.9,1000,97,,0.4434
+Regular,sword to axe,1,SDEdit 0.9,1001,97,,0.4766
+Regular,sword to axe,1,SDEdit 0.9,1002,97,,0.3613
+Regular,sword to axe,1,SDEdit 0.9,1003,97,,0.4404
+Regular,sword to axe,2,SDEdit 0.9,1000,97,,0.3145
+Regular,sword to axe,2,SDEdit 0.9,1001,97,,0.4229
+Regular,sword to axe,2,SDEdit 0.9,1002,97,,0.2461
+Regular,sword to axe,2,SDEdit 0.9,1003,97,,0.2793
+Regular,sword to axe,3,SDEdit 0.9,1000,97,,0.4062
+Regular,sword to axe,3,SDEdit 0.9,1001,97,,0.4316
+Regular,sword to axe,3,SDEdit 0.9,1002,97,,0.293
+Regular,sword to axe,3,SDEdit 0.9,1003,97,,0.3652
+Regular,add a gold crown,0,SDEdit 0.9,1000,97,,0.4297
+Regular,add a gold crown,0,SDEdit 0.9,1001,97,,0.6191
+Regular,add a gold crown,0,SDEdit 0.9,1002,97,,0.3721
+Regular,add a gold crown,0,SDEdit 0.9,1003,97,,0.373
+Regular,add a gold crown,1,SDEdit 0.9,1000,97,,0.4248
+Regular,add a gold crown,1,SDEdit 0.9,1001,97,,0.5918
+Regular,add a gold crown,1,SDEdit 0.9,1002,97,,0.416
+Regular,add a gold crown,1,SDEdit 0.9,1003,97,,0.3535
+Regular,add a gold crown,2,SDEdit 0.9,1000,97,,0.5
+Regular,add a gold crown,2,SDEdit 0.9,1001,97,,0.4922
+Regular,add a gold crown,2,SDEdit 0.9,1002,97,,0.3555
+Regular,add a gold crown,2,SDEdit 0.9,1003,97,,0.3418
+Regular,add a gold crown,3,SDEdit 0.9,1000,97,,0.4395
+Regular,add a gold crown,3,SDEdit 0.9,1001,97,,0.4746
+Regular,add a gold crown,3,SDEdit 0.9,1002,97,,0.3105
+Regular,add a gold crown,3,SDEdit 0.9,1003,97,,0.3379
+Regular,brown hair to blonde,0,SDEdit 0.9,1000,97,,0.1436
+Regular,brown hair to blonde,0,SDEdit 0.9,1001,97,,0.1572
+Regular,brown hair to blonde,0,SDEdit 0.9,1002,97,,0.2334
+Regular,brown hair to blonde,0,SDEdit 0.9,1003,97,,0.1719
+Regular,brown hair to blonde,1,SDEdit 0.9,1000,97,,0.3096
+Regular,brown hair to blonde,1,SDEdit 0.9,1001,97,,0.2168
+Regular,brown hair to blonde,1,SDEdit 0.9,1002,97,,0.2012
+Regular,brown hair to blonde,1,SDEdit 0.9,1003,97,,0.1768
+Regular,brown hair to blonde,2,SDEdit 0.9,1000,97,,0.1992
+Regular,brown hair to blonde,2,SDEdit 0.9,1001,97,,0.1758
+Regular,brown hair to blonde,2,SDEdit 0.9,1002,97,,0.0986
+Regular,brown hair to blonde,2,SDEdit 0.9,1003,97,,0.1729
+Regular,brown hair to blonde,3,SDEdit 0.9,1000,97,,0.1396
+Regular,brown hair to blonde,3,SDEdit 0.9,1001,97,,0.1699
+Regular,brown hair to blonde,3,SDEdit 0.9,1002,97,,0.1895
+Regular,brown hair to blonde,3,SDEdit 0.9,1003,97,,0.1348
+Regular,red potion to blue,0,SDEdit 0.9,1000,97,,0.4209
+Regular,red potion to blue,0,SDEdit 0.9,1001,97,,0.3359
+Regular,red potion to blue,0,SDEdit 0.9,1002,97,,0.3535
+Regular,red potion to blue,0,SDEdit 0.9,1003,97,,0.3193
+Regular,red potion to blue,1,SDEdit 0.9,1000,97,,0.2461
+Regular,red potion to blue,1,SDEdit 0.9,1001,97,,0.2549
+Regular,red potion to blue,1,SDEdit 0.9,1002,97,,0.2559
+Regular,red potion to blue,1,SDEdit 0.9,1003,97,,0.2637
+Regular,red potion to blue,2,SDEdit 0.9,1000,97,,0.2314
+Regular,red potion to blue,2,SDEdit 0.9,1001,97,,0.2246
+Regular,red potion to blue,2,SDEdit 0.9,1002,97,,0.2256
+Regular,red potion to blue,2,SDEdit 0.9,1003,97,,0.2314
+Regular,red potion to blue,3,SDEdit 0.9,1000,97,,0.2861
+Regular,red potion to blue,3,SDEdit 0.9,1001,97,,0.2539
+Regular,red potion to blue,3,SDEdit 0.9,1002,97,,0.249
+Regular,red potion to blue,3,SDEdit 0.9,1003,97,,0.2578
+Regular,add a red cape,0,SDEdit 0.95,1000,99,1,0.3994
+Regular,add a red cape,0,SDEdit 0.95,1001,99,1,0.4795
+Regular,add a red cape,0,SDEdit 0.95,1002,99,1,0.4512
+Regular,add a red cape,0,SDEdit 0.95,1003,99,1,0.4707
+Regular,add a red cape,2,SDEdit 0.95,1000,99,1,0.3867
+Regular,add a red cape,2,SDEdit 0.95,1001,99,1,0.3848
+Regular,add a red cape,2,SDEdit 0.95,1002,99,1,0.3926
+Regular,add a red cape,2,SDEdit 0.95,1003,99,1,0.4502
+Regular,add a red cape,3,SDEdit 0.95,1000,99,1,0.3359
+Regular,add a red cape,3,SDEdit 0.95,1001,99,1,0.3779
+Regular,add a red cape,3,SDEdit 0.95,1002,99,1,0.3398
+Regular,add a red cape,3,SDEdit 0.95,1003,99,1,0.3682
+Regular,add a red cape,4,SDEdit 0.95,1000,99,1,0.3535
+Regular,add a red cape,4,SDEdit 0.95,1001,99,1,0.3789
+Regular,add a red cape,4,SDEdit 0.95,1002,99,1,0.3662
+Regular,add a red cape,4,SDEdit 0.95,1003,99,1,0.3232
+Regular,sword to axe,0,SDEdit 0.95,1000,99,1,0.3672
+Regular,sword to axe,0,SDEdit 0.95,1001,99,1,0.4688
+Regular,sword to axe,0,SDEdit 0.95,1002,99,1,0.4316
+Regular,sword to axe,0,SDEdit 0.95,1003,99,1,0.4521
+Regular,sword to axe,1,SDEdit 0.95,1000,99,1,0.4502
+Regular,sword to axe,1,SDEdit 0.95,1001,99,1,0.4805
+Regular,sword to axe,1,SDEdit 0.95,1002,99,1,0.332
+Regular,sword to axe,1,SDEdit 0.95,1003,99,1,0.5059
+Regular,sword to axe,2,SDEdit 0.95,1000,99,1,0.3242
+Regular,sword to axe,2,SDEdit 0.95,1001,99,1,0.4141
+Regular,sword to axe,2,SDEdit 0.95,1002,99,1,0.2441
+Regular,sword to axe,2,SDEdit 0.95,1003,99,1,0.457
+Regular,sword to axe,3,SDEdit 0.95,1000,99,1,0.4004
+Regular,sword to axe,3,SDEdit 0.95,1001,99,1,0.4365
+Regular,sword to axe,3,SDEdit 0.95,1002,99,0,0.3438
+Regular,sword to axe,3,SDEdit 0.95,1003,99,1,0.4043
+Regular,add a gold crown,0,SDEdit 0.95,1000,99,1,0.4541
+Regular,add a gold crown,0,SDEdit 0.95,1001,99,1,0.5762
+Regular,add a gold crown,0,SDEdit 0.95,1002,99,1,0.541
+Regular,add a gold crown,0,SDEdit 0.95,1003,99,1,0.4434
+Regular,add a gold crown,1,SDEdit 0.95,1000,99,1,0.5039
+Regular,add a gold crown,1,SDEdit 0.95,1001,99,1,0.542
+Regular,add a gold crown,1,SDEdit 0.95,1002,99,1,0.5088
+Regular,add a gold crown,1,SDEdit 0.95,1003,99,1,0.4639
+Regular,add a gold crown,2,SDEdit 0.95,1000,99,1,0.5186
+Regular,add a gold crown,2,SDEdit 0.95,1001,99,1,0.5234
+Regular,add a gold crown,2,SDEdit 0.95,1002,99,1,0.4102
+Regular,add a gold crown,2,SDEdit 0.95,1003,99,1,0.4531
+Regular,add a gold crown,3,SDEdit 0.95,1000,99,1,0.4443
+Regular,add a gold crown,3,SDEdit 0.95,1001,99,1,0.4893
+Regular,add a gold crown,3,SDEdit 0.95,1002,99,1,0.3145
+Regular,add a gold crown,3,SDEdit 0.95,1003,99,1,0.4131
+Regular,brown hair to blonde,0,SDEdit 0.95,1000,99,1,0.1406
+Regular,brown hair to blonde,0,SDEdit 0.95,1001,99,1,0.1826
+Regular,brown hair to blonde,0,SDEdit 0.95,1002,99,1,0.2324
+Regular,brown hair to blonde,0,SDEdit 0.95,1003,99,1,0.1865
+Regular,brown hair to blonde,1,SDEdit 0.95,1000,99,1,0.3252
+Regular,brown hair to blonde,1,SDEdit 0.95,1001,99,1,0.2266
+Regular,brown hair to blonde,1,SDEdit 0.95,1002,99,1,0.2012
+Regular,brown hair to blonde,1,SDEdit 0.95,1003,99,1,0.1836
+Regular,brown hair to blonde,2,SDEdit 0.95,1000,99,1,0.2168
+Regular,brown hair to blonde,2,SDEdit 0.95,1001,99,1,0.1963
+Regular,brown hair to blonde,2,SDEdit 0.95,1002,99,1,0.124
+Regular,brown hair to blonde,2,SDEdit 0.95,1003,99,1,0.2441
+Regular,brown hair to blonde,3,SDEdit 0.95,1000,99,1,0.167
+Regular,brown hair to blonde,3,SDEdit 0.95,1001,99,1,0.1875
+Regular,brown hair to blonde,3,SDEdit 0.95,1002,99,1,0.2012
+Regular,brown hair to blonde,3,SDEdit 0.95,1003,99,1,0.1592
+Regular,red potion to blue,0,SDEdit 0.95,1000,99,1,0.3926
+Regular,red potion to blue,0,SDEdit 0.95,1001,99,1,0.4229
+Regular,red potion to blue,0,SDEdit 0.95,1002,99,1,0.3799
+Regular,red potion to blue,0,SDEdit 0.95,1003,99,1,0.3799
+Regular,red potion to blue,1,SDEdit 0.95,1000,99,1,0.2529
+Regular,red potion to blue,1,SDEdit 0.95,1001,99,1,0.2568
+Regular,red potion to blue,1,SDEdit 0.95,1002,99,1,0.2715
+Regular,red potion to blue,1,SDEdit 0.95,1003,99,1,0.2637
+Regular,red potion to blue,2,SDEdit 0.95,1000,99,1,0.2803
+Regular,red potion to blue,2,SDEdit 0.95,1001,99,1,0.2246
+Regular,red potion to blue,2,SDEdit 0.95,1002,99,1,0.2256
+Regular,red potion to blue,2,SDEdit 0.95,1003,99,1,0.2314
+Regular,red potion to blue,3,SDEdit 0.95,1000,99,1,0.3252
+Regular,red potion to blue,3,SDEdit 0.95,1001,99,1,0.2529
+Regular,red potion to blue,3,SDEdit 0.95,1002,99,1,0.249
+Regular,red potion to blue,3,SDEdit 0.95,1003,99,1,0.2578
+Regular,add a red cape,0,FlowEdit 0.6,1000,144,,0.001
+Regular,add a red cape,0,FlowEdit 0.6,1001,144,,0.001
+Regular,add a red cape,0,FlowEdit 0.6,1002,144,,0.0029
+Regular,add a red cape,0,FlowEdit 0.6,1003,144,,0.002
+Regular,add a red cape,2,FlowEdit 0.6,1000,144,,0.0
+Regular,add a red cape,2,FlowEdit 0.6,1001,144,,0.0
+Regular,add a red cape,2,FlowEdit 0.6,1002,144,,0.0
+Regular,add a red cape,2,FlowEdit 0.6,1003,144,,0.0
+Regular,add a red cape,3,FlowEdit 0.6,1000,144,,0.0176
+Regular,add a red cape,3,FlowEdit 0.6,1001,144,,0.0303
+Regular,add a red cape,3,FlowEdit 0.6,1002,144,,0.0137
+Regular,add a red cape,3,FlowEdit 0.6,1003,144,,0.0195
+Regular,add a red cape,4,FlowEdit 0.6,1000,144,,0.001
+Regular,add a red cape,4,FlowEdit 0.6,1001,144,,0.001
+Regular,add a red cape,4,FlowEdit 0.6,1002,144,,0.002
+Regular,add a red cape,4,FlowEdit 0.6,1003,144,,0.001
+Regular,sword to axe,0,FlowEdit 0.6,1000,144,,0.0039
+Regular,sword to axe,0,FlowEdit 0.6,1001,144,,0.0098
+Regular,sword to axe,0,FlowEdit 0.6,1002,144,,0.0098
+Regular,sword to axe,0,FlowEdit 0.6,1003,144,,0.0068
+Regular,sword to axe,1,FlowEdit 0.6,1000,144,,0.0059
+Regular,sword to axe,1,FlowEdit 0.6,1001,144,,0.0029
+Regular,sword to axe,1,FlowEdit 0.6,1002,144,,0.0039
+Regular,sword to axe,1,FlowEdit 0.6,1003,144,,0.0039
+Regular,sword to axe,2,FlowEdit 0.6,1000,144,,0.001
+Regular,sword to axe,2,FlowEdit 0.6,1001,144,,0.001
+Regular,sword to axe,2,FlowEdit 0.6,1002,144,,0.0049
+Regular,sword to axe,2,FlowEdit 0.6,1003,144,,0.001
+Regular,sword to axe,3,FlowEdit 0.6,1000,144,,0.0166
+Regular,sword to axe,3,FlowEdit 0.6,1001,144,,0.0166
+Regular,sword to axe,3,FlowEdit 0.6,1002,144,,0.0156
+Regular,sword to axe,3,FlowEdit 0.6,1003,144,,0.0186
+Regular,add a gold crown,0,FlowEdit 0.6,1000,144,,0.0127
+Regular,add a gold crown,0,FlowEdit 0.6,1001,144,,0.0088
+Regular,add a gold crown,0,FlowEdit 0.6,1002,144,,0.0156
+Regular,add a gold crown,0,FlowEdit 0.6,1003,144,,0.0117
+Regular,add a gold crown,1,FlowEdit 0.6,1000,144,,0.0254
+Regular,add a gold crown,1,FlowEdit 0.6,1001,144,,0.0186
+Regular,add a gold crown,1,FlowEdit 0.6,1002,144,,0.0205
+Regular,add a gold crown,1,FlowEdit 0.6,1003,144,,0.0225
+Regular,add a gold crown,2,FlowEdit 0.6,1000,144,,0.0186
+Regular,add a gold crown,2,FlowEdit 0.6,1001,144,,0.0176
+Regular,add a gold crown,2,FlowEdit 0.6,1002,144,,0.0166
+Regular,add a gold crown,2,FlowEdit 0.6,1003,144,,0.0186
+Regular,add a gold crown,3,FlowEdit 0.6,1000,144,,0.0059
+Regular,add a gold crown,3,FlowEdit 0.6,1001,144,,0.0078
+Regular,add a gold crown,3,FlowEdit 0.6,1002,144,,0.0078
+Regular,add a gold crown,3,FlowEdit 0.6,1003,144,,0.0107
+Regular,brown hair to blonde,0,FlowEdit 0.6,1000,144,,0.0518
+Regular,brown hair to blonde,0,FlowEdit 0.6,1001,144,,0.0527
+Regular,brown hair to blonde,0,FlowEdit 0.6,1002,144,,0.0527
+Regular,brown hair to blonde,0,FlowEdit 0.6,1003,144,,0.0527
+Regular,brown hair to blonde,1,FlowEdit 0.6,1000,144,,0.0312
+Regular,brown hair to blonde,1,FlowEdit 0.6,1001,144,,0.0332
+Regular,brown hair to blonde,1,FlowEdit 0.6,1002,144,,0.0303
+Regular,brown hair to blonde,1,FlowEdit 0.6,1003,144,,0.0322
+Regular,brown hair to blonde,2,FlowEdit 0.6,1000,144,,0.0342
+Regular,brown hair to blonde,2,FlowEdit 0.6,1001,144,,0.0371
+Regular,brown hair to blonde,2,FlowEdit 0.6,1002,144,,0.0342
+Regular,brown hair to blonde,2,FlowEdit 0.6,1003,144,,0.0352
+Regular,brown hair to blonde,3,FlowEdit 0.6,1000,144,,0.041
+Regular,brown hair to blonde,3,FlowEdit 0.6,1001,144,,0.043
+Regular,brown hair to blonde,3,FlowEdit 0.6,1002,144,,0.042
+Regular,brown hair to blonde,3,FlowEdit 0.6,1003,144,,0.043
+Regular,red potion to blue,0,FlowEdit 0.6,1000,144,,0.0596
+Regular,red potion to blue,0,FlowEdit 0.6,1001,144,,0.0723
+Regular,red potion to blue,0,FlowEdit 0.6,1002,144,,0.0684
+Regular,red potion to blue,0,FlowEdit 0.6,1003,144,,0.1006
+Regular,red potion to blue,1,FlowEdit 0.6,1000,144,,0.0918
+Regular,red potion to blue,1,FlowEdit 0.6,1001,144,,0.0791
+Regular,red potion to blue,1,FlowEdit 0.6,1002,144,,0.1484
+Regular,red potion to blue,1,FlowEdit 0.6,1003,144,,0.0771
+Regular,red potion to blue,2,FlowEdit 0.6,1000,144,,0.1064
+Regular,red potion to blue,2,FlowEdit 0.6,1001,144,,0.0977
+Regular,red potion to blue,2,FlowEdit 0.6,1002,144,,0.1016
+Regular,red potion to blue,2,FlowEdit 0.6,1003,144,,0.1025
+Regular,red potion to blue,3,FlowEdit 0.6,1000,144,,0.1094
+Regular,red potion to blue,3,FlowEdit 0.6,1001,144,,0.1035
+Regular,red potion to blue,3,FlowEdit 0.6,1002,144,,0.1055
+Regular,red potion to blue,3,FlowEdit 0.6,1003,144,,0.1055
+Regular,add a red cape,0,FlowEdit 0.8,1000,184,1,0.0752
+Regular,add a red cape,0,FlowEdit 0.8,1001,184,1,0.0859
+Regular,add a red cape,0,FlowEdit 0.8,1002,184,0,0.0078
+Regular,add a red cape,0,FlowEdit 0.8,1003,184,1,0.1348
+Regular,add a red cape,2,FlowEdit 0.8,1000,184,1,0.0898
+Regular,add a red cape,2,FlowEdit 0.8,1001,184,1,0.082
+Regular,add a red cape,2,FlowEdit 0.8,1002,184,1,0.1035
+Regular,add a red cape,2,FlowEdit 0.8,1003,184,1,0.1084
+Regular,add a red cape,3,FlowEdit 0.8,1000,184,1,0.1396
+Regular,add a red cape,3,FlowEdit 0.8,1001,184,1,0.0957
+Regular,add a red cape,3,FlowEdit 0.8,1002,184,1,0.1123
+Regular,add a red cape,3,FlowEdit 0.8,1003,184,1,0.1074
+Regular,add a red cape,4,FlowEdit 0.8,1000,184,1,0.0762
+Regular,add a red cape,4,FlowEdit 0.8,1001,184,1,0.0781
+Regular,add a red cape,4,FlowEdit 0.8,1002,184,1,0.0723
+Regular,add a red cape,4,FlowEdit 0.8,1003,184,1,0.0859
+Regular,sword to axe,0,FlowEdit 0.8,1000,184,1,0.084
+Regular,sword to axe,0,FlowEdit 0.8,1001,184,1,0.0938
+Regular,sword to axe,0,FlowEdit 0.8,1002,184,1,0.0938
+Regular,sword to axe,0,FlowEdit 0.8,1003,184,1,0.0869
+Regular,sword to axe,1,FlowEdit 0.8,1000,184,1,0.1172
+Regular,sword to axe,1,FlowEdit 0.8,1001,184,1,0.0947
+Regular,sword to axe,1,FlowEdit 0.8,1002,184,1,0.1113
+Regular,sword to axe,1,FlowEdit 0.8,1003,184,1,0.0791
+Regular,sword to axe,2,FlowEdit 0.8,1000,184,1,0.082
+Regular,sword to axe,2,FlowEdit 0.8,1001,184,1,0.0811
+Regular,sword to axe,2,FlowEdit 0.8,1002,184,1,0.1162
+Regular,sword to axe,2,FlowEdit 0.8,1003,184,1,0.1006
+Regular,sword to axe,3,FlowEdit 0.8,1000,184,1,0.0586
+Regular,sword to axe,3,FlowEdit 0.8,1001,184,1,0.0596
+Regular,sword to axe,3,FlowEdit 0.8,1002,184,0,0.0312
+Regular,sword to axe,3,FlowEdit 0.8,1003,184,1,0.0576
+Regular,add a gold crown,0,FlowEdit 0.8,1000,184,1,0.0312
+Regular,add a gold crown,0,FlowEdit 0.8,1001,184,1,0.0508
+Regular,add a gold crown,0,FlowEdit 0.8,1002,184,1,0.043
+Regular,add a gold crown,0,FlowEdit 0.8,1003,184,1,0.0264
+Regular,add a gold crown,1,FlowEdit 0.8,1000,184,1,0.0537
+Regular,add a gold crown,1,FlowEdit 0.8,1001,184,1,0.0352
+Regular,add a gold crown,1,FlowEdit 0.8,1002,184,1,0.0439
+Regular,add a gold crown,1,FlowEdit 0.8,1003,184,1,0.0264
+Regular,add a gold crown,2,FlowEdit 0.8,1000,184,1,0.0391
+Regular,add a gold crown,2,FlowEdit 0.8,1001,184,1,0.0332
+Regular,add a gold crown,2,FlowEdit 0.8,1002,184,1,0.0283
+Regular,add a gold crown,2,FlowEdit 0.8,1003,184,1,0.041
+Regular,add a gold crown,3,FlowEdit 0.8,1000,184,1,0.0195
+Regular,add a gold crown,3,FlowEdit 0.8,1001,184,1,0.0332
+Regular,add a gold crown,3,FlowEdit 0.8,1002,184,1,0.0195
+Regular,add a gold crown,3,FlowEdit 0.8,1003,184,1,0.0205
+Regular,brown hair to blonde,0,FlowEdit 0.8,1000,184,1,0.0576
+Regular,brown hair to blonde,0,FlowEdit 0.8,1001,184,1,0.0547
+Regular,brown hair to blonde,0,FlowEdit 0.8,1002,184,1,0.0586
+Regular,brown hair to blonde,0,FlowEdit 0.8,1003,184,1,0.0547
+Regular,brown hair to blonde,1,FlowEdit 0.8,1000,184,1,0.085
+Regular,brown hair to blonde,1,FlowEdit 0.8,1001,184,1,0.0479
+Regular,brown hair to blonde,1,FlowEdit 0.8,1002,184,1,0.0439
+Regular,brown hair to blonde,1,FlowEdit 0.8,1003,184,1,0.0469
+Regular,brown hair to blonde,2,FlowEdit 0.8,1000,184,1,0.0469
+Regular,brown hair to blonde,2,FlowEdit 0.8,1001,184,1,0.0723
+Regular,brown hair to blonde,2,FlowEdit 0.8,1002,184,1,0.0439
+Regular,brown hair to blonde,2,FlowEdit 0.8,1003,184,1,0.0469
+Regular,brown hair to blonde,3,FlowEdit 0.8,1000,184,1,0.0547
+Regular,brown hair to blonde,3,FlowEdit 0.8,1001,184,1,0.0537
+Regular,brown hair to blonde,3,FlowEdit 0.8,1002,184,1,0.0439
+Regular,brown hair to blonde,3,FlowEdit 0.8,1003,184,1,0.0439
+Regular,red potion to blue,0,FlowEdit 0.8,1000,184,1,0.3008
+Regular,red potion to blue,0,FlowEdit 0.8,1001,184,1,0.3018
+Regular,red potion to blue,0,FlowEdit 0.8,1002,184,1,0.3008
+Regular,red potion to blue,0,FlowEdit 0.8,1003,184,1,0.3018
+Regular,red potion to blue,1,FlowEdit 0.8,1000,184,1,0.2207
+Regular,red potion to blue,1,FlowEdit 0.8,1001,184,1,0.2207
+Regular,red potion to blue,1,FlowEdit 0.8,1002,184,1,0.2207
+Regular,red potion to blue,1,FlowEdit 0.8,1003,184,1,0.2207
+Regular,red potion to blue,2,FlowEdit 0.8,1000,184,1,0.2148
+Regular,red potion to blue,2,FlowEdit 0.8,1001,184,1,0.2139
+Regular,red potion to blue,2,FlowEdit 0.8,1002,184,1,0.2148
+Regular,red potion to blue,2,FlowEdit 0.8,1003,184,1,0.2061
+Regular,red potion to blue,3,FlowEdit 0.8,1000,184,1,0.2168
+Regular,red potion to blue,3,FlowEdit 0.8,1001,184,1,0.2158
+Regular,red potion to blue,3,FlowEdit 0.8,1002,184,1,0.2158
+Regular,red potion to blue,3,FlowEdit 0.8,1003,184,1,0.2168
+Regular,add a red cape,0,RF-Inversion,1000,162,1,0.3896
+Regular,add a red cape,0,RF-Inversion,1001,162,1,0.4053
+Regular,add a red cape,0,RF-Inversion,1002,162,1,0.3799
+Regular,add a red cape,0,RF-Inversion,1003,162,1,0.4209
+Regular,add a red cape,2,RF-Inversion,1000,162,1,0.2188
+Regular,add a red cape,2,RF-Inversion,1001,162,1,0.3135
+Regular,add a red cape,2,RF-Inversion,1002,162,1,0.2656
+Regular,add a red cape,2,RF-Inversion,1003,162,1,0.2646
+Regular,add a red cape,3,RF-Inversion,1000,162,1,0.252
+Regular,add a red cape,3,RF-Inversion,1001,162,1,0.1973
+Regular,add a red cape,3,RF-Inversion,1002,162,1,0.2842
+Regular,add a red cape,3,RF-Inversion,1003,162,1,0.2959
+Regular,add a red cape,4,RF-Inversion,1000,162,1,0.2979
+Regular,add a red cape,4,RF-Inversion,1001,162,1,0.2471
+Regular,add a red cape,4,RF-Inversion,1002,162,1,0.2061
+Regular,add a red cape,4,RF-Inversion,1003,162,1,0.2715
+Regular,sword to axe,0,RF-Inversion,1000,162,1,0.3408
+Regular,sword to axe,0,RF-Inversion,1001,162,1,0.2969
+Regular,sword to axe,0,RF-Inversion,1002,162,1,0.375
+Regular,sword to axe,0,RF-Inversion,1003,162,1,0.3525
+Regular,sword to axe,1,RF-Inversion,1000,162,0,0.3262
+Regular,sword to axe,1,RF-Inversion,1001,162,1,0.4668
+Regular,sword to axe,1,RF-Inversion,1002,162,1,0.3604
+Regular,sword to axe,1,RF-Inversion,1003,162,1,0.3809
+Regular,sword to axe,2,RF-Inversion,1000,162,1,0.2217
+Regular,sword to axe,2,RF-Inversion,1001,162,1,0.4092
+Regular,sword to axe,2,RF-Inversion,1002,162,1,0.2422
+Regular,sword to axe,2,RF-Inversion,1003,162,1,0.292
+Regular,sword to axe,3,RF-Inversion,1000,162,1,0.1914
+Regular,sword to axe,3,RF-Inversion,1001,162,1,0.1934
+Regular,sword to axe,3,RF-Inversion,1002,162,0,0.2461
+Regular,sword to axe,3,RF-Inversion,1003,162,1,0.2988
+Regular,add a gold crown,0,RF-Inversion,1000,162,1,0.4053
+Regular,add a gold crown,0,RF-Inversion,1001,162,1,0.3477
+Regular,add a gold crown,0,RF-Inversion,1002,162,1,0.3525
+Regular,add a gold crown,0,RF-Inversion,1003,162,1,0.3252
+Regular,add a gold crown,1,RF-Inversion,1000,162,1,0.3906
+Regular,add a gold crown,1,RF-Inversion,1001,162,1,0.4131
+Regular,add a gold crown,1,RF-Inversion,1002,162,1,0.3252
+Regular,add a gold crown,1,RF-Inversion,1003,162,1,0.2861
+Regular,add a gold crown,2,RF-Inversion,1000,162,1,0.3623
+Regular,add a gold crown,2,RF-Inversion,1001,162,1,0.2773
+Regular,add a gold crown,2,RF-Inversion,1002,162,1,0.1797
+Regular,add a gold crown,2,RF-Inversion,1003,162,1,0.249
+Regular,add a gold crown,3,RF-Inversion,1000,162,1,0.292
+Regular,add a gold crown,3,RF-Inversion,1001,162,1,0.3115
+Regular,add a gold crown,3,RF-Inversion,1002,162,1,0.2666
+Regular,add a gold crown,3,RF-Inversion,1003,162,1,0.2939
+Regular,brown hair to blonde,0,RF-Inversion,1000,162,1,0.1367
+Regular,brown hair to blonde,0,RF-Inversion,1001,162,1,0.1465
+Regular,brown hair to blonde,0,RF-Inversion,1002,162,1,0.1797
+Regular,brown hair to blonde,0,RF-Inversion,1003,162,1,0.1377
+Regular,brown hair to blonde,1,RF-Inversion,1000,162,1,0.166
+Regular,brown hair to blonde,1,RF-Inversion,1001,162,1,0.1836
+Regular,brown hair to blonde,1,RF-Inversion,1002,162,1,0.1699
+Regular,brown hair to blonde,1,RF-Inversion,1003,162,1,0.127
+Regular,brown hair to blonde,2,RF-Inversion,1000,162,1,0.1709
+Regular,brown hair to blonde,2,RF-Inversion,1001,162,1,0.1475
+Regular,brown hair to blonde,2,RF-Inversion,1002,162,1,0.082
+Regular,brown hair to blonde,2,RF-Inversion,1003,162,1,0.124
+Regular,brown hair to blonde,3,RF-Inversion,1000,162,1,0.1006
+Regular,brown hair to blonde,3,RF-Inversion,1001,162,1,0.1396
+Regular,brown hair to blonde,3,RF-Inversion,1002,162,1,0.1875
+Regular,brown hair to blonde,3,RF-Inversion,1003,162,1,0.1143
+Regular,red potion to blue,0,RF-Inversion,1000,162,1,0.416
+Regular,red potion to blue,0,RF-Inversion,1001,162,1,0.3359
+Regular,red potion to blue,0,RF-Inversion,1002,162,1,0.3535
+Regular,red potion to blue,0,RF-Inversion,1003,162,1,0.3193
+Regular,red potion to blue,1,RF-Inversion,1000,162,1,0.2461
+Regular,red potion to blue,1,RF-Inversion,1001,162,1,0.2334
+Regular,red potion to blue,1,RF-Inversion,1002,162,1,0.2559
+Regular,red potion to blue,1,RF-Inversion,1003,162,1,0.2637
+Regular,red potion to blue,2,RF-Inversion,1000,162,1,0.2334
+Regular,red potion to blue,2,RF-Inversion,1001,162,1,0.2246
+Regular,red potion to blue,2,RF-Inversion,1002,162,1,0.2256
+Regular,red potion to blue,2,RF-Inversion,1003,162,1,0.2314
+Regular,red potion to blue,3,RF-Inversion,1000,162,1,0.252
+Regular,red potion to blue,3,RF-Inversion,1001,162,1,0.2451
+Regular,red potion to blue,3,RF-Inversion,1002,162,1,0.25
+Regular,red potion to blue,3,RF-Inversion,1003,162,1,0.2578

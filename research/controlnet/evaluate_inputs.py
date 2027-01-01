@@ -131,14 +131,15 @@ class Drawer:
 def draw_inpaint(d, part, noise):
     old, new, who = [r[0] for r, _ in part], [r[1] for r, _ in part], [r[0].split(" holding")[0].split(", ")[0] for r, _ in part]
     (text, empty), (old_text, _), (bare, _) = d.text(new), d.text(old), d.text([f"{w}, front view" for w in who])
+    every = tuple(t.expand(len(part), *t.shape[1:]) for t in empty)   # diffedit wants a row for each sprite
     source = D.tidy(d.sample(old_text, empty, [6000 + 100 * r[2] + 10 * r[4] + k for r, k in part]))
     held = torch.tensor([r[4] for r, _ in part], device=d.device).bool()
     area = head_area(source)
     if held.any():
-        where = D.difference(d.backend, source, bare, old_text, empty, [7000 + 100 * r[2] + k for r, k in part])
+        where = D.difference(d.backend, source, bare, old_text, every, [7000 + 100 * r[2] + k for r, k in part])
         area = torch.where(held[:, None, None, None], hand_area(source, where), area)
     out = {"source": source, "area": area}
-    out["repaint"] = D.redraw(d.backend, source, area, text, empty, noise)
+    out["repaint"] = D.redraw(d.backend, source, area, text, every, noise, steps=d.steps)
     out["held"] = d.sample(text, empty, noise, keep_rest(source, area))
     out["prompt"] = d.sample(text, empty, noise)
     for name in d.each_net(M.inpaint(source, area)):

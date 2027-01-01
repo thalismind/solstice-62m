@@ -523,3 +523,26 @@ def test_input_rules():
     assert I.verdict("palette", [dict(distance=down, subject=up)] * 2) == "better than naming the colours"
     assert I.verdict("palette", [dict(distance=down, subject=flat)] * 2) == "closer colours, no clear cost"
     assert I.verdict("palette", [dict(distance=down, subject=down)] * 2) == "not better"
+
+
+@pytest.mark.parametrize("task", ("inpaint", "palette"))
+def test_whole_test_draws_on_regular(tmp_path, monkeypatch, task):
+    """Regular has no guidance built in, so every method also runs with the empty prompt."""
+    monkeypatch.setattr(I.G, "TorchBackend", Backend)
+    monkeypatch.setattr(I.G, "TextEncoder", Encoder)
+    monkeypatch.setattr(I.D, "redraw", lambda *a, steps=None, **k: redraw(*a, steps=2, **k))
+    monkeypatch.setattr(I.Drawer, "sample", lambda d, text, empty, seeds, guide=None, steps=2: I.G.sample(
+        d.backend, text, empty, steps, 4.0, 0, "euler", len(seeds), palette=guide, seeds=seeds))
+    C.save(C.attach(toy_model(), M.CHANNELS[task]), tmp_path / "c.safetensors", {"kind": task})
+    I.main(["draw", task, "--control", str(tmp_path / "c.safetensors"), "--seeds", "1", "--every", "75", "--out", str(tmp_path / "t"), "--device", "cpu"])
+    drawn = np.load(tmp_path / "t.npz")
+    if task == "palette":
+        assert set(drawn) == {"prompt", "named", "net-1", "lock"} and np.array_equal(drawn["net-1"], drawn["prompt"])
+        return
+    assert {"source", "area", "repaint", "held", "prompt", "net-1", "net-1-alone"} == set(drawn)
+    for name in ("repaint", "held", "net-1"):
+        assert np.array_equal(drawn[name][~drawn["area"]], drawn["source"][~drawn["area"]])   # the rest is kept exactly
+    assert np.array_equal(drawn["net-1"], drawn["held"])                                      # untrained: the base model
+
+
+redraw = I.D.redraw

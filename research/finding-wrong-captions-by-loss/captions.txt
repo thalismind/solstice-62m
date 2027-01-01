@@ -1,0 +1,48 @@
+brown horse, side view, facing right
+grey wolf, side view, facing right
+orange cat, side view, facing right
+red dragon, side view, facing right
+yellow fish, side view, facing right
+blue bird, side view, facing right
+green frog, side view, facing right
+black sheep dog, side view, facing right
+small red car, side view, facing right
+blue pickup truck, side view, facing right
+yellow bus, side view, facing right
+grey tank, side view, facing right
+man in a green coat walking, side view, facing right
+woman in a red dress walking, side view, facing right
+knight in silver armour walking, side view, facing right
+pirate with a brown coat walking, side view, facing right
+white rabbit, side view, facing left
+pink pig, side view, facing left
+brown bear, side view, facing left
+purple snail, side view, facing left
+green crocodile, side view, facing left
+grey elephant, side view, facing left
+red motorcycle, side view, facing left
+blue steam train, side view, facing left
+yellow duck, side view, facing left
+brown fox, side view, facing left
+woman with blonde hair in a blue coat walking, side view, facing left
+man in a black suit walking, side view, facing left
+wizard in a purple robe walking, side view, facing left
+farmer in blue overalls walking, side view, facing left
+soldier in a green uniform walking, side view, facing left
+archer in a brown tunic walking, side view, facing left
+brown owl, front view
+white cat, front view
+green alien, front view
+red robot, front view
+yellow chick, front view
+grey mouse, front view
+blue backpack, front view
+red toolbox, front view
+wooden treasure chest, front view
+brown teddy bear, front view
+woman in a yellow dress standing, front view
+man in a red jacket standing, front view
+chef in a white hat standing, front view
+nurse in a blue uniform standing, front view
+king in a red robe standing, front view
+witch in a purple hat standing, front view

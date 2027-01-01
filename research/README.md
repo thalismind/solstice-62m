@@ -28,6 +28,7 @@ Making a faster student from a finished model.
 | [Improved Reflow](improved-reflow) | Can the trainer pair the teacher's starting noise with its final sprite instead of matching short steps? | Yes, in a toy CPU test. `gate` matched the run's final evaluation and all 136 EMA tensors matched after resume. Research patch only; sprite quality untested |
 | [Improved Reflow: paired evaluation](improved-reflow/paired-evaluation.md) | How can we check paired logs and replay blind sheets from saved arrays? | Match batch and control hashes, then replay the saved layout key. Checked on CPU fixtures; no model quality result. |
 | [Original-image Reflow](improved-reflow/original-image-reflow.md) | Can we keep the original pixels in a teacher-matched pair? | Yes. Solve from image to noise. CPU checks cover both directions, weighted MSE, U-shaped time with pseudo-Huber and pixel auxiliaries. Reversing Euler did not recover the input exactly. No training. |
+| [FlowSteer with an original-image anchor](flowsteer) | Does the original image still affect the student gradient when the local step starts on the teacher's path? | Yes in a CPU equation check. At pure noise, changing the colour changed the image gradient but not the local gradient. No training or quality comparison. |
 
 ## Inference
 

@@ -1,0 +1,643 @@
+--- a/generate.py
++++ b/generate.py
+@@ -23,7 +23,7 @@
+ import hashlib
+ import json
++import math
+ import os
+ import re
+-from functools import lru_cache
+ from pathlib import Path
+
+@@ -43,8 +43,6 @@
+ CONFIG = json.loads((ROOT / "config.json").read_text())
+ S80_CONFIG = "configs/s80-1201.json"
+-SAMPLERS = ("euler", "heun", "fireflow", "bns")
+-SCHEDULERS = ("uniform", "fitted")
+-REGULAR_SHA256 = "cef2731f5db023e5be5b1e8d8e72ba494abaa4b709bbb14e1bee16dc442514ef"
+-REGULAR_CALLS = {11: 19, 9: 15}
++UNIPC_SAMPLERS = ("unip", "unipc")
++SAMPLERS = ("euler", "heun", "fireflow", *UNIPC_SAMPLERS)
+ TEXT_ENCODER = "google/t5gemma-2b-2b-ul2"   # the encoder Solstice was trained with (training uses it directly)
+ DEFAULT_TEXT_ENCODER = "prism-60m"           # what generate(), iter_generate_many() and the command line draw with
+@@ -559,5 +557,4 @@
+         with safe_open(checkpoint, framework="pt", device="cpu") as f:
+             metadata = f.metadata() or {}
+-        self.profile_checkpoint = checkpoint if engine == "torch" and lora is None else None
+         self.guided = metadata.get("guidance_distilled") == "true"
+         self.steps = int(metadata.get("sampling_steps", 40))
+@@ -572,4 +569,5 @@
+         self.sc_input = bool(kwargs.get("self_cond"))
+         self.model = SolsticeGenerator(**kwargs)
++        self.core_loops = self.model.core_loops
+         self.model.load_state_dict(load_generator_state(checkpoint, metadata), strict=True)
+         if lora:
+@@ -612,6 +610,20 @@
+             return self.engine.call(x, t, condition, guidance)
+         tokens, mask, pool = condition
+-        tt = torch.full((x.shape[0],), t, device=self.device)
++        # DSS needs gradients through the time embedding and x0-to-velocity conversion too.
++        tt = t.expand(x.shape[0]) if torch.is_tensor(t) else torch.full((x.shape[0],), t, device=self.device)
+         w = torch.full((x.shape[0],), guidance, device=self.device) if self.guided else None
++        if getattr(self, 'checkpoint_solver', False) and torch.is_grad_enabled():
++            from torch.utils.checkpoint import checkpoint
++            # Count backward recomputation entries separately from the sampling budget.
++            first = True
++
++            def forward(*args):
++                nonlocal first
++                if not first:
++                    self.recompute_entries += 1
++                first = False
++                return self._forward(*args)
++
++            return checkpoint(forward, x, tt, pool, tokens, mask, w, sc, use_reentrant=False)
+         if not self.cuda_graph:
+             return self._forward(x, tt, pool, tokens, mask, w, sc)
+@@ -697,92 +709,139 @@
+
+
+-def add_sampling_options(parser):
+-    parser.add_argument("--steps", type=int, help="default: the checkpoint's own; BNS and fitted need 11 or 9")
+-    parser.add_argument("--sampler", choices=SAMPLERS,
+-                        help="default: the checkpoint's own; bns is for Regular CFG 4, fireflow is experimental")
+-    parser.add_argument("--scheduler", choices=SCHEDULERS, default="uniform",
+-                        help="time grid (default: uniform); fitted requires Regular CFG 4 and --sampler euler or bns")
+-
+-
+-def uses_profile(sampler, scheduler):
+-    if scheduler not in SCHEDULERS:
+-        raise ValueError(f"scheduler must be one of {', '.join(SCHEDULERS)}")
+-    return sampler == "bns" or scheduler == "fitted"
+-
+-
+-@lru_cache(maxsize=None, typed=True)
+-def regular_profile(steps, sampler, scheduler, device="cpu"):
+-    """Resolve an exact fixed grid and its own BNS rows once per device, never interpolate."""
+-    if sampler not in ("euler", "bns"):
+-        raise ValueError("--scheduler fitted requires --sampler euler or bns (not the Regular Heun default)")
+-    if type(steps) is not int or steps not in REGULAR_CALLS:
+-        raise ValueError("BNS and fitted require --steps 11 or 9 (19 or 15 model calls)")
+-    try:
+-        profile = load_config("regular_sampling.json")[str(steps)][scheduler]
+-        times = profile["timesteps"]
+-        rows = profile["rows"] if sampler == "bns" else []
+-    except (KeyError, TypeError, ValueError, OSError) as e:
+-        raise ValueError(f"No usable {steps}-step {sampler}/{scheduler} profile in regular_sampling.json") from e
+-    if (not isinstance(times, list) or len(times) != steps + 1
+-            or any(type(t) not in (int, float) or not 0 <= t <= 1 for t in times)
+-            or times[0] != 1 or times[-1] != 0 or not (np.diff(np.asarray(times, dtype=np.float32)) < 0).all()
+-            or steps + sum(t <= 0.75 + 1e-5 for t in times[:-1]) != REGULAR_CALLS[steps]
+-            or (scheduler == "uniform" and times != torch.linspace(1, 0, steps + 1, dtype=torch.float32).tolist())):
+-        raise ValueError(f"Invalid {steps}-step {scheduler} timesteps in regular_sampling.json")
+-    if sampler == "bns":
+-        if not isinstance(rows, list) or len(rows) != steps - 1:
+-            raise ValueError("BNS requires one coefficient row per nonterminal step")
+-        for i, row in enumerate(rows):
+-            if (not isinstance(row, list) or len(row) != i + 2
+-                    or any(type(c) not in (int, float) or not abs(c) <= float(np.finfo(np.float32).max) for c in row)):
+-                raise ValueError(f"Invalid BNS row {i} in regular_sampling.json")
+-    return tuple(times), tuple(torch.tensor(row, device=device, dtype=torch.float32) for row in rows)
+-
+-
+-def check_regular_checkpoint(checkpoint):
+-    if checkpoint is None or file_sha256(checkpoint) != REGULAR_SHA256:
+-        raise ValueError("BNS and fitted require the unmodified Regular pytorch/d62-1224/teacher.safetensors")
+-
+-
+-def validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype=None,
+-                      engine=None, lora=None, palette=None, init=None, reference=None, tileset=None,
+-                      cuda_graph=False, compile=None):
+-    """Reject incompatible profiles before loading models or creating output files."""
+-    if not uses_profile(sampler, scheduler):
+-        return
+-    regular_profile(steps, sampler, scheduler)
+-    if guidance != 4.0:
+-        raise ValueError("BNS and fitted require --guidance 4")
+-    encoder = DEFAULT_TEXT_ENCODER if text_encoder is None else text_encoder
+-    if (encoder != "prism-60m" or text_encoder_dtype is not None
+-            or TEXT_ENCODERS["prism-60m"][1] != "6a290b0490f7b3dfd824d860019b177c57fa646a"):
+-        raise ValueError("BNS and fitted require --text-encoder prism-60m with its default dtype")
+-    if any(x is not None for x in (lora, palette, init, reference, tileset)):
+-        raise ValueError("BNS and fitted require plain text to image (no LoRA, palette, init, reference or tileset)")
+-    if cuda_graph or compile:
+-        raise ValueError("BNS and fitted require eager torch without --cuda-graph or --compile")
+-    if (checkpoint is None or str(checkpoint) == solstice_hub.DEFAULT_CHECKPOINT
++CFG_CUTOFF = 0.75 + 1e-5
++
++
++def _needs_cfg(t, guided, guidance):
++    # Compare against the same Python cutoff as evaluation_count, not its float32 rounding.
++    if torch.is_tensor(t):
++        t = t.detach().item()
++    return not guided and guidance != 1.0 and t <= CFG_CUTOFF
++
++
++def evaluation_count(schedule, sampler, guided, guidance):
++    """Model forwards per sprite, including Regular's extra CFG calls, on this exact grid."""
++    count = 0
++    for i, (t0, t1) in enumerate(zip(schedule, schedule[1:])):
++        if sampler == "fireflow":
++            points = ([t0] if i == 0 else []) + [t0 + (t1 - t0) / 2]
++        else:
++            # Euler, UniP and UniPC all evaluate exactly the nonzero knots once.
++            points = [t0] + ([t1] if sampler == "heun" and i < len(schedule) - 2 else [])
++        count += sum(2 if _needs_cfg(t, guided, guidance) else 1 for t in points)
++    return count
++
++
++def validate_timesteps(times, steps, sampler, guided, guidance):
++    """Fitted grids change neither endpoints nor the uniform grid's forward budget."""
++    if not isinstance(times, (list, tuple)) or len(times) != steps + 1:
++        raise ValueError(f"timesteps must contain {steps + 1} times")
++    if (any(type(t) not in (float, int) or not 0 <= t <= 1 for t in times)
++            or times[0] != 1 or times[-1] != 0 or not (np.diff(np.asarray(times, dtype=np.float32)) < 0).all()):
++        raise ValueError("timesteps must strictly decrease from 1 to 0 in float32")
++    uniform = torch.linspace(1, 0, steps + 1).tolist()
++    if evaluation_count(times, sampler, guided, guidance) != evaluation_count(uniform, sampler, guided, guidance):
++        raise ValueError("timesteps would change the number of CFG calls")
++    return list(map(float, times))
++
++
++def load_timesteps(path, checkpoint, steps, sampler, guidance, guided, settings=None):
++    """Read fit_timesteps.py's checkpoint-specific schedule once, even for a multi-pack run."""
++    if path is None:
++        if settings is not None:
++            settings.pop("timesteps", None)
++        return None
++    data = json.loads(Path(path).read_text(encoding="utf-8"))
++    times = timesteps_from_record(data, checkpoint, steps, sampler, guidance, guided)
++    if settings is not None:
++        settings["timesteps"] = times
++    return times
++
++
++def timesteps_from_record(data, checkpoint, steps, sampler, guidance, guided):
++    """Validate the same grid snapshot used for protocol checks and provenance."""
++    if not isinstance(data, dict) or data.get("format") != "solstice-timesteps-v1":
++        raise ValueError("expected a fit_timesteps.py JSON file")
++    for key, value in (("steps", steps), ("sampler", sampler), ("guidance", guidance),
++                       ("checkpoint_sha256", file_sha256(solstice_hub.checkpoint(checkpoint)))):
++        if data.get(key) != value:
++            raise ValueError(f"timesteps {key} does not match generation settings")
++    return validate_timesteps(data.get("timesteps"), steps, sampler, guided, guidance)
++
++
++DSS_FORMAT = "solstice-dss-v1"
++DSS_MODES = ("times", "coefficients", "joint")
++
++
++class DSSRows(tuple):
++    """Incremental DSS weights on previous velocities, distinct from absolute BNS rows."""
++
++    @staticmethod
++    def width(i, steps):
++        # NeuralSolver's short-grid order cut. Solstice keeps the final step Euler.
++        return 1 if steps <= 6 and i == steps - 2 and i > 0 else i
++
++
++def load_schedule(timesteps, solver, checkpoint, steps, sampler, guidance, backend, settings,
++                  text_encoder, text_encoder_dtype, lora, engine):
++    """Load exactly one grid; solver JSON also carries causal coefficient rows."""
++    if settings is not None:
++        settings.pop("solver_sha256", None)
++        settings.pop("solver_name", None)
++    if solver is None:
++        return load_timesteps(timesteps, checkpoint, steps, sampler, guidance, backend.guided, settings), None
++    encoder = text_encoder or DEFAULT_TEXT_ENCODER
++    if (timesteps is not None or backend.guided or steps < 2 or sampler != "euler" or lora is not None
++            or encoder not in TEXT_ENCODERS or text_encoder_dtype is not None
+             or pick_engine(checkpoint, engine) != "torch"):
+-        raise ValueError("BNS and fitted require pytorch/d62-1224/teacher.safetensors with --engine torch")
+-    check_regular_checkpoint(solstice_hub.checkpoint(checkpoint))
+-
+-
+-def resolve_sampling(backend, steps, sampler, scheduler, settings=None):
+-    steps = backend.steps if steps is None else steps
+-    sampler = backend.sampler if sampler is None else sampler
+-    if steps < 1:
+-        raise ValueError("steps must be positive")
+-    if sampler not in SAMPLERS:
+-        raise ValueError(f"sampler must be one of {', '.join(SAMPLERS)}")
++        raise ValueError("--solver requires Regular torch, Euler, an encoder alias and no LoRA or --timesteps")
++    raw = Path(solver).read_bytes()
++    data = json.loads(raw)
++    if not isinstance(data, dict) or data.get("format") not in ("solstice-bns-fixed-v1", DSS_FORMAT):
++        raise ValueError("expected a fit_solver.py JSON file")
++    times = validate_timesteps(data.get("timesteps"), steps, sampler, False, guidance)
++    dss = data["format"] == DSS_FORMAT
++    if dss:
++        # Graph capture adds warm-up forwards; keep the same eager, same-noise protocol as the fit.
++        if getattr(backend, "cuda_graph", False) or getattr(backend, "compiled", False):
++            raise ValueError("DSS replay requires eager torch without --cuda-graph or --compile")
++        if data.get("noise_device") != str(backend.device):
++            raise ValueError("DSS noise_device does not match generation settings")
++        mode = data.get("mode")
++        if mode not in DSS_MODES or (steps < 3 and mode != "times"):
++            raise ValueError("invalid DSS mode or step count")
++        if times != np.asarray(times, dtype=np.float32).tolist():
++            raise ValueError("DSS requires exact float32 knots")
++        if mode == "coefficients" and times != torch.linspace(1, 0, steps + 1).tolist():
++            raise ValueError("coefficient-only DSS requires uniform times")
++    for key, value in (("steps", steps), ("sampler", sampler), ("guidance", float(guidance)),
++                       ("text_encoder", encoder), ("encoder_revision", TEXT_ENCODERS[encoder][1]),
++                       ("checkpoint_sha256", file_sha256(solstice_hub.checkpoint(checkpoint))),
++                       ("evaluations_per_sprite", evaluation_count(times, sampler, False, guidance))):
++        if key not in data or type(data[key]) is not type(value) or data[key] != value:
++            raise ValueError(f"solver {key} does not match generation settings")
++    rows = data.get("rows")
++    if not isinstance(rows, list) or len(rows) != steps - 1:
++        raise ValueError("expected one solver row per nonterminal step")
++    for i, row in enumerate(rows):
++        width = DSSRows.width(i, steps) if dss else i + 2
++        if (not isinstance(row, list) or len(row) != width
++                or any(type(c) not in (int, float) or not abs(c) <= float(np.finfo(np.float32).max) for c in row)):
++            raise ValueError(f"invalid solver row {i}")
++        if dss and mode == "times" and any(row):
++            raise ValueError("times-only DSS requires Euler rows")
+     if settings is not None:
+-        settings.update(steps=steps, sampler=sampler, scheduler=scheduler)
+-    return steps, sampler
+-
+-
+-@torch.inference_mode()
+-def sample(backend, condition, uncondition, steps, guidance, seed, sampler="euler", batch=1, palette=None,
++        settings.update(timesteps=times, solver_sha256=hashlib.sha256(raw).hexdigest())
++        if dss:
++            settings["solver_name"] = "DSS"
++    rows = [torch.tensor(row, device=backend.device, dtype=torch.float32) for row in rows]
++    return times, DSSRows(rows) if dss else rows
++
++
++def _sample(backend, condition, uncondition, steps, guidance, seed, sampler="euler", batch=1, palette=None,
+            init=None, strength=1.0, reference=None, reference_until=1.0, seeds=None, source_condition=None,
+-           scheduler="uniform"):
+-    """Integrate from t = 1 to 0 on a uniform (default) or fitted grid. Returns x [batch, 4, 32, 32].
++           timesteps=None, solver_rows=None):
++    """Integrate from t = 1 to 0. Returns x [batch, 4, 32, 32].
++
++    Uses the uniform grid unless timesteps is a sequence of steps + 1 times (text to image only).
+
+     batch > 1 draws that many sprites of the same prompt in one pass; row i starts from the noise of seed + i, so it
+@@ -796,6 +855,6 @@
+     endpoint), except the last step, which is an Euler step to t = 0; 2 * steps - 1 evaluations.
+     fireflow: one initial evaluation and one midpoint per step, including the last (steps + 1).
+-    bns: Regular only, one evaluation per step, fixed-grid coefficients and a final Euler step.
+-    For bns or fitted, supply unmodified Prism 60M conditioning as in generate().
++    unip / unipc: experimental RF data predictor / predictor-corrector (order 2, bh2), text to image
++    only. One evaluation per step; Euler start, finite log-SNR interior, cached clean estimate at zero.
+     Teachers get classifier-free guidance on t <= 0.75. A self-conditioning model gets the previous
+     evaluation's x0 estimate (x - t * v).clamp(-1, 1) from the guided velocity, zeros at the first;
+@@ -821,13 +880,10 @@
+     if steps < 1:
+         raise ValueError("steps must be positive")
+-    if uses_profile(sampler, scheduler):
+-        if (backend.guided or not backend.self_cond or guidance != 4.0 or init is not None or reference is not None
+-                or getattr(backend, "cuda_graph", False) or getattr(backend, "compiled", False)
+-                or source_condition is not None or palette is not None or getattr(backend, "engine", None) is not None):
+-            raise ValueError("BNS and fitted require plain Regular torch text to image at CFG 4")
+-        check_regular_checkpoint(getattr(backend, "profile_checkpoint", None))
+-        schedule, bns_rows = regular_profile(steps, sampler, scheduler, backend.device)
+-    else:
+-        schedule, bns_rows = None, ()
++    if solver_rows is not None and (backend.guided or sampler != "euler" or steps < 2 or timesteps is None
++                                    or len(solver_rows) != steps - 1 or init is not None or reference is not None
++                                    or palette is not None):
++        raise ValueError("solver rows require plain Regular text to image on a fixed Euler grid")
++    if sampler in UNIPC_SAMPLERS and (init is not None or reference is not None or source_condition is not None):
++        raise ValueError("unip and unipc are for text to image only")
+     if seeds is not None and len(seeds) != batch:
+         raise ValueError("seeds needs one seed per row")
+@@ -844,5 +900,16 @@
+     if source_condition is not None and init is None:
+         raise ValueError("source_condition needs an init image")
+-    if init is not None and (strength < 1.0 or source_condition is not None):
++    if timesteps is not None:
++        if init is not None or reference is not None:
++            raise ValueError("fitted timesteps are for text to image only")
++        if torch.is_tensor(timesteps):
++            if not isinstance(solver_rows, DSSRows) or timesteps.dtype != torch.float32:
++                raise ValueError("tensor timesteps require float32 DSS search")
++            # Validate a snapshot before any forward, but differentiate the original knots.
++            validate_timesteps(timesteps.detach().tolist(), steps, sampler, backend.guided, guidance)
++            schedule = timesteps.unbind()
++        else:
++            schedule = validate_timesteps(timesteps, steps, sampler, backend.guided, guidance)
++    elif init is not None and (strength < 1.0 or source_condition is not None):
+         if not 0.0 < strength <= 1.0:
+             raise ValueError("strength must be in (0, 1]")
+@@ -850,5 +917,5 @@
+         steps = max(1, round(steps * strength))
+         schedule = torch.linspace(strength, 0, steps + 1).tolist()
+-    elif schedule is None:
++    else:
+         schedule = torch.linspace(1, 0, steps + 1).tolist()
+     if reference is not None:
+@@ -874,11 +941,15 @@
+         tokens, mask, pool = condition
+         return backend.engine.sample(x, tokens, mask, pool, guidance, times=schedule)
+-    x = _integrate(backend, x, schedule, sampler, condition, uncondition, guidance, palette, reference,
+-                   reference_until, bns_rows)
++    x = _integrate(backend, x, schedule, sampler, condition, uncondition, guidance, palette, reference, reference_until,
++                   solver_rows=solver_rows)
+     return x if palette is None else palette.finish(x)
+
+
++# Only solver fitting needs gradients through the frozen model's inputs.
++sample = torch.inference_mode()(_sample)
++
++
+ def _integrate(backend, x, schedule, sampler, condition, uncondition, guidance, palette=None, reference=None,
+-               reference_until=1.0, bns_rows=()):
++               reference_until=1.0, solver_rows=None):
+     """One leg, in either direction. No velocity or self-conditioning history crosses the turnaround."""
+     state = {"sc": None}  # self-conditioning input: the previous evaluation's x0 estimate
+@@ -887,5 +958,5 @@
+         sc = reference if reference is not None and t >= reference_until - 1e-6 else state["sc"]
+         conditional = backend.call(x, t, condition, guidance, sc)
+-        if backend.guided or guidance == 1.0 or t > 0.75 + 1e-5:
++        if not _needs_cfg(t, backend.guided, guidance):
+             v = conditional
+         else:
+@@ -898,17 +969,32 @@
+         return v
+
+-    if sampler == "bns":
+-        # Shaul et al., Eq. 11: absolute coefficients on the initial noise and guided velocities,
+-        # not increments on the current state. Self-conditioning still sees each unmixed velocity.
+-        if len(bns_rows) != len(schedule) - 2:
+-            raise ValueError("BNS needs coefficients matching the grid")
+-        history = [x]
+-        for i, row in enumerate(bns_rows):
+-            history.append(velocity(x, schedule[i]))
+-            x = row[0] * history[0]
+-            for j in range(1, len(history)):
+-                x = x + row[j] * history[j]
++    if solver_rows is not None:
++        if sampler != "euler":
++            raise ValueError("solver rows require the Euler grid sampler")
++        if isinstance(solver_rows, DSSRows):
++            # Wang et al., Alg. 1–2. Diagonal = 1 - sum(row); SC sees the unmixed guided v.
++            history = []
++            for i, row in enumerate(solver_rows):
++                v = velocity(x, schedule[i])
++                mix = v
++                for c, past in zip(row, history[i - len(row):]):
++                    mix = mix + c * (past - v)
++                x = x + (schedule[i + 1] - schedule[i]) * mix
++                history.append(v)
++        else:
++            # Shaul et al., BNS Eq. 11. Absolute rows [a_i, b_i0, ..., b_ii], not increments.
++            # The initial state is noise, not the model's clean-image prediction.
++            history = [x]
++            for i, row in enumerate(solver_rows):
++                history.append(velocity(x, schedule[i]))
++                x = row[0] * history[0]
++                for j in range(1, len(history)):
++                    x = x + row[j] * history[j]
++        # Keep Regular's last step to zero, never evaluate the model at zero.
+         t = schedule[-2]
+         return x + (schedule[-1] - t) * velocity(x, t)
++
++    if sampler in UNIPC_SAMPLERS:
++        return _unipc(x, schedule, velocity, correct=sampler == "unipc")
+
+     # Deng et al., FireFlow (arXiv:2412.07517): after the first step the previous midpoint velocity
+@@ -927,4 +1013,58 @@
+         x = x + dt * v
+     return x
++
++
++def _unipc_moments(h):
++    """First two moments of h exp(-h(1-u)) on [0,1], including the bh2 scale."""
++    if h < 1e-3:  # Avoid cancellation on close fitted knots. First omitted terms <= h**5 / 720.
++        return (h * (1/2 - h * (1/6 - h * (1/24 - h/120))),
++                h * (1/3 - h * (1/12 - h * (1/60 - h/360))))
++    first = 1 + math.expm1(-h) / h
++    return first, 1 - 2 * first / h
++
++
++def _unipc(x, schedule, velocity, *, correct):
++    """Zhao et al. (arXiv:2302.04867), Algs. 7-8, data bh2, p <= 2. RF endpoints are special."""
++    if (len(schedule) < 2 or schedule[0] != 1 or schedule[-1] != 0
++            or not all(a > b for a, b in zip(schedule, schedule[1:]))):
++        raise ValueError("unip and unipc require a strictly decreasing 1 to 0 grid")
++    # lambda(1) = -inf. Euler is the constant-data solution; keep SC but no infinite-spacing history.
++    s = schedule[1]
++    initial = velocity(x, 1.)
++    if s == 0:
++        return x - initial
++    # Anchor at the nearer endpoint: (s - 1) can round to -1 in the tensor dtype even for s > 0.
++    x = x + (s - 1) * initial if s >= .5 else (x - initial) + s * initial
++    data = x - s * velocity(x, s)
++    previous = previous_h = None
++    for t in schedule[2:-1]:
++        # h = log((1-t)/t) - log((1-s)/s). The bh2 factor (1-t)*(1-exp(-h)) = (s-t)/s.
++        h = math.log1p((s - t) / (t * (1 - s)))
++        scale = (s - t) / s
++        # Interpolate from the nearer end. Separately rounded weights can move even x == data
++        # by an ulp, which the next divided difference amplifies on closely spaced knots.
++        base = x + scale * (data - x) if scale <= .5 else data + (t / s) * (x - data)
++        if previous is None:
++            predicted = base  # UniP-1
++        else:
++            r = -previous_h / h
++            history = (previous - data) / r
++            predicted = base + (0.5 * scale) * history  # simplified UniP-2, Appendix F
++
++        # One call at the predictor. Reuse its data (not the clamped SC) even after correcting x.
++        new_data = predicted - t * velocity(predicted, t)
++        if not correct or t == schedule[-2]:  # last finite correction cannot affect the zero limit
++            x = predicted
++        elif previous is None:
++            x = base + (0.5 * scale) * (new_data - data)  # simplified UniC-1
++        else:
++            # UniC-2: solve [[1, 1], [r, 1]] @ [past, current] = moments.
++            first, second = _unipc_moments(h)
++            past = (first - second) / (1 - r)
++            x = base + (1 - t) * (past * history + (first - past) * (new_data - data))
++        previous, previous_h, data, s = data, h, new_data, t
++
++    # lambda(0) = +inf. UniP-1 limit: sigma(0)/sigma(s) = 0, alpha(0) = 1. No call at zero.
++    return data
+
+
+@@ -981,5 +1121,5 @@
+              sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None, batch=1, cuda_graph=False,
+              palette=None, init_image=None, strength=1.0, reference_image=None, reference_until=0.5, engine=None,
+-             compile=None, settings=None, source_prompt=None, scheduler="uniform"):
++             compile=None, settings=None, source_prompt=None, timesteps=None, solver=None):
+     """Return a 32x32 PIL RGBA image, or a list of `batch` images (seeds seed, seed + 1, ...) when batch > 1.
+     Checkpoint may be .safetensors or .onnx; None is Turbo 20-step. Released checkpoints that are not on this computer
+@@ -1003,8 +1143,6 @@
+     as before.
+
+-    steps and sampler default to the checkpoint's own: 30 Heun steps for the
++    steps and sampler (see sample() for experimental options) default to the checkpoint's own: 30 Heun steps for the
+     r80-1202 teacher, Euler at the distilled step count for students, 40 Euler for s80-1201 teachers.
+-    sampler="bns" or scheduler="fitted" require the original d62-1224 teacher, Prism 60M, guidance 4,
+-    steps=11 or 9 and plain text to image. Fitted grids support Euler and BNS. Default scheduler: uniform.
+
+     init_image (a PIL image or path) with strength < 1: image to image from that picture put on the sprite grid
+@@ -1013,16 +1151,29 @@
+     invert the picture under source_prompt and resample under prompt, even at strength 1. See sample().
+
+-    settings: a dict to receive the steps, sampler and scheduler actually used (defaults filled in), e.g.
++    timesteps: optional path to a matching fit_timesteps.py JSON file (text to image only).
++    solver: instead replay a fit_solver.py JSON file (plain Regular text to image, Euler only).
++    settings: a dict to receive the steps and sampler actually used (the checkpoint's defaults filled in), e.g.
+     for a1111_parameters().
+     """
++    if sampler in UNIPC_SAMPLERS and (init_image is not None or reference_image is not None):
++        raise ValueError("unip and unipc are for text to image only")
++    if (timesteps is not None or solver is not None) and (init_image is not None or reference_image is not None):
++        raise ValueError("fitted timesteps are for text to image only")
+     if source_prompt is not None and init_image is None:
+         raise ValueError("source_prompt needs init_image")
+-    validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype,
+-                      engine, lora, palette, init_image, reference_image, cuda_graph=cuda_graph, compile=compile)
+     device = resolve_device(device)
+     backend = make_backend(checkpoint, device, lora, lora_strength, cuda_graph, engine, compile)
+-    steps, sampler = resolve_sampling(backend, steps, sampler, scheduler, settings)
++    steps = steps or backend.steps
++    sampler = sampler or backend.sampler
++    if settings is not None:
++        settings.update(steps=steps, sampler=sampler)
++    if steps < 1:
++        raise ValueError("steps must be positive")
++    if sampler not in SAMPLERS:
++        raise ValueError(f"sampler must be one of {', '.join(SAMPLERS)}")
+     if batch < 1:
+         raise ValueError("batch must be positive")
++    times, rows = load_schedule(timesteps, solver, checkpoint, steps, sampler, guidance, backend, settings,
++                                text_encoder, text_encoder_dtype, lora, engine)
+     encoder = TextEncoder(text_encoder or DEFAULT_TEXT_ENCODER, device, text_encoder_dtype)
+     condition, uncondition = encoder.encode(prompt)
+@@ -1033,5 +1184,5 @@
+     if init_image is None and reference_image is None:
+         result = sample(backend, condition, uncondition, steps, guidance, seed, sampler, batch, palette,
+-                        scheduler=scheduler)
++                        timesteps=times, solver_rows=rows)
+     else:
+         def grid(image):
+@@ -1064,5 +1215,6 @@
+ def iter_generate_many(prompts, checkpoint=None, seed=0, per_prompt=1, pack=32, steps=None, guidance=4.0, device="auto",
+                        text_encoder=None, sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None,
+-                       cuda_graph=False, palette=None, engine=None, compile=None, settings=None, scheduler="uniform"):
++                       cuda_graph=False, palette=None, engine=None, compile=None, settings=None, timesteps=None,
++                       solver=None):
+     """Many prompts, drawn `pack` sprites per pass: yields (index, prompt, seed, image) in prompt order, a pass at
+     a time. Each prompt gets `per_prompt` sprites, seeds seed..seed+per_prompt-1, and each sprite is the one
+@@ -1070,5 +1222,5 @@
+     once; prompts are encoded a pass at a time. With CUDA graphs, compile or Flare the last pass is padded to
+     `pack` rows, so every pass has one shape (no extra capture or compile). settings: a dict to receive the steps
+-    and sampling options actually used, filled before the first sprite is yielded."""
++    and sampler actually used, filled before the first sprite is yielded."""
+     prompts = [p for p in prompts]
+     if not prompts:
+@@ -1076,9 +1228,14 @@
+     if pack < 1 or per_prompt < 1:
+         raise ValueError("pack and per_prompt must be positive")
+-    validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype,
+-                      engine, lora, palette, cuda_graph=cuda_graph, compile=compile)
+     device = resolve_device(device)
+     backend = make_backend(checkpoint, device, lora, lora_strength, cuda_graph, engine, compile)
+-    steps, sampler = resolve_sampling(backend, steps, sampler, scheduler, settings)
++    steps = steps or backend.steps
++    sampler = sampler or backend.sampler
++    if settings is not None:
++        settings.update(steps=steps, sampler=sampler)
++    if sampler not in SAMPLERS:
++        raise ValueError(f"sampler must be one of {', '.join(SAMPLERS)}")
++    times, solver_rows = load_schedule(timesteps, solver, checkpoint, steps, sampler, guidance, backend, settings,
++                                       text_encoder, text_encoder_dtype, lora, engine)
+     encoder = TextEncoder(text_encoder or DEFAULT_TEXT_ENCODER, device, text_encoder_dtype)
+     jobs = [(i, p, seed + k) for i, p in enumerate(prompts) for k in range(per_prompt)]
+@@ -1092,5 +1249,6 @@
+         cond = tuple(c.index_select(0, where.to(c.device)) for c in cond)
+         x = sample(backend, cond, uncond, steps, guidance, seed, sampler, len(rows), palette,
+-                   seeds=[s for _, _, s in rows], scheduler=scheduler)
++                   seeds=[s for _, _, s in rows], timesteps=times,
++                   solver_rows=solver_rows)
+         for (i, p, s), image in zip(chunk, to_images(x[:len(chunk)])):
+             yield i, p, s, image
+@@ -1138,5 +1296,5 @@
+ # file names (with the release folder), never paths.
+
+-A1111_SAMPLERS = {"euler": "Euler", "heun": "Heun", "fireflow": "FireFlow", "bns": "BNS"}
++A1111_SAMPLERS = {"euler": "Euler", "heun": "Heun", "fireflow": "FireFlow", "unip": "UniP", "unipc": "UniPC"}
+ HASH_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "solstice-62m" / "file-hashes.json"
+ _RELEASE_DIR = re.compile(r"^[a-z]+\d+-\d{4}")   # d62-1224, l62-1204, s80-1201-100k, ...
+@@ -1313,6 +1471,8 @@
+         return None
+     extra = list(extra)
+-    if settings.get("scheduler") == "fitted" or settings["sampler"] == "bns":
+-        extra.append(("Scheduler", settings["scheduler"]))
++    if "timesteps" in settings:
++        extra.append(("Timesteps", " ".join(map(str, settings["timesteps"]))))
++    if "solver_sha256" in settings:
++        extra.append((settings.get("solver_name", "BNS") + " SHA256", settings["solver_sha256"]))
+     if getattr(args, "source_prompt", None) is not None:
+         extra.append(("Source prompt", args.source_prompt))
+@@ -1328,5 +1488,5 @@
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("checkpoint", nargs="?", default=solstice_hub.DEFAULT_CHECKPOINT,
++    parser.add_argument("checkpoint", nargs="?", type=solstice_hub.checkpoint_arg, default=solstice_hub.DEFAULT_CHECKPOINT,
+                         help=".safetensors (fp32, bf16 or weight-only fp8) or .onnx model: your own file, or a path in "
+                              "the model repository, downloaded on first use (default: %(default)s)")
+@@ -1346,5 +1506,13 @@
+                         help="default: sprite.png, or the folder sprites/ with --prompts-file, tileset/ with --tileset")
+     parser.add_argument("--seed", type=int, default=0)
+-    add_sampling_options(parser)
++    parser.add_argument("--steps", type=int, help="default: the checkpoint's own (30 for the r80-1202 teacher)")
++    grid = parser.add_mutually_exclusive_group()
++    grid.add_argument("--timesteps", type=Path,
++                      help="experimental: fitted grid JSON from fit_timesteps.py (text to image only)")
++    grid.add_argument("--solver", type=Path,
++                      help="experimental: BNS or DSS from fit_solver.py (Regular, --steps N --sampler euler)")
++    parser.add_argument("--sampler", choices=SAMPLERS,
++                        help="default: the checkpoint's own; experimental: fireflow (steps + 1 evaluations per leg), "
++                             "unip / unipc (steps evaluations, text to image only)")
+     parser.add_argument("--guidance", type=float, default=4.0)
+     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+@@ -1427,13 +1595,16 @@
+     if args.source_prompt is not None and not 0 < args.strength <= 1:
+         parser.error("inversion needs --strength in (0, 1]")
+-    try:
+-        validate_sampling(args.checkpoint, args.steps, args.sampler, args.scheduler, args.guidance, args.text_encoder,
+-                          args.text_encoder_dtype, args.engine, args.lora, args.palette, args.init_image,
+-                          args.reference_image, args.tileset, args.cuda_graph, args.compile)
+-        args.checkpoint = solstice_hub.checkpoint(args.checkpoint)
+-    except (ValueError, OSError) as e:
+-        parser.error(str(e))
+-    if args.tileset and args.sampler == "fireflow":
+-        parser.error("--tileset does not support --sampler fireflow")
++    if args.solver and args.sampler != "euler":
++        parser.error("--solver requires --sampler euler")
++    if args.solver and (args.steps is None or args.steps < 2):
++        parser.error("--solver requires --steps matching the fitted grid (at least 2)")
++    if args.solver and (args.tileset or args.init_image or args.reference_image or args.palette):
++        parser.error("--solver is for plain text to image only")
++    if args.timesteps and (args.tileset or args.init_image or args.reference_image):
++        parser.error("--timesteps is for text to image only")
++    if args.tileset and args.sampler in ("fireflow", *UNIPC_SAMPLERS):
++        parser.error(f"--tileset does not support --sampler {args.sampler}")
++    if args.sampler in UNIPC_SAMPLERS and (args.init_image or args.reference_image):
++        parser.error("unip and unipc are for text to image only")
+     if args.output is None:
+         args.output = Path("tileset" if args.tileset else "sprites" if args.prompts_file else "sprite.png")
+@@ -1461,5 +1632,5 @@
+         if args.palette else None,
+         args.init_image, args.strength, args.reference_image, args.reference_until, args.engine, args.compile,
+-        settings=settings, source_prompt=args.source_prompt, scheduler=args.scheduler,
++        settings=settings, source_prompt=args.source_prompt, timesteps=args.timesteps, solver=args.solver,
+     )
+     if args.batch == 1:
+@@ -1498,5 +1669,5 @@
+                 lora=args.lora, lora_strength=args.lora_strength, text_encoder_dtype=args.text_encoder_dtype,
+                 cuda_graph=args.cuda_graph, palette=palette, engine=args.engine, compile=args.compile,
+-                settings=settings, scheduler=getattr(args, "scheduler", "uniform")):
++                settings=settings, timesteps=getattr(args, "timesteps", None), solver=getattr(args, "solver", None)):
+             name = f"{i + 1:0{width}d}-{_slug(prompt)}-{seed}.png"
+             save_image(image, args.output / name, cli_parameters(args, settings, prompt, seed))

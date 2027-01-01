@@ -1,0 +1,8 @@
+animals
+fantasy
+people
+equipment
+machines
+food
+nature
+miscellaneous

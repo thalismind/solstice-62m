@@ -1,0 +1,58 @@
+{
+  "format": "solstice-timesteps-v1",
+  "timesteps": [
+    1.0,
+    0.9090909361839294,
+    0.8734143972396851,
+    0.7142857313156128,
+    0.6750870943069458,
+    0.604529619216919,
+    0.5132421255111694,
+    0.2631579041481018,
+    0.11646515130996704,
+    0.0
+  ],
+  "checkpoint_sha256": "cef2731f5db023e5be5b1e8d8e72ba494abaa4b709bbb14e1bee16dc442514ef",
+  "steps": 9,
+  "sampler": "euler",
+  "guidance": 4.0,
+  "text_encoder": "prism-60m",
+  "reference_sha256": "cef2731f5db023e5be5b1e8d8e72ba494abaa4b709bbb14e1bee16dc442514ef",
+  "reference_steps": 30,
+  "reference_sampler": "heun",
+  "dev_sha256": "674badf318d1c946ef8b8a57f29ba12bcbecefaf7e64bf844eedcdc702f2f467",
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "pack": 8,
+  "sweeps": 2,
+  "shifts": [
+    0.8,
+    0.95,
+    1.05,
+    1.25
+  ],
+  "shifted_timesteps": [
+    1.0,
+    0.9090909361839294,
+    0.8139535188674927,
+    0.7142857313156128,
+    0.6097561120986938,
+    0.5,
+    0.38461539149284363,
+    0.2631579041481018,
+    0.13513512909412384,
+    0.0
+  ],
+  "evaluations_per_sprite": 15,
+  "shift": 1.25,
+  "candidates": 34,
+  "dev_mse": {
+    "uniform": 0.10061119496822357,
+    "fitted": 0.0793067216873169,
+    "shifted": 0.08935005217790604
+  }
+}

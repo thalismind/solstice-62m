@@ -79,7 +79,7 @@ def main(argv=None):
     rows = compare(backend, G.TextEncoder(a.text_encoder, device), control, a.prompt, source, drawn_map, a.seeds, a.seed,
                    strength=a.strength)
     for label, x in list(rows.items())[1:]:
-        print(f"{label:14s} outline overlap {C.overlap(x, M.shape(source)).mean():.2f}")
+        print(f"{label:14s} shape overlap {C.overlap(x, M.shape(source)).mean():.2f}")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     pictures = list(rows.values())
     C.sheet([pictures[0], drawn_map.expand(a.seeds, -1, -1, -1), *pictures[1:]]).save(a.out)

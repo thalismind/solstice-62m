@@ -1,7 +1,7 @@
 """The maps the nets are trained on, one kind per net, each made from a finished 32x32 sprite.
 
   edge          computed here: a one-pixel line around the shape and wherever neighbouring colours differ clearly
-  scribble      computed here: the edge map redrawn by an unsteady hand, with short inner lines left out
+  scribble      computed here: the outline and the longer inner lines; in training, shifted and broken as by an unsteady hand
   depth         Depth Anything V2 Small on the enlarged sprite, stretched over the sprite's own range (nearest is 1)
   segmentation  SAM 2.1 regions, without names, each in a colour of its own
   pose          15 joints, drawn as a stick figure; marked by hand or found by ViTPose+

@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide if the outline must match exactly, and about as well if it may be a pixel off. Pose is trained but not tested yet.
+Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. Pose is trained but not tested yet.
 
 It isn't in `generate.py`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), all five, pose included.
 
@@ -25,7 +25,7 @@ Every map is made from a finished sprite. Each kind has its own net.
 | Map | Made with | What it shows |
 |---|---|---|
 | `edge` | computed | the outline, clear colour borders, and the filled shape |
-| `scribble` | computed | the outline and longer inner lines, about a pixel off and with gaps, by design |
+| `scribble` | computed | the outline and longer inner lines. In training, they are shifted by about a pixel and have gaps. **In the test and in the drawing command they are clean** |
 | `depth` | [Depth Anything V2](https://arxiv.org/abs/2406.09414) Small | what is near and far |
 | `segmentation` | [SAM 2](https://arxiv.org/abs/2408.00714), small | which pixels belong together, in random colours and without names |
 | `pose` | [ViTPose++](https://arxiv.org/abs/2212.04246) large, or your own marks | a stick figure of 15 joints |
@@ -67,10 +67,19 @@ Differences from the guide on Turbo, with 95% intervals over the subjects:
 | Segmentation | +0.020 (0.014 to 0.025), +0.017 (0.012 to 0.021) | +2.0 (-0.6 to +4.7), +1.0 (-1.7 to +3.9) |
 | Scribble | +0.026 (0.019 to 0.032), +0.025 (0.019 to 0.032) | -9.4 (-14.8 to -4.5), -11.6 (-17.5 to -6.5) |
 
+Differences from the guide on Regular:
+
+| Net | Follows the map | Success, in points |
+|---|---:|---:|
+| Edge | +0.114 (0.100 to 0.127), +0.116 (0.101 to 0.130) | -1.8 (-5.4 to +1.8), 0.0 (-4.0 to +4.0) |
+| Depth | +0.034 (0.024 to 0.044), +0.030 (0.021 to 0.040) | +4.0 (+0.9 to +7.1), +2.7 (-0.9 to +6.2) |
+| Segmentation | +0.005 (0.002 to 0.009), +0.012 (0.007 to 0.018) | +1.3 (-2.7 to +4.9), +0.4 (-4.0 to +4.5) |
+| Scribble | +0.008 (0.002 to 0.015), +0.010 (0.002 to 0.017) | -12.1 (-21.4 to -3.6), -14.3 (-22.8 to -6.2) |
+
 - **Edge** keeps inner lines, such as pockets and sails, which the guide never sees. A better map score was expected.
 - **Depth:** more than half of the gain needs no training. The guide with the sprite's edge colours kept scores 0.86 on Turbo and 0.89 on Regular.
 - **Segmentation's gain is very small**, 0.02 at most. Much of what is scored is the outline, which the guide already holds.
-- **Scribble** fails on the outline: on Turbo only 85% and 83% of its drawings overlap the source by more than 0.9, against 100% for the guide. **Its maps are about a pixel loose by design, and our success rule asks for a close outline.** With [one pixel of tolerance](#with-one-pixel-of-tolerance) that loss is gone. Hand-drawn scribbles weren't tested.
+- **Scribble** fails on the shape: on Turbo only 85% and 83% of its drawings have a filled shape that overlaps the source's by more than 0.9, against 100% for the guide. With [one pixel of tolerance](#with-one-pixel-of-tolerance) on the outline, that loss is gone. The maps in this test were clean, so loose lines in the map aren't the cause. Training on shifted lines might be, but we didn't test that. Hand-drawn scribbles weren't tested.
 
 **Strength** was chosen on other subjects, from 0.6, 0.8, 1.0 and 1.2. More strength made the edge net follow its lines more closely (0.78 at 0.6, 0.89 at 1.2) and the prompt less (success 77%, then 67%). On those subjects the guide's success was 85%, clearly above the edge net's at every strength, so its cost may not be zero everywhere. 0.6 was the lowest strength tried, and lower might be better.
 
@@ -78,7 +87,7 @@ Differences from the guide on Turbo, with 95% intervals over the subjects:
 
 At 32×32, a line that is one pixel off often looks just as good. So we scored the same drawings again and let the outline and the edge lines be a pixel off. **We added this after we knew the strict results above**, but fixed the definition and the cut-off before computing it.
 
-| Success (right material, right subject, outline) | Guide | Net, strict | Net, tolerant | Tolerant: net minus guide, in points | Verdict, tolerant |
+| Success (right material, right subject, right shape) | Guide | Net, strict | Net, tolerant | Tolerant: net minus guide, in points | Verdict, tolerant |
 |---|---:|---:|---:|---:|---|
 | Edge, Turbo | 77.0% | 76.3%, 76.8% | 76.3%, 76.7% | -0.7 (-3.0 to +2.0), -0.3 (-2.6 to +2.2) | follows better, no clear cost |
 | Depth, Turbo | 77.0% | 79.1%, 78.7% | 79.0%, 78.7% | +2.0 (-0.3 to +4.8), +1.7 (-0.2 to +3.7) | follows better, no clear cost |
@@ -88,8 +97,17 @@ At 32×32, a line that is one pixel off often looks just as good. So we scored t
 
 The guide scores the same either way. On Regular, nothing changes for the success of edge, depth and segmentation.
 
-- **Only scribble's verdict changes**, on both models. Its strict failures were mostly outlines about a pixel off.
-- **The outline score** is the F1 of the two outlines. A pixel counts if the other outline has one within a pixel, diagonals included. It must be above 0.9, as in the strict rule.
+Tolerant differences from the guide on Regular:
+
+| Net | Follows the map | Success, in points | Verdict, tolerant |
+|---|---:|---:|---|
+| Edge | +0.010 (0.006 to 0.015), +0.012 (0.007 to 0.017) | -1.8 (-5.4 to +1.8), 0.0 (-4.0 to +4.0) | follows better, no clear cost |
+| Depth | +0.034 (0.024 to 0.044), +0.030 (0.021 to 0.040) | +4.0 (+0.9 to +7.1), +2.7 (-0.9 to +6.2) | follows better, no clear cost |
+| Segmentation | +0.005 (0.002 to 0.009), +0.012 (0.007 to 0.018) | +1.3 (-2.7 to +4.9), +0.4 (-4.0 to +4.5) | follows slightly better, no clear cost |
+| Scribble | +0.008 (0.002 to 0.015), +0.010 (0.002 to 0.017) | -0.4 (-4.9 to +4.0), -1.3 (-5.4 to +2.7) | follows slightly better, no clear cost |
+
+- **Only scribble's verdict changes**, on both models. Its success rises to about the guide's once the outline may be a pixel off.
+- **The outline score** is the F1 of the two outlines. A pixel counts if the other outline has one within a pixel, diagonals included. It must be above 0.9. Only the tolerant rule uses it: the strict rule asks that the filled shapes overlap by more than 0.9 (intersection over union).
 - **It isn't easy to pass:** another subject's source passes 0.4% of the time on Turbo and 0.3% on Regular. The plain prompt's whole success rises from 3.9% to 16.4% on Turbo, and from 6.2% to 16.1% on Regular.
 - **For edge lines, the strict score tells more.** With a pixel of tolerance the guide, which never sees the inner lines, already scores 0.95, and the edge nets 0.97 on Turbo and 0.96 on Regular. The lead is still clear, +0.014 and +0.015 on Turbo and +0.010 and +0.012 on Regular, but about a tenth of the strict one.
 
@@ -98,7 +116,7 @@ The guide scores the same either way. On Regular, nothing changes for the succes
 By automatic checks. These are the strict ones; the section above says what the tolerant ones change. The rule was fixed before the test: a net is *better* only if both scores are clearly higher in both trainings, and *follows better at no clear cost* if the map score is clearly higher and success isn't clearly lower.
 
 - **Follows the map:** edge lines on the same pixel, scribble lines and segmentation borders within 1 pixel (F1), or the correlation between the two depth maps.
-- **Success:** the [retexture check](../factorized-diffusion/README.md#success-criteria): SigLIP picks the right material of 8 and the right subject of 28, and the outlines overlap by more than 0.9.
+- **Success:** the [retexture check](../factorized-diffusion/README.md#success-criteria): SigLIP picks the right material of 8 and the right subject of 28, and the filled shapes overlap by more than 0.9 (intersection over union).
 - Depth and segmentation are scored by the models that made their maps, so shared mistakes don't show.
 - The maps come from sprites that Solstice drew. Other art wasn't tested.
 
@@ -152,7 +170,7 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
     --prompt "snake made of autumn leaves, side view" --strength 0.6 --out snake.png
 ```
 
-- **Watch `overlap` in the log.** It compares the outline of held-out sprites with the one asked for. It stays flat at first and then jumps.
+- **Watch `overlap` in the log.** It compares the filled shape of held-out sprites with the one asked for (intersection over union). It stays flat at first and then jumps.
 - **`--compile default`** took a step from about 1.5 s to 0.6 s on a busy RTX A6000, after three minutes of compiling. Training needs about 3 GB of GPU memory at the default batch of 32.
 - **Ctrl-C** pauses a run, and `--resume` goes on from there.
 - **Pose** needs scipy, and sprites that each show one person. `--least 0.7` drops the figures the detector is unsure of.

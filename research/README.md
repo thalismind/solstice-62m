@@ -15,6 +15,7 @@ Teaching the model or a LoRA something new.
 | [Hard example mining with adaptive repeats](adaptive-repeats) | Does a LoRA get better if the images it learns worst are shown more often? | Not in our test (one character, two seeds). By highest loss, the weak group ended 3% worse on unseen sprites; by loss for its detail, nothing changed. In the trainer as `--adaptive-repeats`, off by default |
 | [Graph-vector shading](graph-vector-shading) | Can a loss tell a neighbouring colour swap from a tint at the same pixel error? | On 32 px Solstice priors, the swap cost more in 96.2% of 926 matched pairs with graph, 89.6% with joint and 71.9% with vector. Both additions missed detached flecks. Edit sensitivity only; no training |
 | [Graph-vector shading: normalization and local ramps](graph-vector-shading/prior-gradients.md) | How do transparent padding and erased bright pixels affect loss gradients? | Inverse canvas area cancelled padding drift in 34 pairs. On 35 public priors, global swatch means usually gave stronger projections; local ramps missed 81 singleton peaks. No training or native size comparison |
+| [Graph-vector shading: traced seam profiles](graph-vector-shading/seam-profiles.md) | Do unsigned contrast profiles detect changes in band spacing and endings? | Yes. Splitting the weight with local ramps reduced opposing gradients from 231 to 54 of 1,956 spacing edits, but lowered median corrective projection. Edit diagnostics only. |
 | [ControlNet](controlnet) | Can a small trained network follow edges, depth, parts or a scribble better than the free guide? | Edges and depth: yes, without clearly getting the prompt right more often (28 subjects, two trainings each). Segmentation barely. Scribble only if its outline may be a pixel off. Pose not tested yet. [Trained nets on Hugging Face](https://huggingface.co/ThalisAI/solstice-62m-controlnet), and code to train your own |
 
 ## Distillation
@@ -32,6 +33,7 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [DPM-Solver-v3](dpm-solver-v3) | Can Regular use empirical model statistics within 19 sampling calls? | Yes, after calibration. CPU checks give 19 calls per draw and a separate 96 derivative calls plus one ordinary call per calibration example. No speed or image-quality comparison. |
 | [Bayesian timestep search](bayesian-timestep-search) | Can a Gaussian process beat coordinate search for Turbo 8 at 33 proposals? | On the fitting cases, slightly lower MSE to Regular (0.106991 vs 0.107305), but higher pixel loss (−0.086748 vs −0.150616). No visual verdict. |
 | [BOSS](boss) | Can moving ten Euler steps bring them closer to a 40-step draw? | On frozen Guidance 40, endpoint MSE fell 13.1% versus uniform spacing (16 objects, four seeds). No clear visual winner |
 | [CoFlow feasibility](coflow) | Does choosing steps per prompt beat a fixed budget? | On Guidance 40 the reward chose 10 for every prompt. Splitting 16 sprites between 10 and 20 steps took .881 s vs .690 s at fixed 15 for equal row evaluations. No learned policy |

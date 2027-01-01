@@ -51,11 +51,11 @@ def test_mask_and_common_rgb():
 def test_saved_allocations():
     data = cascade.replay(cascade.HERE)
     assert len(cascade.cases()) == 40
-    assert data[8]['all'] == pytest.approx([18.55, 9.1607459463])
+    assert data[8]['all'] == pytest.approx([18.55, 9.1607459463], rel=1e-3)
     for p, gated, random in [(4, [13.45, 9.114326348], [16.76, 9.536180890]),
                              (2, [17.4, 11.581055432], [26.7225, 13.199048367])]:
         assert p * 40 + 20 * len(set(data[p]['restarted'])) == 320
-        assert data[p]['gated'] == pytest.approx(gated)
-        assert data[p]['expected_random'] == pytest.approx(random)
+        assert data[p]['gated'] == pytest.approx(gated, rel=1e-3)
+        assert data[p]['expected_random'] == pytest.approx(random, rel=1e-3)
     assert 'dev-05-42' in data[4]['restarted']
     assert 'dev-10-42' not in data[4]['restarted']

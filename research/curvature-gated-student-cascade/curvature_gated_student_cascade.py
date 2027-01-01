@@ -89,30 +89,42 @@ def save(folder, scores, frames):
     bg.resize((512, 512), Image.Resampling.NEAREST).save(folder / 'examples.png')
 
 
-def replay(folder):
+def read_draws(folder):
     ids = [row['id'] for row in cases()]
     scores = json.loads((folder / 'acceleration.json').read_text())
     with Image.open(folder / 'endpoints.png') as im:
         if im.mode != 'RGBA' or im.size != (256, 32 * len(ids) // 2) or list(scores) != ids:
             raise ValueError('case layout mismatch')
         tiles = np.asarray(im).reshape(-1, 32, 8, 32, 4).transpose(0, 2, 1, 3, 4).reshape(-1, 4, 32, 32, 4)
-    return allocate(ids, scores, {p: tiles[:, j] for j, p in enumerate(STEPS)})
+    return ids, scores, {p: tiles[:, j] for j, p in enumerate(STEPS)}
+
+
+def replay(folder):
+    return allocate(*read_draws(folder))
+
+
+def load_students(device):
+    root = Path(G.solstice_hub.DEFAULT_CHECKPOINT).parent
+    models = {p: G.make_backend(root / f'student-{p}-step.safetensors', device, engine='torch') for p in STEPS}
+    for p, model in models.items():
+        if (model.steps, model.sampler, model.guided, model.self_cond) != (p, 'euler', True, False):
+            raise ValueError(f'not Turbo {p}')
+    return models, G.TextEncoder('prism-60m', device, 'fp32')
+
+
+def noise_bank(rows, device):
+    return torch.cat([torch.randn((1, 4, 32, 32), device=device, dtype=torch.float32,
+                                   generator=torch.Generator(device=device).manual_seed(row['seed'])) for row in rows])
 
 
 @torch.inference_mode()
 def capture(folder):
     folder.mkdir(parents=True, exist_ok=False)
     device = torch.device('cuda')
-    root = Path(G.solstice_hub.DEFAULT_CHECKPOINT).parent
-    models = {p: G.make_backend(root / f'student-{p}-step.safetensors', device, engine='torch') for p in STEPS}
-    for p, model in models.items():
-        if (model.steps, model.sampler, model.guided, model.self_cond) != (p, 'euler', True, False):
-            raise ValueError(f'not Turbo {p}')
-    encoder = G.TextEncoder('prism-60m', device, 'fp32')
+    models, encoder = load_students(device)
     rows = cases()
     cond, _ = encoder.encode_many([r['prompt'] for r in rows[::2]])
-    noise = torch.cat([torch.randn((1, 4, 32, 32), device=device, dtype=torch.float32,
-                                   generator=torch.Generator(device=device).manual_seed(row['seed'])) for row in rows])
+    noise = noise_bank(rows, device)
     np.save(folder / 'noise.npy', noise.cpu().numpy(), allow_pickle=False)
     initial = torch.from_numpy(np.load(folder / 'noise.npy', allow_pickle=False))
     scores, frames = {}, {p: [] for p in STEPS}

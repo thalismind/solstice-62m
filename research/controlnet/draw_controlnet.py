@@ -7,9 +7,13 @@
         --prompt "knight wearing a golden crown, front view" --out crown.png
     python research/controlnet/draw_controlnet.py --control palette.safetensors --palette "#0b1d3a,#1f4e8c,#4f9bd9,#a9dcf5" \
         --prompt "dragon, side view" --out dragon.png
+    python research/controlnet/draw_controlnet.py --control view.safetensors --source knight.png --source-prompt "blue knight, front view" \
+        --prompt "blue knight, back view, facing away" --out back.png
 
 Inpaint redraws the box (left, top, right, bottom) and keeps the rest of the source; its free method is the same drawing
 without the net. Palette needs no source, and its free method is generate.py's palette lock.
+View draws the source's character from the side that the prompt asks for; its free method is research/reference-attention,
+which also needs the source's own prompt.
 
 The source is a 32x32 PNG with a transparent background. The branch gets the kind of map it was trained on, made from the
 source (depth, segmentation and pose download their estimator); the fixed guide gets the source's filled shape. Rows: the
@@ -25,10 +29,11 @@ import numpy as np
 import torch
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "factorized-diffusion"))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / name) for name in ("factorized-diffusion", "reference-attention")]
 import generate as G  # noqa: E402
 from guides import Hold, retexture  # noqa: E402
 from palette import PaletteHook, parse_palette  # noqa: E402
+from reference import Reference  # noqa: E402
 
 
 def keep_rest(source, area):
@@ -37,9 +42,10 @@ def keep_rest(source, area):
 
 
 @torch.inference_mode()
-def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=0, steps=None, strength=1.0, area=None, lock=None):
+def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=0, steps=None, strength=1.0, area=None, lock=None, looking=None):
     """{label: sprites}. The guide is the Structure Guide's silhouette alone (dark=0): it copies none of the source's colours.
-    area [1, 1, 32, 32]: for inpaint, what may change. lock: for palette, the free method's hook."""
+    area [1, 1, 32, 32]: for inpaint, what may change. lock: for palette, the free method's hook.
+    looking: for view, the backend of the free method."""
     condition, empty = encoder.encode_many([prompt])
     rows = {"source": source.expand(seeds, -1, -1, -1)}
     for label in ("plain prompt", "fixed guide", "ControlNet"):
@@ -49,13 +55,17 @@ def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=
             guide = keep_rest(rows["source"], area)
         if lock is not None and label == "fixed guide":
             guide = lock
-        rows[label] = G.sample(backend, condition, empty, steps or backend.steps, 4.0, seed, backend.sampler, seeds, palette=guide)
+        if looking is not None:
+            guide = None
+        rows[label] = G.sample(looking if looking is not None and label == "fixed guide" else backend, condition, empty, steps or backend.steps, 4.0, seed, backend.sampler, seeds, palette=guide)
     control.map = None
     return rows
 
 
 def map_of(kind, image, source):
     """The source's map of this kind, [1, 3, 32, 32]."""
+    if kind in M.VIEWS:   # the source itself
+        return torch.cat([source[:, :3] * M.shape(source), M.shape(source) * 2 - 1], 1)
     if kind == "edge":
         return M.edge(source)
     if kind == "scribble":
@@ -75,6 +85,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--control", type=Path, required=True, help="a file written by train_controlnet.py")
     p.add_argument("--source", type=Path, help="needed for every kind but palette")
+    p.add_argument("--source-prompt", default="", help="view: what the source shows, for the free method (default: the prompt)")
     p.add_argument("--box", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"), help="inpaint: the pixels to redraw")
     p.add_argument("--palette", default="", help="palette: 4 to 16 colours, #rrggbb,#rrggbb,... or a name generate.py knows")
     p.add_argument("--prompt", required=True)
@@ -120,9 +131,12 @@ def main(argv=None):
         else:
             drawn_map = map_of(control.kind, image, source)
         shown = drawn_map if control.kind != "palette" else M.swatches(colours[None])
-        shown = M.picture(control.kind, shown) if control.kind == "inpaint" else shown
-    rows = compare(backend, G.TextEncoder(a.text_encoder, device), control, a.prompt, source, drawn_map, a.seeds, a.seed,
-                   strength=a.strength, area=area, lock=lock)
+        shown = M.picture(control.kind, shown) if control.kind in ("inpaint", *M.VIEWS) else shown
+    encoder, looking = G.TextEncoder(a.text_encoder, device), None
+    if control.kind in M.VIEWS:
+        with torch.inference_mode():
+            looking = Reference(backend, drawn_map, encoder.encode_many([a.source_prompt or a.prompt])[0])
+    rows = compare(backend, encoder, control, a.prompt, source, drawn_map, a.seeds, a.seed, strength=a.strength, area=area, lock=lock, looking=looking)
     for label, x in list(rows.items())[1:] if control.kind != "palette" else ():
         print(f"{label:14s} shape overlap {C.overlap(x, M.shape(source)).mean():.2f}")
     a.out.parent.mkdir(parents=True, exist_ok=True)

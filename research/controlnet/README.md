@@ -4,7 +4,7 @@
 
 Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. Pose is trained but not tested yet.
 
-[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [inpaint](#inpaint) and [palette](#palette) included.
+[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [inpaint](#inpaint) and [palette](#palette) included. A net for [another view](#another-view) of a character is tested but not released.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -123,10 +123,11 @@ By automatic checks. These are the strict ones; the section above says what the 
 ### Check the numbers
 
 ```sh
-# the tables above, and those of inpaint and palette below, with every interval, from our scores (seconds, on a CPU)
+# the tables above, and those of inpaint, palette and another view below, with every interval, from our scores (seconds, on a CPU)
 python research/controlnet/evaluate_controlnet.py table
 python research/controlnet/evaluate_inputs.py table inpaint
 python research/controlnet/evaluate_inputs.py table palette
+python research/controlnet/evaluate_views.py table            # another view
 
 # score our drawings again: first Turbo, then Regular
 python research/controlnet/evaluate_controlnet.py score --kind edge
@@ -251,6 +252,98 @@ python generate.py --control controlnet/palette.safetensors --control-colours "#
     --prompt "house, front view" --output house.png
 ```
 
+## Another view
+
+![Twelve fronts, and the same characters asked for from behind, from the side and in three-quarter view, with three methods](views.png)
+
+*From top to bottom: the front that each method gets, the prompt alone, [reference attention](../reference-attention/README.md), and this net. Asked for: back (columns 1 to 4), side (5 to 8) and three-quarter (9 to 12). Turbo 20-step, strength 0.8. The columns were drawn at random before looking. The net keeps the pirate's sword, but also copies most of the pirate's front pose, leaves a slit for the eyes on the back of the ninja's head, and turns the goblin's loincloth red.*
+
+Can a net draw a character you already have from another side? **By eye, rarely better than the prompt alone, though for a few characters it works well.** Above, it keeps the princess's brown hair, where the prompt alone makes her blonde. But the bear, the skeleton and the woman in red gain little or nothing, and the ninja and the goblin get worse. The scores show a gain in colour for sprites that Solstice didn't draw, and a loss for its own. For a character that Solstice drew, keep the seed and change only the view's words. We didn't release the trained net. `generate.py` and the ComfyUI nodes can't load one; `draw_controlnet.py` can.
+
+### How this one works
+
+Another view doesn't line up with the drawing, so adding it to the input like a map is a poor fit. This branch looks at it instead.
+
+- **The reference sprite goes through the branch's own layers, clean.** In each of the four blocks at 16×16, every position of the drawing attends to the drawing and to the reference, as in [reference attention](../reference-attention/README.md). One learned vector tells the two apart.
+- **The rest is the same:** 17.4M parameters, and zero convolutions, so an untrained net changes nothing.
+- **Training:** pairs of sprites of one character in one outfit, each from another side. Half of the captions are cut down to the view ("back view, facing away"). Then only the reference can tell who it is. A tenth are empty.
+- **Held-out loss:** 0.1475 before training, 0.1081 and 0.1073 after it in the two trainings.
+
+### Does it carry the character over?
+
+Every method gets a front and the same prompt and noise, and draws a back, a side or a three-quarter view. None of the 50 characters was in the training.
+
+- **36 given characters:** the front is a sprite that Solstice didn't draw, and we also have the real other view. 177 requests.
+- **14 drawn characters:** the base model drew the front, four of each. The prompt alone then starts from that front's own noise, which makes it a strong free method. 168 requests.
+
+**Turbo 20-step,** strength 0.8, 4 drawings of each given request and 1 of each drawn one. Each character counts the same:
+
+| Method | Colour distance, given | Right view, given | Colour distance, drawn | Right view, drawn |
+|---|---:|---:|---:|---:|
+| The prompt alone | 0.0214 | 63.9% | 0.0063 | 73.8% |
+| Reference attention | 0.0206 | 46.6% | **0.0056** | 32.7% |
+| Net, first training | **0.0159** | 68.2% | 0.0111 | 66.1% |
+| Net, second training | 0.0161 | 69.5% | 0.0118 | 63.1% |
+| The real other view | 0.0076 | 73.6% | - | - |
+
+**Regular,** the same requests, 1 drawing each:
+
+| Method | Colour distance, given | Right view, given | Colour distance, drawn | Right view, drawn |
+|---|---:|---:|---:|---:|
+| The prompt alone | 0.0216 | 63.0% | 0.0071 | 67.9% |
+| Reference attention | 0.0213 | 48.3% | **0.0069** | 33.9% |
+| Net, first training | **0.0178** | 69.0% | 0.0127 | 64.3% |
+| Net, second training | 0.0179 | 76.1% | 0.0130 | 66.7% |
+| The real other view | 0.0076 | 73.6% | - | - |
+
+**The verdict, by the rule fixed before the test, is over all 50 characters:**
+
+| | Against the prompt alone | Against reference attention |
+|---|---|---|
+| Turbo | colours closer, no clear cost | not better |
+| Regular | not better | not better |
+
+The two kinds of character pull in opposite directions. Differences on Turbo, with 95% intervals over the characters:
+
+| Net minus | Colour distance, given | Right view in points, given | Colour distance, drawn | Right view in points, drawn |
+|---|---:|---:|---:|---:|
+| the prompt alone, first training | -0.0055 (-0.0082 to -0.0034) | +4.4 (+0.3 to +8.4) | +0.0048 (+0.0035 to +0.0060) | -7.7 (-18.5 to +1.2) |
+| the prompt alone, second training | -0.0053 (-0.0080 to -0.0032) | +5.6 (+1.4 to +9.8) | +0.0056 (+0.0042 to +0.0070) | -10.7 (-21.4 to -0.6) |
+| reference attention, first training | -0.0047 (-0.0077 to -0.0025) | +21.6 (+15.2 to +28.8) | +0.0055 (+0.0044 to +0.0066) | +33.3 (+23.8 to +43.5) |
+| reference attention, second training | -0.0045 (-0.0074 to -0.0023) | +22.8 (+16.0 to +30.1) | +0.0063 (+0.0051 to +0.0076) | +30.4 (+22.0 to +39.3) |
+
+- **Given characters: clearly better on Turbo,** against both free methods. On Regular the colours are clearly closer too, but only the second training clearly gets the view right more often than the prompt alone.
+- **Drawn characters: clearly worse colours** on both models, about twice the distance of the free methods. On Turbo the second training also gets the view wrong more often than the prompt alone.
+- **Reference attention often keeps the front's face,** even on a back. That is why its view is right so rarely, for both kinds of character.
+- **Still far from the real view:** on Turbo, 26% of the net's drawings of given characters have both the right view and colours as close as most real pairs. For the prompt alone it is 9%, and for the real views 66%.
+- **It leans towards the front's pose:** on Turbo its outline overlaps the front's by 0.69 for given characters, against 0.64 for the prompt alone and 0.70 for the real views. For drawn ones it is 0.85 against 0.79.
+- **With only the view as the prompt,** the net's colours are further off: 0.026 and 0.025 for given characters on Turbo. Reference attention gets 0.051. So describe the character as well.
+- **Is the attention needed?** One net of the plain kind, with the reference added to its input (`view-map`), came close: 0.0171 and 69.0% for given characters on Turbo, 0.0123 and 70.2% for drawn ones. The attention helps most when the prompt names only the view: 0.026 against 0.034. That is one training, not a proof.
+- **The strength** was chosen on other characters. 0.6, 0.8 and 1.0 were nearly equal there, and at 1.2 the view was clearly less often right.
+
+**How it was judged**
+
+- **Colour distance:** the mean OKLab distance from each opaque pixel to the nearest colour of the other sprite, in both directions. Lower is closer. It sees which colours there are, not where they are.
+- **Right view:** a small network, [`view_judge.py`](view_judge.py), says which of 8 sides it sees. It agreed with the captions of 80% of other held-out sprites, and of 74% of the real views in this test. So small differences mean little.
+- **The rule:** *better* if the colours are clearly closer and the view is clearly more often right, in both trainings. *Colours closer, no clear cost* if the view is at least not clearly less often right. Otherwise *not better*.
+- **What the scores miss:** wrong hair, missing ears and details in the wrong place. Some prompts for given characters said little about who it was, which makes the prompt alone look worse there.
+
+`python research/controlnet/evaluate_views.py table` prints all of this with every interval, also by view, from [`scores-views.npz`](scores-views.npz). The drawings of the given characters and the judge's weights aren't included.
+
+### Train one
+
+```sh
+# groups.json: {"knight-front.png": ["knight", "front"], "knight-back.png": ["knight", "back"], ...}
+# held.txt: sprites to hold out, one name a line, always whole groups
+python research/controlnet/train_controlnet.py --kind view --maps groups.json --held-ids held.txt --data my-sprites \
+    --steps 5000 --eval-every 1000 --schedule cosine --out runs/view
+
+python research/controlnet/draw_controlnet.py --control runs/view/control.safetensors --strength 0.8 --source knight.png \
+    --source-prompt "knight in silver armour, front view" --prompt "knight in silver armour, back view, facing away" --out back.png
+```
+
+End each caption with its view, such as "side view, facing right".
+
 ## Train one on your own sprites
 
 Install as for [training](../../docs/train-your-own.md). Your sprites are a folder of 32×32 PNGs with captions, as for a LoRA.
@@ -281,11 +374,11 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
 - [`maps.py`](maps.py): the kinds of map.
 - [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
 - [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
-- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape.
+- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape. [`evaluate_views.py`](evaluate_views.py) and [`view_judge.py`](view_judge.py): the test for another view.
 
 [`solstice_control.py`](../../solstice_control.py) in the main folder is the part that `generate.py` needs.
 
-Test: `python -m pytest research/controlnet/test_controlnet.py`
+Test: `python -m pytest research/controlnet`
 
 ## Sources
 

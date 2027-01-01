@@ -77,6 +77,63 @@ class Branch(nn.Module):
         return self.link_32(h), self.link_16(z), self.link_8(self.down_16(z))
 
 
+class ReferenceBranch(Branch):
+    """A branch that looks at another sprite instead of adding it to its input, for a sprite that doesn't line up with the
+    one being drawn (the same character from another side). The sprite goes through the branch's own layers, clean, and in
+    every self-attention block each position of the drawing sees its own positions and the sprite's. An untrained branch
+    computes what research/reference-attention computes in the encoder; its zero convolutions still add nothing."""
+
+    def __init__(self, model):
+        super().__init__(model)
+        del self.read_map
+        self.mark = nn.Parameter(torch.zeros(model.outer_dim))   # learns to tell the sprite's positions from the drawing's
+
+    def conditions(self, t, pool):
+        cond = self.time_mlp(sinusoidal(t).to(pool.dtype))
+        if hasattr(self, "pool_mlp"):
+            cond = cond + self.pool_mlp(self.pool_norm(pool))
+        return cond, self.ada_shared_outer(cond) if hasattr(self, "ada_shared_outer") else None
+
+    def first_layers(self, x, sc, cond):
+        h = self.stem_conv(torch.cat([x, sc], 1) if self.stem_conv.in_channels > x.shape[1] else x)
+        for block in self.stem_blocks:
+            h = block(h, cond)
+        return h, self.down_32(h).flatten(2).transpose(1, 2)
+
+    def forward(self, reference, x, t, pool, tokens, mask, sc=None):
+        """reference [B, 4, 32, 32]: a finished sprite, -1..1 like x."""
+        mask = mask.clone()
+        mask[:, 0] = True
+        text = self.text_proj_outer(self.text_norm(tokens))
+        cond, shared = self.conditions(t, pool)
+        cond_r, shared_r = self.conditions(torch.zeros_like(t), pool)
+        h, z = self.first_layers(x, torch.zeros_like(x) if sc is None else sc.to(x.dtype), cond)
+        r = self.first_layers(reference, reference, cond_r)[1] + self.mark
+        for n, block in enumerate(self.outer_encoder):
+            z, r = look(block, z, r, cond, cond_r, self.rope, text, mask, shared, shared_r, last=n + 1 == len(self.outer_encoder))
+        z = z.transpose(1, 2).reshape(len(x), -1, 16, 16)
+        return self.link_32(h), self.link_16(z), self.link_8(self.down_16(z))
+
+
+def look(block, z, r, cond, cond_r, rope, text, mask, shared, shared_r, last=False):
+    """DiTBlock.forward for the drawing z, which also attends to the reference r, and for r, which attends to itself.
+    last: r isn't needed after this block."""
+    s1, c1, g1, s2, c2, g2 = (v.unsqueeze(1) for v in block.modulation(cond, shared).chunk(6, -1))
+    shift, scale = (v.unsqueeze(1) for v in block.modulation(cond_r, shared_r).chunk(6, -1)[:2])
+    layer = block.self_attn
+
+    def split(x):
+        q, k, v = layer.qkv(x).view(*x.shape[:2], 3, layer.heads, layer.hd).permute(2, 0, 3, 1, 4).unbind(0)
+        return *rope(layer.q_norm(q), layer.k_norm(k)), v
+    q, k, v = split(block.norm_in(z) * (1 + c1) + s1)
+    _, k_r, v_r = split(block.norm_in(r) * (1 + scale) + shift)
+    seen = F.scaled_dot_product_attention(q, torch.cat([k, k_r], 2), torch.cat([v, v_r], 2))
+    z = z + g1 * layer.proj(seen.transpose(1, 2).reshape(z.shape))
+    z = z + block.cross_gate * block.cross_attn(block.cross_norm(z), text, mask)
+    z = z + g2 * block.mlp(block.norm_mlp(z) * (1 + c2) + s2)
+    return z, r if last else block(r, cond_r, rope, text, mask, shared_r)
+
+
 class Control:
     """Runs the branch before every forward of `model` and adds its features where the decoder reads them. strength scales
     them. A map of one sprite serves a whole batch; one per row is repeated when guidance doubles the batch."""
@@ -116,9 +173,10 @@ class Control:
             hook.remove()
 
 
-def attach(model, channels=3, hidden=None):
+def attach(model, channels=3, hidden=None, reference=False):
+    """reference: the map is another sprite, and the branch looks at it (ReferenceBranch)."""
     device = next(model.parameters()).device
-    return Control(model, Branch(model, channels, hidden).to(device))
+    return Control(model, (ReferenceBranch(model) if reference else Branch(model, channels, hidden)).to(device))
 
 
 def save(control, path, meta):
@@ -134,8 +192,8 @@ def load(model, path):
         meta, state = f.metadata() or {}, {k: f.get_tensor(k) for k in f.keys()}
     if meta.get("format_version") != FORMAT:
         raise SystemExit(f"{path}: not a control branch")
-    hidden, channels = state["read_map.0.weight"].shape[:2]
-    control = attach(model, channels, hidden)
+    hidden, channels = state["read_map.0.weight"].shape[:2] if "mark" not in state else (None, 4)
+    control = attach(model, channels, hidden, reference="mark" in state)
     control.branch.load_state_dict(state)
     control.branch.eval().requires_grad_(False)
     control.kind = meta.get("kind")   # the kind of map it was trained on

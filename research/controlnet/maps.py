@@ -8,11 +8,15 @@
 
   inpaint       the sprite with an area erased, and the area: 5 channels
   palette       4 to 16 colours without any shape or position: 125 channels, the same value at every pixel
+  view          another view of the same character in the same outfit, as it is: 4 channels, -1..1. The net looks at it
+  view-map      the same, but added to the net's input like a map, for comparison
 
 Every map is [B, 3, 32, 32] in 0..1, except for the last two kinds (see CHANNELS). The second channel of edge and depth is
 the filled shape. estimate.py writes the files that depth, segmentation and pose read. Inpaint can use a segmentation file,
 to erase whole parts.
 """
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,8 +27,8 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from palette import oklab  # noqa: E402
 
-KINDS = ("edge", "scribble", "depth", "segmentation", "pose", "inpaint", "palette")
-CHANNELS = {"inpaint": 5, "palette": 125}   # all others: 3
+KINDS = ("edge", "scribble", "depth", "segmentation", "pose", "inpaint", "palette", "view", "view-map")
+CHANNELS = {"inpaint": 5, "palette": 125, "view": 4, "view-map": 4}   # all others: 3
 STORED = ("depth", "segmentation", "pose")
 JOINTS = ("head", "nose", "neck", "r_shoulder", "r_elbow", "r_hand", "l_shoulder", "l_elbow", "l_hand", "r_hip", "r_knee",
           "r_foot", "l_hip", "l_knee", "l_foot")
@@ -243,11 +247,70 @@ def picture(kind, maps, sprites=None):
         return maps[:, :3] * (1 - area) + area * torch.tensor([1.0, 0, 1], device=maps.device)[None, :, None, None]
     if kind == "palette":
         return swatches(*colours_of(sprites, palette_sizes(len(sprites))))
+    if kind in VIEWS:
+        return (maps[:, :3] + 1) / 2 * shape(maps)
     return maps
 
 
 def palette_sizes(b, generator=None):
     return torch.randint(4, 17, (b,), generator=generator or torch.Generator().manual_seed(0))
+
+
+# --- other views ---------------------------------------------------------------------------------------------------------
+
+VIEWS = ("view", "view-map")
+VIEW_WORDS = re.compile(r"(?:^|, )((?:[a-z]+ )?(?:front|side|back|three-quarter|rear)[ -](?:view|profile|three-quarter)\b.*)$")
+
+
+def view_words(caption):
+    """The end of a caption from its view on ("back view, facing away"), or the whole caption if it names no view."""
+    found = VIEW_WORDS.search(caption)
+    return found.group(1) if found else caption
+
+
+class Pairs:
+    """Which sprites show the same character in the same outfit. file: a JSON object, {sprite name: [group, view]}; the names
+    of groups and views are free. Sprites without another view in their group are in `missing`."""
+
+    def __init__(self, file, names):
+        known = json.loads(Path(file).read_text())
+        self.of = [tuple(known[n]) if n in known else None for n in names]
+        self.arrange()
+
+    def arrange(self):
+        self.groups = {}   # group -> view -> rows
+        for i, entry in enumerate(self.of):
+            if entry:
+                self.groups.setdefault(entry[0], {}).setdefault(entry[1], []).append(i)
+        self.missing = [i for i, entry in enumerate(self.of) if not entry or len(self.groups[entry[0]]) < 2]
+        self.groups = {g: views for g, views in self.groups.items() if len(views) > 1}
+        self.names = sorted(self.groups)
+
+    def keep(self, rows):
+        self.of = [self.of[i] for i in rows]
+        self.arrange()
+
+    def pick(self, count, generator):
+        """Rows to train on: every group as often as any other, and in it every view."""
+        draw = lambda n: int(torch.randint(n, (), generator=generator))
+        out = []
+        for _ in range(count):
+            views = self.groups[self.names[draw(len(self.names))]]
+            rows = views[sorted(views)[draw(len(views))]]
+            out.append(rows[draw(len(rows))])
+        return torch.tensor(out)
+
+    def partners(self, rows, generator=None):
+        """For each row, a sprite of the same group in another view. Without a generator: the same ones every time."""
+        g = generator or torch.Generator().manual_seed(0)
+        draw = lambda n: int(torch.randint(n, (), generator=g))
+        out = []
+        for i in torch.as_tensor(rows).tolist():
+            group, view = self.of[i]
+            others = sorted(v for v in self.groups[group] if v != view)
+            found = self.groups[group][others[draw(len(others))]]
+            out.append(found[draw(len(found))])
+        return torch.tensor(out)
 
 
 class Maps:
@@ -258,6 +321,12 @@ class Maps:
         self.kind, self.stored, self.missing = kind, None, []
         if kind not in KINDS:
             raise SystemExit(f"map kind {kind}: choose {', '.join(KINDS)}")
+        self.pairs, self.sprites = None, None
+        if kind in VIEWS:
+            if not file:
+                raise SystemExit(f"{kind} needs --maps FILE.json: which sprites show the same character in the same outfit")
+            self.pairs = Pairs(file, names)
+            self.missing = self.pairs.missing
         if kind in STORED or (kind == "inpaint" and file):
             if not file:
                 raise SystemExit(f"{kind} maps are estimated first: give --maps FILE (see estimate.py)")
@@ -273,12 +342,18 @@ class Maps:
         """Only these rows, in this order, as the data set itself is split."""
         if self.stored is not None:
             self.stored = self.stored[torch.as_tensor(rows)]
+        if self.pairs is not None:
+            self.pairs.keep(rows)
+            self.missing = self.pairs.missing
         return self
 
     def get(self, sprites, rows=None, flip=None, generator=None):
         """The maps of `sprites` (already mirrored where flip is set); rows: their places in the data set. generator: the
         random parts (the scribble's hand, the regions' colours, the erased areas, the number of colours); None gives the same maps every time."""
         device = sprites.device
+        if self.pairs is not None:   # self.sprites: all sprites of the data set, unmirrored
+            other = self.sprites[self.pairs.partners(rows, generator).to(self.sprites.device)].to(device)
+            return other if flip is None else torch.where(flip.to(device)[:, None, None, None], other.flip(-1), other)
         if self.kind == "edge":
             return edge(sprites)
         if self.kind == "scribble":

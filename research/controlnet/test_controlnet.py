@@ -249,6 +249,10 @@ def test_every_kind_trains(toys, kind):
     if kind in M.STORED:
         data = torch.stack([pose()] * 11).numpy() if kind == "pose" else M.np.ones((11, 32, 32), M.np.uint8)
         more = ["--maps", stored(toys, kind, names[1:], data)]      # one sprite has no map: it is left out
+    if kind in M.VIEWS:   # more in test_reference_view.py
+        (toys / "groups.json").write_text(json.dumps({n: [str(i // 2), str(i % 2)] for i, n in enumerate(names)}))
+        (toys / "held.txt").write_text("\n".join(names[:2]))
+        more = ["--maps", str(toys / "groups.json"), "--held-ids", str(toys / "held.txt"), "--val-frac", "0"]
     R.main([*options(toys, "--draw", "0"), "--kind", kind, *more])
     control = C.load(toy_model(), toys / "run/control.safetensors")
     assert control.kind == kind and control.branch.link_16.weight.abs().max() > 0

@@ -4,11 +4,12 @@ themselves: edge and scribble are computed on the way, depth, segmentation and p
     python research/controlnet/train_controlnet.py --kind edge --data my-sprites --val-frac 0.05 --eval-every 1000 --out runs/edge
     python research/controlnet/train_controlnet.py --kind depth --maps depth.npz --data my-sprites ... --out runs/depth
     python research/controlnet/train_controlnet.py --kind inpaint --maps segmentation.npz --data my-sprites ... --out runs/inpaint
+    python research/controlnet/train_controlnet.py --kind view --maps groups.json --held-ids held.txt --data my-sprites ... --out runs/view
 
 The options are train_lora.py's own (python train_lora.py train --help), and so are the data reading, captions, mirroring,
 text encoders, loss, learning rate schedule and validation. The base model is frozen. Different defaults: batch 32, half
 of the captions left empty (--p-empty 0.5, as in the paper; 0.1 for inpaint, which would otherwise learn to guess from what
-is left of the sprite instead of reading the prompt), Prism 60M, no prior sprites. LoRA options such as --rank do
+is left of the sprite instead of reading the prompt, and for view, which needs to read which side is asked for), Prism 60M, no prior sprites. LoRA options such as --rank do
 nothing here, and the options in UNSUPPORTED stop the run.
 
 Ctrl-C or a TERM signal pauses the run: it finishes the step, writes state.pt next to the log and ends. The same command with
@@ -32,7 +33,7 @@ UNSUPPORTED = ("neg_dir", "set_batch", "consistency", "init_lora", "init_b", "pa
                "adaptive_repeats", "caption_mix", "epoch_shuffle", "extend_to", "prior_frac")
 
 
-def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
+def train(a, kind, maps_file="", held_ids="", draw=16, resume=False, only_view=0.5):
     used = [f"--{k.replace('_', '-')}" for k in UNSUPPORTED if getattr(a, k)]
     if used:
         raise SystemExit(f"not supported here: {', '.join(used)}")
@@ -45,6 +46,7 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
     if T.is_pair_folder(a.data):
         raise SystemExit("paired data is not supported here")
     images, texts, files, may_flip = T.read_data(a)
+    texts_all = texts
     if held_ids:
         a.val_names = {line.strip() for line in open(held_ids) if line.strip()}
     keep, held = T.split_val(files, a)
@@ -52,19 +54,32 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
     if source.missing:
         print(f"{len(source.missing)} of {len(files)} sprites have no {kind} map and are left out", flush=True)
         keep, held = (T.np.setdiff1d(rows, source.missing) for rows in (keep, held))
+    if source.pairs is not None and {source.pairs.of[i][0] for i in keep} & {source.pairs.of[i][0] for i in held}:
+        raise SystemExit("hold out whole groups: --held-ids names sprites whose other views are in the training")
     held = held[:a.val_max]
     held_source, source = M.Maps(kind, maps_file, files).keep(held), source.keep(keep)
+    if len(held_source.missing) and held_source.pairs is not None:   # --val-max cut a group in two
+        whole = T.np.setdiff1d(T.np.arange(len(held)), held_source.pairs.missing)
+        held = held[whole]
+        held_source.keep(whole)
+        held_source.missing = []
     held_x0, held_caps = T.to_x0(images[held], device), [T.template(texts[i]) for i in held]
     images, texts, may_flip = images[keep], [texts[i] for i in keep], [may_flip[i] for i in keep]
     caps = [T.template(T.with_trigger(a.trigger, t)) for t in texts]
     mirrored = [T.template(T.with_trigger(a.trigger, T.mirror_text(t))) for t in texts]
     flip_ok = torch.tensor([bool(a.flip and f and not T._NO_FLIP.search(t)) for t, f in zip(texts, may_flip)])
-    text = T.Texts(caps + mirrored + held_caps, device, [name for name, _ in T.ENCODERS])
+    short = []
+    if source.pairs is not None:   # captions of the view's words alone: then only the other sprite can tell who it is
+        held_caps = [T.template(M.view_words(texts_all[i])) if n % 2 else c for n, (i, c) in enumerate(zip(held, held_caps))]
+        short = [T.template(f(M.view_words(t))) for f in (str, T.mirror_text) for t in texts]
+    text = T.Texts(caps + mirrored + held_caps + short, device, [name for name, _ in T.ENCODERS])
     ids, ids_mirrored, held_ids_ = text.ids(caps), text.ids(mirrored), text.ids(held_caps)
+    ids_short = text.ids(short).view(2, -1) if short else None
     x0_all = T.to_x0(images, device)
+    source.sprites, held_source.sprites = x0_all, held_x0
 
     model = T.load_teacher(device)
-    control = C.attach(model, M.CHANNELS.get(kind, 3))
+    control = C.attach(model, M.CHANNELS.get(kind, 3), reference=kind == "view")
     # as in train_lora.py: only the training step is compiled, hooks and branch included
     run_model = model if a.compile == "off" else torch.compile(model, mode=None if a.compile == "default" else a.compile)
     params = list(control.branch.parameters())
@@ -139,9 +154,11 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
         for step in range(first_step, a.steps + 1):
             for group in opt.param_groups:
                 group["lr"] = a.lr * T.lr_factor(step, 0, a)
-            pick = torch.randint(len(texts), (a.batch,), generator=pick_gen)
+            pick = torch.randint(len(texts), (a.batch,), generator=pick_gen) if source.pairs is None else source.pairs.pick(a.batch, pick_gen)
             flip = flip_ok[pick] & (torch.rand(a.batch, generator=pick_gen) < 0.5)
             row = torch.where(flip, ids_mirrored[pick], ids[pick])
+            if ids_short is not None:
+                row = torch.where(torch.rand(a.batch, generator=pick_gen) < only_view, ids_short[flip.long(), pick], row)
             row = torch.where(torch.rand(a.batch, generator=pick_gen) < a.p_empty, torch.zeros_like(row), row)
             x0 = x0_all[pick.to(device)]
             x0 = torch.where(flip.to(device)[:, None, None, None], x0.flip(-1), x0)
@@ -199,15 +216,16 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--kind", choices=M.KINDS, required=True)
-    p.add_argument("--maps", default="", help=f"the file estimate.py wrote, for {', '.join(M.STORED)}; for inpaint, a segmentation file (optional)")
+    p.add_argument("--maps", default="", help=f"the file estimate.py wrote, for {', '.join(M.STORED)}; for inpaint, a segmentation file (optional); for view, which sprites belong together, {{name: [group, view]}} as JSON")
     p.add_argument("--held-ids", default="", help="file of names or pack ids to hold out, one per line, instead of --val-frac")
     p.add_argument("--draw", type=int, default=16, help="held-out sprites drawn at each evaluation (default 16; 0: none)")
+    p.add_argument("--only-view", type=float, default=0.5, help="view: share of the captions cut down to the view's words (default 0.5)")
     p.add_argument("--resume", action="store_true", help="go on from --out's state.pt")
     own, rest = p.parse_known_args(argv)
     original = T.train
-    T.train = lambda a: train(a, own.kind, own.maps, own.held_ids, own.draw, own.resume)   # train_lora.py parses the rest and picks the base model
+    T.train = lambda a: train(a, own.kind, own.maps, own.held_ids, own.draw, own.resume, own.only_view)   # train_lora.py parses the rest and picks the base model
     try:
-        T.main(["train", *DEFAULTS, *(["--p-empty", "0.1"] if own.kind == "inpaint" else []), *rest])
+        T.main(["train", *DEFAULTS, *(["--p-empty", "0.1"] if own.kind in ("inpaint", *M.VIEWS) else []), *rest])
     finally:
         T.train = original
 

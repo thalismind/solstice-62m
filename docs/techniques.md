@@ -238,7 +238,7 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 ## Experimental: 64 px cascade
 
-[Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. Holding the coarse part of the picture to the 32 px sprite is close to the idea of ILVR ([Choi et al. 2021](https://arxiv.org/abs/2108.02938)). It works with the d62-1211 Regular model only; run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
+[Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. Holding the coarse part of the picture to the 32 px sprite is close to the idea of ILVR ([Choi et al. 2021](https://arxiv.org/abs/2108.02938)). It works with the 1.0 (d62-1224) Regular model only, and an older head for d62-1211 is in its `d62-1211/` folder. Run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
 
 ## Experimental: 48 px
 

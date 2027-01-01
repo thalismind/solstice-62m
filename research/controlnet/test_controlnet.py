@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 import torch
 
@@ -306,3 +307,45 @@ def test_draw(tmp_path, monkeypatch):
                    "--out", str(tmp_path / "o.png"), "--device", "cpu"])
     assert torch.equal(rows["plain prompt"], rows["ControlNet"]) and not torch.equal(rows["plain prompt"], rows["fixed guide"])
     assert (tmp_path / "o.png").exists()
+
+
+def test_published_scores_give_the_published_tables():
+    import evaluate as E
+    found = E.tables(dict(np.load(E.HERE / "scores.npz")))
+    assert {k: v["verdict"] for k, v in found.items()} == {
+        (model, kind): "not better" if kind == "scribble" else "follows the map better, no clear cost"
+        for model in ("turbo", "regular") for kind in E.KINDS}
+    assert [round(100 * found["turbo", "edge"][m]["success"][0], 1) for m in ("guide", "edge-1", "edge-2")] == [77.0, 76.3, 76.8]
+    assert round(found["regular", "depth"]["depth-1"]["map_gain"][0], 3) == 0.034
+
+
+def test_drawings_and_sheets_keep_their_order(tmp_path):
+    import evaluate as E
+    x = np.random.default_rng(0).integers(0, 255, (len(E.REQUESTS), 2, 32, 32, 4), dtype=np.uint8)
+    E.save_sheet(tmp_path / "a.png", x)
+    assert (E.load_sheet(tmp_path / "a.png") == x).all()
+    source = E.load_sheet(E.HERE / "drawings/turbo/source.png")
+    assert (source[:8] == source[:1]).all()     # one subject, eight materials: the same source sprite
+    assert not (source[0] == source[8]).all()
+
+
+def test_map_scores():
+    import evaluate as E
+    line = torch.zeros(1, 1, 32, 32)
+    line[..., 10, 5:20] = 1
+    moved = torch.roll(line, 1, 2)
+    assert E.lines_shared(line, line, 0).item() == 1
+    assert E.lines_shared(line, moved, 0).item() == 0
+    assert E.lines_shared(line, moved, 1).item() == 1
+    depth = torch.arange(1, 1025).float().reshape(1, 32, 32)
+    assert abs(E.correlation(depth, 2 * depth).item() - 1) < 1e-4
+    assert abs(E.correlation(depth, 1025 - depth).item() + 1) < 1e-4
+
+
+def test_the_rule():
+    import evaluate as E
+    up, flat, down = (0.1, 0.05, 0.15), (0.0, -0.05, 0.05), (-0.1, -0.15, -0.05)
+    assert E.verdict([up, up], [up, up]) == "better than the guide"
+    assert E.verdict([up, up], [up, flat]) == "follows the map better, no clear cost"
+    assert E.verdict([up, up], [flat, down]) == "not better"
+    assert E.verdict([up, flat], [up, up]) == "not better"

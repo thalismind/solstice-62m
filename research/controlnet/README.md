@@ -1,0 +1,147 @@
+# ControlNet for sprites
+
+*Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
+
+Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small, and scribble does worse than the free guide. Pose is trained but not tested yet.
+
+It isn't in `generate.py` or the ComfyUI nodes. This folder has the code to train one on your own sprites, and our test with its scores. **Our trained nets aren't published.**
+
+![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
+
+*In each pair of rows, the top one has the source and what each method is given, and the bottom one what it drew. The prompts are "sailing ship made of pink flowers, side view" and "backpack made of rusty iron, front view", on Turbo 20-step. Both subjects were picked before drawing, and each has one seed, different from the source's.*
+
+## How it works
+
+[ControlNet](https://arxiv.org/abs/2302.05543) keeps the model frozen and trains a copy of its first half. The copy reads the map. What it finds is added to the frozen model through convolutions that start at zero, so an untrained net changes nothing at all.
+
+- **The copy:** the 32×32 stem and the four blocks at 16×16, 17.4M parameters beside the model's 61.6M. The 8×8 core is left out. It is the largest part and runs three times, and a 32 px map is mostly fine detail.
+- **Where it is added:** at the model's 32×32 and 16×16 skip connections, and to the output of the core.
+- **Training:** the model's own objective, with half of the captions left empty, as in the paper. A net trained on Regular also loads on Turbo.
+
+## The maps
+
+Every map is made from a finished sprite. Each kind has its own net.
+
+| Map | Made with | What it shows |
+|---|---|---|
+| `edge` | computed | the outline, clear colour borders, and the filled shape |
+| `scribble` | computed | the outline and longer inner lines, about a pixel off and with gaps, by design |
+| `depth` | [Depth Anything V2](https://arxiv.org/abs/2406.09414) Small | what is near and far |
+| `segmentation` | [SAM 2](https://arxiv.org/abs/2408.00714), small | which pixels belong together, in random colours and without names |
+| `pose` | [ViTPose++](https://arxiv.org/abs/2212.04246) large, or your own marks | a stick figure of 15 joints |
+
+**Enlarge sprites smoothly before you show them to these models.** With hard pixels, the depth map was often a plain ramp from top to bottom, and SAM found few parts.
+
+The maps aren't always right. On mixed sprites, one viewer (an AI assistant) called about 56 of 60 depth maps and about 50 of 60 segmentation maps usable. For pose it was 96 of 120 standing, moving and sitting characters; robes and unusual bodies fail most.
+
+## Results
+
+The comparison is with the free [retexture guide](../factorized-diffusion/README.md#retexture), which only holds the sprite's filled shape. The base model draws a subject, its map is taken from that drawing, and the prompt asks for the same subject in another material. All methods get the same prompts and the same starting noise.
+
+**Turbo 20-step**, 28 subjects, 8 materials, 4 seeds:
+
+| Net (strength) | Follows the map: guide | Follows the map: net | Success: guide | Success: net | Verdict |
+|---|---:|---:|---:|---:|---|
+| **Edge** (0.6) | 0.68 | **0.83, 0.83** | 77.0% | 76.3%, 76.8% | follows better, no clear cost |
+| **Depth** (0.6) | 0.81 | **0.89, 0.89** | 77.0% | 79.1%, 78.7% | follows better, no clear cost |
+| **Segmentation** (1.2) | 0.92 | 0.94, 0.94 | 77.0% | 79.0%, 78.0% | follows slightly better, no clear cost |
+| **Scribble** (1.2) | 0.91 | 0.94, 0.94 | 77.0% | 67.6%, 65.4% | not better |
+
+**Regular, 30 steps**, the same requests with 1 seed:
+
+| Net (strength) | Follows the map: guide | Follows the map: net | Success: guide | Success: net | Verdict |
+|---|---:|---:|---:|---:|---|
+| **Edge** (0.6) | 0.68 | **0.80, 0.80** | 82.1% | 80.4%, 82.1% | follows better, no clear cost |
+| **Depth** (0.6) | 0.87 | **0.90, 0.90** | 82.1% | 86.2%, 84.8% | follows better, no clear cost |
+| **Segmentation** (1.2) | 0.93 | 0.93, 0.94 | 82.1% | 83.5%, 82.6% | follows slightly better, no clear cost |
+| **Scribble** (1.2) | 0.90 | 0.90, 0.90 | 82.1% | 70.1%, 67.9% | not better |
+
+Each net was trained twice, so it has two numbers. The plain prompt with this noise succeeds 3.9% of the time on Turbo and 6.2% on Regular, mostly because the sprite changes shape.
+
+Differences from the guide on Turbo, with 95% intervals over the subjects:
+
+| Net | Follows the map | Success, in points |
+|---|---:|---:|
+| Edge | +0.143 (0.129 to 0.157), +0.141 (0.127 to 0.154) | -0.7 (-3.0 to +2.0), -0.2 (-2.5 to +2.2) |
+| Depth | +0.082 (0.067 to 0.097), +0.077 (0.062 to 0.092) | +2.1 (-0.2 to +4.8), +1.7 (-0.2 to +3.7) |
+| Segmentation | +0.020 (0.014 to 0.025), +0.017 (0.012 to 0.021) | +2.0 (-0.6 to +4.7), +1.0 (-1.7 to +3.9) |
+| Scribble | +0.026 (0.019 to 0.032), +0.025 (0.019 to 0.032) | -9.4 (-14.8 to -4.5), -11.6 (-17.5 to -6.5) |
+
+- **Edge** keeps inner lines, such as pockets and sails, which the guide never sees. A better map score was expected.
+- **Depth:** more than half of the gain needs no training. The guide with the sprite's edge colours kept scores 0.86 on Turbo and 0.89 on Regular.
+- **Segmentation's gain is very small**, 0.02 at most. Much of what is scored is the outline, which the guide already holds.
+- **Scribble** fails on the outline: on Turbo only 85% and 83% of its drawings overlap the source by more than 0.9, against 100% for the guide. **Its maps are about a pixel loose by design, and our success rule asks for an exact outline.** So this says it is no replacement for the guide, not that it can't follow a rough drawing. Hand-drawn scribbles weren't tested.
+
+**Strength** was chosen on other subjects, from 0.6, 0.8, 1.0 and 1.2. More strength made the edge net follow its lines more closely (0.78 at 0.6, 0.89 at 1.2) and the prompt less (success 77%, then 67%). On those subjects the guide's success was 85%, clearly above the edge net's at every strength, so its cost may not be zero everywhere. 0.6 was the lowest strength tried, and lower might be better.
+
+### How it was judged
+
+By automatic checks. The rule was fixed before the test: a net is *better* only if both scores are clearly higher in both trainings, and *follows better at no clear cost* if the map score is clearly higher and success isn't clearly lower.
+
+- **Follows the map:** edge lines on the same pixel, scribble lines and segmentation borders within 1 pixel (F1), or the correlation between the two depth maps.
+- **Success:** the [retexture check](../factorized-diffusion/README.md#success-criteria): SigLIP picks the right material of 8 and the right subject of 28, and the outlines overlap by more than 0.9.
+- Depth and segmentation are scored by the models that made their maps, so shared mistakes don't show.
+- The maps come from sprites that Solstice drew. Other art wasn't tested.
+
+### Check the numbers
+
+```sh
+# the tables above, with every interval, from our scores (seconds, on a CPU)
+python research/controlnet/evaluate.py table
+
+# score our drawings again: first Turbo, then Regular
+python research/controlnet/evaluate.py score --kind edge
+python research/controlnet/evaluate.py score --kind edge --drawings research/controlnet/drawings/regular
+
+# run the same test on nets you trained
+python research/controlnet/evaluate.py draw --control runs/edge/control.safetensors --strength 0.6 --out my-test/turbo
+python research/controlnet/evaluate.py score --kind edge --drawings my-test/turbo --out my-test.npz
+```
+
+[`scores.npz`](scores.npz) has every score behind the tables. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
+
+The source sprites, the plain prompt and the guide can be redrawn from the public weights. Without our nets, their drawings can be scored again but not redrawn. A redraw isn't identical to the last bit: in ours, under 0.4% of the pixels changed by more than 8 of 255 levels.
+
+**Not tested yet:** pose. Its net is trained, but the test needs poses marked by hand. The strengths other than the chosen one have no published scores.
+
+## Train one on your own sprites
+
+Install as for [training](../../docs/train-your-own.md). Your sprites are a folder of 32×32 PNGs with captions, as for a LoRA.
+
+```sh
+# edge and scribble need no preparation
+python research/controlnet/train_controlnet.py --kind edge --data my-sprites --val-frac 0.05 \
+    --steps 5000 --eval-every 1000 --schedule cosine --out runs/edge
+
+# depth, segmentation and pose: make the maps first
+python research/controlnet/estimate.py depth --data my-sprites --out depth.npz
+python research/controlnet/train_controlnet.py --kind depth --maps depth.npz --data my-sprites --val-frac 0.05 \
+    --steps 5000 --eval-every 1000 --schedule cosine --out runs/depth
+
+# draw after a sprite
+python research/controlnet/draw_controlnet.py --control runs/edge/control.safetensors --source sprite.png \
+    --prompt "snake made of autumn leaves, side view" --strength 0.6 --out snake.png
+```
+
+- **Watch `overlap` in the log.** It compares the outline of held-out sprites with the one asked for. It stays flat at first and then jumps.
+- **`--compile default`** took a step from about 1.5 s to 0.6 s on a busy RTX A6000, after three minutes of compiling. Training needs about 3 GB of GPU memory at the default batch of 32.
+- **Ctrl-C** pauses a run, and `--resume` goes on from there.
+- **Pose** needs scipy, and sprites that each show one person. `--least 0.7` drops the figures the detector is unsure of.
+
+## The code
+
+- [`controlnet.py`](controlnet.py): the net, and how it is joined to the model.
+- [`maps.py`](maps.py): the five kinds of map.
+- [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
+- [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
+- [`evaluate.py`](evaluate.py): the test, its scores and the tables.
+
+Test: `python -m pytest research/controlnet/test_controlnet.py`
+
+## Sources
+
+- **Adapted:** Zhang, Rao and Agrawala, [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543): the frozen model, the trainable copy, the zero convolutions and the empty captions. They copy the middle block too, and work on a latent U-Net.
+- **Used for the maps:** Depth Anything V2 Small, SAM 2.1 small and ViTPose++ large, all with Apache-2.0 on their model cards.
+- **Used to judge:** Zhai and others, [SigLIP](https://arxiv.org/abs/2303.15343).
+
+The code is written from the paper. We didn't use the authors' code.

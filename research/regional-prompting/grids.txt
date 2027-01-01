@@ -1,0 +1,31 @@
+# The canvases of the test, seeds 0 to 3. [name, cells in a row], then a full prompt for each cell in reading order
+[field through four seasons, 4]
+field with a wooden fence and a dirt path in spring with pink blossoms and green grass
+field with a wooden fence and a dirt path in summer with dark green trees and green grass
+field with a wooden fence and a dirt path in autumn with orange trees and fallen leaves
+field with a wooden fence and a dirt path in winter covered in white snow
+[tall tree, 1]
+one large tree, leafy green tree crown, dense foliage
+one large tree, one thick brown tree trunk with roots on grass
+[wide tree, 2]
+one large tree, leafy green tree crown, dense foliage
+one large tree, leafy green tree crown, dense foliage
+one large tree, thick brown tree trunk with roots on grass
+one large tree, thick brown tree trunk with roots on grass
+[cottage in four seasons, 2]
+small stone cottage with a red roof in spring with flowers and green grass
+small stone cottage with a red roof in summer with green bushes
+small stone cottage with a red roof in autumn with orange leaves
+small stone cottage with a red roof in winter covered in white snow
+[tall knight, the whole prompt in both cells, 1]
+a knight in steel plate armour standing, front view, head, shoulders and torso of a knight in steel plate armour
+a knight in steel plate armour standing, front view, legs and feet of a knight in steel plate armour, standing on the ground
+[tall knight, only the legs below, 1]
+a knight in steel plate armour standing, front view, head, shoulders and torso of a knight in steel plate armour
+armoured legs and steel boots
+[tall woman, only the legs below, 1]
+a woman in a red dress standing, head, shoulders and torso of a woman in a red dress
+legs and feet in red dress hem, standing
+[tall wizard, only the legs below, 1]
+an old wizard in a blue robe with a staff, head, shoulders and torso of an old wizard in a blue robe
+lower half of a blue robe and boots

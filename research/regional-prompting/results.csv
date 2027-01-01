@@ -1,0 +1,233 @@
+model,task,test,method,seed,right
+regular,parts,red helmet / blue armour,one,0,1
+regular,parts,red helmet / blue armour,one,1,1
+regular,parts,red helmet / blue armour,one,2,1
+regular,parts,red helmet / blue armour,one,3,1
+regular,parts,green hat / purple robe,one,0,1
+regular,parts,green hat / purple robe,one,1,1
+regular,parts,green hat / purple robe,one,2,1
+regular,parts,green hat / purple robe,one,3,1
+regular,parts,red hair / yellow dress,one,0,1
+regular,parts,red hair / yellow dress,one,1,1
+regular,parts,red hair / yellow dress,one,2,1
+regular,parts,red hair / yellow dress,one,3,1
+regular,parts,red half / blue half,one,0,0
+regular,parts,red half / blue half,one,1,0
+regular,parts,red half / blue half,one,2,0
+regular,parts,red half / blue half,one,3,0
+regular,parts,sword left / shield right,one,0,0
+regular,parts,sword left / shield right,one,1,1
+regular,parts,sword left / shield right,one,2,0
+regular,parts,sword left / shield right,one,3,1
+regular,parts,red potion left / blue right,one,0,0
+regular,parts,red potion left / blue right,one,1,1
+regular,parts,red potion left / blue right,one,2,1
+regular,parts,red potion left / blue right,one,3,0
+regular,parts,red helmet / blue armour,phrases,0,1
+regular,parts,red helmet / blue armour,phrases,1,1
+regular,parts,red helmet / blue armour,phrases,2,1
+regular,parts,red helmet / blue armour,phrases,3,1
+regular,parts,green hat / purple robe,phrases,0,1
+regular,parts,green hat / purple robe,phrases,1,1
+regular,parts,green hat / purple robe,phrases,2,1
+regular,parts,green hat / purple robe,phrases,3,1
+regular,parts,red hair / yellow dress,phrases,0,1
+regular,parts,red hair / yellow dress,phrases,1,1
+regular,parts,red hair / yellow dress,phrases,2,1
+regular,parts,red hair / yellow dress,phrases,3,1
+regular,parts,red half / blue half,phrases,0,0
+regular,parts,red half / blue half,phrases,1,0
+regular,parts,red half / blue half,phrases,2,0
+regular,parts,red half / blue half,phrases,3,0
+regular,parts,sword left / shield right,phrases,0,1
+regular,parts,sword left / shield right,phrases,1,1
+regular,parts,sword left / shield right,phrases,2,1
+regular,parts,sword left / shield right,phrases,3,0
+regular,parts,red potion left / blue right,phrases,0,1
+regular,parts,red potion left / blue right,phrases,1,1
+regular,parts,red potion left / blue right,phrases,2,1
+regular,parts,red potion left / blue right,phrases,3,1
+regular,parts,red helmet / blue armour,phrases-whole,0,0
+regular,parts,red helmet / blue armour,phrases-whole,1,1
+regular,parts,red helmet / blue armour,phrases-whole,2,0
+regular,parts,red helmet / blue armour,phrases-whole,3,1
+regular,parts,green hat / purple robe,phrases-whole,0,1
+regular,parts,green hat / purple robe,phrases-whole,1,1
+regular,parts,green hat / purple robe,phrases-whole,2,1
+regular,parts,green hat / purple robe,phrases-whole,3,1
+regular,parts,red hair / yellow dress,phrases-whole,0,1
+regular,parts,red hair / yellow dress,phrases-whole,1,1
+regular,parts,red hair / yellow dress,phrases-whole,2,1
+regular,parts,red hair / yellow dress,phrases-whole,3,1
+regular,parts,red half / blue half,phrases-whole,0,0
+regular,parts,red half / blue half,phrases-whole,1,0
+regular,parts,red half / blue half,phrases-whole,2,0
+regular,parts,red half / blue half,phrases-whole,3,0
+regular,parts,sword left / shield right,phrases-whole,0,1
+regular,parts,sword left / shield right,phrases-whole,1,0
+regular,parts,sword left / shield right,phrases-whole,2,1
+regular,parts,sword left / shield right,phrases-whole,3,0
+regular,parts,red potion left / blue right,phrases-whole,0,1
+regular,parts,red potion left / blue right,phrases-whole,1,1
+regular,parts,red potion left / blue right,phrases-whole,2,1
+regular,parts,red potion left / blue right,phrases-whole,3,1
+regular,parts,red helmet / blue armour,short,0,1
+regular,parts,red helmet / blue armour,short,1,0
+regular,parts,red helmet / blue armour,short,2,1
+regular,parts,red helmet / blue armour,short,3,1
+regular,parts,green hat / purple robe,short,0,1
+regular,parts,green hat / purple robe,short,1,0
+regular,parts,green hat / purple robe,short,2,1
+regular,parts,green hat / purple robe,short,3,0
+regular,parts,red hair / yellow dress,short,0,0
+regular,parts,red hair / yellow dress,short,1,1
+regular,parts,red hair / yellow dress,short,2,1
+regular,parts,red hair / yellow dress,short,3,1
+regular,parts,red half / blue half,short,0,0
+regular,parts,red half / blue half,short,1,1
+regular,parts,red half / blue half,short,2,0
+regular,parts,red half / blue half,short,3,0
+regular,parts,sword left / shield right,short,0,0
+regular,parts,sword left / shield right,short,1,0
+regular,parts,sword left / shield right,short,2,0
+regular,parts,sword left / shield right,short,3,0
+regular,parts,red potion left / blue right,short,0,0
+regular,parts,red potion left / blue right,short,1,0
+regular,parts,red potion left / blue right,short,2,0
+regular,parts,red potion left / blue right,short,3,0
+regular,grid,"tall tree",joined,0,0
+regular,grid,"tall tree",joined,1,0
+regular,grid,"tall tree",joined,2,0
+regular,grid,"tall tree",joined,3,0
+regular,grid,"tall knight, the whole prompt in both cells",joined,0,0
+regular,grid,"tall knight, the whole prompt in both cells",joined,1,0
+regular,grid,"tall knight, the whole prompt in both cells",joined,2,0
+regular,grid,"tall knight, the whole prompt in both cells",joined,3,0
+regular,grid,"tall knight, only the legs below",joined,0,1
+regular,grid,"tall knight, only the legs below",joined,1,0
+regular,grid,"tall knight, only the legs below",joined,2,1
+regular,grid,"tall knight, only the legs below",joined,3,1
+regular,grid,"tall woman, only the legs below",joined,0,0
+regular,grid,"tall woman, only the legs below",joined,1,0
+regular,grid,"tall woman, only the legs below",joined,2,1
+regular,grid,"tall woman, only the legs below",joined,3,0
+regular,grid,"tall wizard, only the legs below",joined,0,0
+regular,grid,"tall wizard, only the legs below",joined,1,0
+regular,grid,"tall wizard, only the legs below",joined,2,0
+regular,grid,"tall wizard, only the legs below",joined,3,0
+turbo-20,parts,red helmet / blue armour,one,0,1
+turbo-20,parts,red helmet / blue armour,one,1,1
+turbo-20,parts,red helmet / blue armour,one,2,1
+turbo-20,parts,red helmet / blue armour,one,3,1
+turbo-20,parts,green hat / purple robe,one,0,1
+turbo-20,parts,green hat / purple robe,one,1,1
+turbo-20,parts,green hat / purple robe,one,2,1
+turbo-20,parts,green hat / purple robe,one,3,1
+turbo-20,parts,red hair / yellow dress,one,0,1
+turbo-20,parts,red hair / yellow dress,one,1,1
+turbo-20,parts,red hair / yellow dress,one,2,1
+turbo-20,parts,red hair / yellow dress,one,3,1
+turbo-20,parts,red half / blue half,one,0,0
+turbo-20,parts,red half / blue half,one,1,0
+turbo-20,parts,red half / blue half,one,2,0
+turbo-20,parts,red half / blue half,one,3,0
+turbo-20,parts,sword left / shield right,one,0,0
+turbo-20,parts,sword left / shield right,one,1,1
+turbo-20,parts,sword left / shield right,one,2,1
+turbo-20,parts,sword left / shield right,one,3,1
+turbo-20,parts,red potion left / blue right,one,0,1
+turbo-20,parts,red potion left / blue right,one,1,1
+turbo-20,parts,red potion left / blue right,one,2,1
+turbo-20,parts,red potion left / blue right,one,3,1
+turbo-20,parts,red helmet / blue armour,phrases,0,1
+turbo-20,parts,red helmet / blue armour,phrases,1,1
+turbo-20,parts,red helmet / blue armour,phrases,2,1
+turbo-20,parts,red helmet / blue armour,phrases,3,1
+turbo-20,parts,green hat / purple robe,phrases,0,1
+turbo-20,parts,green hat / purple robe,phrases,1,1
+turbo-20,parts,green hat / purple robe,phrases,2,1
+turbo-20,parts,green hat / purple robe,phrases,3,1
+turbo-20,parts,red hair / yellow dress,phrases,0,1
+turbo-20,parts,red hair / yellow dress,phrases,1,1
+turbo-20,parts,red hair / yellow dress,phrases,2,1
+turbo-20,parts,red hair / yellow dress,phrases,3,1
+turbo-20,parts,red half / blue half,phrases,0,1
+turbo-20,parts,red half / blue half,phrases,1,1
+turbo-20,parts,red half / blue half,phrases,2,1
+turbo-20,parts,red half / blue half,phrases,3,0
+turbo-20,parts,sword left / shield right,phrases,0,0
+turbo-20,parts,sword left / shield right,phrases,1,0
+turbo-20,parts,sword left / shield right,phrases,2,1
+turbo-20,parts,sword left / shield right,phrases,3,1
+turbo-20,parts,red potion left / blue right,phrases,0,1
+turbo-20,parts,red potion left / blue right,phrases,1,1
+turbo-20,parts,red potion left / blue right,phrases,2,1
+turbo-20,parts,red potion left / blue right,phrases,3,1
+turbo-20,parts,red helmet / blue armour,phrases-whole,0,1
+turbo-20,parts,red helmet / blue armour,phrases-whole,1,1
+turbo-20,parts,red helmet / blue armour,phrases-whole,2,1
+turbo-20,parts,red helmet / blue armour,phrases-whole,3,1
+turbo-20,parts,green hat / purple robe,phrases-whole,0,1
+turbo-20,parts,green hat / purple robe,phrases-whole,1,1
+turbo-20,parts,green hat / purple robe,phrases-whole,2,1
+turbo-20,parts,green hat / purple robe,phrases-whole,3,1
+turbo-20,parts,red hair / yellow dress,phrases-whole,0,1
+turbo-20,parts,red hair / yellow dress,phrases-whole,1,1
+turbo-20,parts,red hair / yellow dress,phrases-whole,2,1
+turbo-20,parts,red hair / yellow dress,phrases-whole,3,1
+turbo-20,parts,red half / blue half,phrases-whole,0,0
+turbo-20,parts,red half / blue half,phrases-whole,1,1
+turbo-20,parts,red half / blue half,phrases-whole,2,0
+turbo-20,parts,red half / blue half,phrases-whole,3,0
+turbo-20,parts,sword left / shield right,phrases-whole,0,0
+turbo-20,parts,sword left / shield right,phrases-whole,1,0
+turbo-20,parts,sword left / shield right,phrases-whole,2,1
+turbo-20,parts,sword left / shield right,phrases-whole,3,0
+turbo-20,parts,red potion left / blue right,phrases-whole,0,1
+turbo-20,parts,red potion left / blue right,phrases-whole,1,1
+turbo-20,parts,red potion left / blue right,phrases-whole,2,1
+turbo-20,parts,red potion left / blue right,phrases-whole,3,1
+turbo-20,parts,red helmet / blue armour,short,0,0
+turbo-20,parts,red helmet / blue armour,short,1,0
+turbo-20,parts,red helmet / blue armour,short,2,0
+turbo-20,parts,red helmet / blue armour,short,3,0
+turbo-20,parts,green hat / purple robe,short,0,1
+turbo-20,parts,green hat / purple robe,short,1,0
+turbo-20,parts,green hat / purple robe,short,2,1
+turbo-20,parts,green hat / purple robe,short,3,0
+turbo-20,parts,red hair / yellow dress,short,0,0
+turbo-20,parts,red hair / yellow dress,short,1,0
+turbo-20,parts,red hair / yellow dress,short,2,1
+turbo-20,parts,red hair / yellow dress,short,3,1
+turbo-20,parts,red half / blue half,short,0,0
+turbo-20,parts,red half / blue half,short,1,1
+turbo-20,parts,red half / blue half,short,2,0
+turbo-20,parts,red half / blue half,short,3,0
+turbo-20,parts,sword left / shield right,short,0,0
+turbo-20,parts,sword left / shield right,short,1,0
+turbo-20,parts,sword left / shield right,short,2,0
+turbo-20,parts,sword left / shield right,short,3,0
+turbo-20,parts,red potion left / blue right,short,0,0
+turbo-20,parts,red potion left / blue right,short,1,0
+turbo-20,parts,red potion left / blue right,short,2,0
+turbo-20,parts,red potion left / blue right,short,3,0
+turbo-20,grid,"tall tree",joined,0,0
+turbo-20,grid,"tall tree",joined,1,0
+turbo-20,grid,"tall tree",joined,2,0
+turbo-20,grid,"tall tree",joined,3,0
+turbo-20,grid,"tall knight, the whole prompt in both cells",joined,0,0
+turbo-20,grid,"tall knight, the whole prompt in both cells",joined,1,0
+turbo-20,grid,"tall knight, the whole prompt in both cells",joined,2,0
+turbo-20,grid,"tall knight, the whole prompt in both cells",joined,3,0
+turbo-20,grid,"tall knight, only the legs below",joined,0,1
+turbo-20,grid,"tall knight, only the legs below",joined,1,0
+turbo-20,grid,"tall knight, only the legs below",joined,2,0
+turbo-20,grid,"tall knight, only the legs below",joined,3,0
+turbo-20,grid,"tall woman, only the legs below",joined,0,0
+turbo-20,grid,"tall woman, only the legs below",joined,1,0
+turbo-20,grid,"tall woman, only the legs below",joined,2,0
+turbo-20,grid,"tall woman, only the legs below",joined,3,0
+turbo-20,grid,"tall wizard, only the legs below",joined,0,0
+turbo-20,grid,"tall wizard, only the legs below",joined,1,0
+turbo-20,grid,"tall wizard, only the legs below",joined,2,0
+turbo-20,grid,"tall wizard, only the legs below",joined,3,0

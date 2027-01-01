@@ -1,0 +1,7 @@
+# The test with a prompt for each part, seeds 0 to 3: all of it | side: phrase | side: phrase | one prompt that says everything
+knight in plate armour, holding a sword | top: red helmet | bottom: blue plate armour | knight with a red helmet and blue plate armour, holding a sword
+wizard holding a staff | top: green pointed hat | bottom: purple robe | wizard with a green pointed hat and a purple robe, holding a staff
+woman standing | top: red hair | bottom: yellow dress | woman with red hair in a yellow dress
+slime | left: red slime | right: blue slime | half red half blue slime
+knight in plate armour | left: sword | right: round wooden shield | knight holding a sword and a round wooden shield
+two potion bottles side by side | left: red potion bottle | right: blue potion bottle | a red potion bottle and a blue potion bottle side by side

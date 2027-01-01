@@ -1,0 +1,258 @@
+subject,prompt,method,seed,bad
+ring,"gold ring with a red ruby, front view",none,600168,0
+ring,"gold ring with a red ruby, front view",guided,600186,0
+ring,"gold ring with a red ruby, front view",none,600119,0
+ring,"gold ring with a red ruby, front view",guided,600124,0
+ring,"gold ring with a red ruby, front view",guided,600043,0
+ring,"gold ring with a red ruby, front view",guided,600187,0
+ring,"gold ring with a red ruby, front view",none,600149,0
+ring,"gold ring with a red ruby, front view",none,600074,0
+ring,"gold ring with a red ruby, front view",guided,600072,0
+ring,"gold ring with a red ruby, front view",none,600069,0
+ring,"gold ring with a red ruby, front view",guided,600060,0
+ring,"gold ring with a red ruby, front view",none,600179,0
+ring,"wooden ring, front view",guided,600163,0
+ring,"wooden ring, front view",guided,600178,1
+ring,"wooden ring, front view",none,600176,0
+ring,"wooden ring, front view",guided,600099,0
+ring,"wooden ring, front view",guided,600084,0
+ring,"wooden ring, front view",none,600183,0
+ring,"wooden ring, front view",none,600127,0
+ring,"wooden ring, front view",guided,600054,1
+ring,"wooden ring, front view",guided,600166,0
+ring,"wooden ring, front view",none,600078,0
+ring,"wooden ring, front view",none,600093,0
+ring,"wooden ring, front view",none,600100,0
+ring,"black iron ring with a green gem, front view",none,600052,0
+ring,"black iron ring with a green gem, front view",none,600103,0
+ring,"black iron ring with a green gem, front view",guided,600064,0
+ring,"black iron ring with a green gem, front view",none,600087,0
+ring,"black iron ring with a green gem, front view",guided,600129,0
+ring,"black iron ring with a green gem, front view",none,600190,0
+ring,"black iron ring with a green gem, front view",none,600074,0
+ring,"black iron ring with a green gem, front view",guided,600186,0
+ring,"black iron ring with a green gem, front view",guided,600133,0
+ring,"black iron ring with a green gem, front view",none,600183,0
+ring,"black iron ring with a green gem, front view",guided,600139,0
+ring,"black iron ring with a green gem, front view",guided,600063,1
+mug,"red coffee mug, side view",none,600056,0
+mug,"red coffee mug, side view",none,600054,0
+mug,"red coffee mug, side view",guided,600064,0
+mug,"red coffee mug, side view",none,600049,0
+mug,"red coffee mug, side view",guided,600108,0
+mug,"red coffee mug, side view",none,600077,0
+mug,"red coffee mug, side view",none,600115,0
+mug,"red coffee mug, side view",guided,600069,0
+mug,"red coffee mug, side view",guided,600043,0
+mug,"red coffee mug, side view",guided,600165,0
+mug,"red coffee mug, side view",none,600131,0
+mug,"red coffee mug, side view",guided,600096,0
+mug,"white teacup with a handle, side view",none,600050,1
+mug,"white teacup with a handle, side view",none,600183,0
+mug,"white teacup with a handle, side view",none,600139,0
+mug,"white teacup with a handle, side view",guided,600042,0
+mug,"white teacup with a handle, side view",guided,600094,0
+mug,"white teacup with a handle, side view",guided,600148,0
+mug,"white teacup with a handle, side view",none,600124,0
+mug,"white teacup with a handle, side view",none,600186,0
+mug,"white teacup with a handle, side view",guided,600172,0
+mug,"white teacup with a handle, side view",none,600099,0
+mug,"white teacup with a handle, side view",guided,600106,0
+mug,"white teacup with a handle, side view",guided,600129,0
+mug,"pewter tankard with a handle, side view",guided,600184,0
+mug,"pewter tankard with a handle, side view",none,600063,0
+mug,"pewter tankard with a handle, side view",none,600177,0
+mug,"pewter tankard with a handle, side view",guided,600102,1
+mug,"pewter tankard with a handle, side view",none,600178,0
+mug,"pewter tankard with a handle, side view",none,600182,0
+mug,"pewter tankard with a handle, side view",guided,600135,0
+mug,"pewter tankard with a handle, side view",none,600147,0
+mug,"pewter tankard with a handle, side view",guided,600103,0
+mug,"pewter tankard with a handle, side view",guided,600046,0
+mug,"pewter tankard with a handle, side view",none,600113,0
+mug,"pewter tankard with a handle, side view",guided,600063,0
+scissors,"scissors with blue handles, pointing up",none,600146,0
+scissors,"scissors with blue handles, pointing up",none,600080,0
+scissors,"scissors with blue handles, pointing up",guided,600067,0
+scissors,"scissors with blue handles, pointing up",guided,600076,0
+scissors,"scissors with blue handles, pointing up",guided,600132,0
+scissors,"scissors with blue handles, pointing up",none,600157,0
+scissors,"scissors with blue handles, pointing up",guided,600063,0
+scissors,"scissors with blue handles, pointing up",guided,600174,0
+scissors,"scissors with blue handles, pointing up",guided,600139,0
+scissors,"scissors with blue handles, pointing up",none,600177,0
+scissors,"scissors with blue handles, pointing up",none,600063,0
+scissors,"scissors with blue handles, pointing up",none,600139,0
+scissors,"golden sewing scissors, pointing down",guided,600153,1
+scissors,"golden sewing scissors, pointing down",none,600149,1
+scissors,"golden sewing scissors, pointing down",none,600105,1
+scissors,"golden sewing scissors, pointing down",none,600116,0
+scissors,"golden sewing scissors, pointing down",guided,600049,0
+scissors,"golden sewing scissors, pointing down",guided,600148,0
+scissors,"golden sewing scissors, pointing down",guided,600129,0
+scissors,"golden sewing scissors, pointing down",guided,600106,0
+scissors,"golden sewing scissors, pointing down",guided,600072,1
+scissors,"golden sewing scissors, pointing down",none,600133,0
+scissors,"golden sewing scissors, pointing down",none,600111,1
+scissors,"golden sewing scissors, pointing down",none,600121,1
+scissors,"scissors with black handles, closed, pointing up",none,600106,0
+scissors,"scissors with black handles, closed, pointing up",none,600111,0
+scissors,"scissors with black handles, closed, pointing up",guided,600096,0
+scissors,"scissors with black handles, closed, pointing up",guided,600175,0
+scissors,"scissors with black handles, closed, pointing up",guided,600180,0
+scissors,"scissors with black handles, closed, pointing up",guided,600084,0
+scissors,"scissors with black handles, closed, pointing up",none,600167,0
+scissors,"scissors with black handles, closed, pointing up",guided,600070,0
+scissors,"scissors with black handles, closed, pointing up",guided,600114,0
+scissors,"scissors with black handles, closed, pointing up",none,600141,1
+scissors,"scissors with black handles, closed, pointing up",none,600121,0
+scissors,"scissors with black handles, closed, pointing up",none,600065,0
+scissors,"garden scissors with green handles, pointing down",none,600090,0
+scissors,"garden scissors with green handles, pointing down",none,600130,1
+scissors,"garden scissors with green handles, pointing down",guided,600114,0
+scissors,"garden scissors with green handles, pointing down",none,600111,1
+scissors,"garden scissors with green handles, pointing down",guided,600075,0
+scissors,"garden scissors with green handles, pointing down",none,600113,0
+scissors,"garden scissors with green handles, pointing down",guided,600157,0
+scissors,"garden scissors with green handles, pointing down",guided,600190,0
+scissors,"garden scissors with green handles, pointing down",guided,600081,0
+scissors,"garden scissors with green handles, pointing down",none,600043,0
+scissors,"garden scissors with green handles, pointing down",none,600052,0
+scissors,"garden scissors with green handles, pointing down",guided,600094,0
+chain,"silver chain with two links, horizontal",none,600118,1
+chain,"silver chain with two links, horizontal",none,600173,1
+chain,"silver chain with two links, horizontal",none,600087,1
+chain,"silver chain with two links, horizontal",guided,600181,0
+chain,"silver chain with two links, horizontal",guided,600151,0
+chain,"silver chain with two links, horizontal",guided,600072,0
+chain,"silver chain with two links, horizontal",guided,600174,1
+chain,"silver chain with two links, horizontal",none,600159,1
+chain,"silver chain with two links, horizontal",guided,600186,0
+chain,"silver chain with two links, horizontal",none,600099,1
+chain,"silver chain with two links, horizontal",guided,600180,0
+chain,"silver chain with two links, horizontal",none,600134,0
+chain,"steel chain with three links, vertical",guided,600163,1
+chain,"steel chain with three links, vertical",guided,600073,0
+chain,"steel chain with three links, vertical",guided,600082,0
+chain,"steel chain with three links, vertical",none,600160,0
+chain,"steel chain with three links, vertical",guided,600097,1
+chain,"steel chain with three links, vertical",none,600112,1
+chain,"steel chain with three links, vertical",none,600130,0
+chain,"steel chain with three links, vertical",none,600163,1
+chain,"steel chain with three links, vertical",none,600191,1
+chain,"steel chain with three links, vertical",guided,600169,1
+chain,"steel chain with three links, vertical",guided,600042,1
+chain,"steel chain with three links, vertical",none,600151,1
+chain,"rusty chain with three big links, side by side",none,600096,0
+chain,"rusty chain with three big links, side by side",none,600070,1
+chain,"rusty chain with three big links, side by side",guided,600106,0
+chain,"rusty chain with three big links, side by side",guided,600190,0
+chain,"rusty chain with three big links, side by side",guided,600051,1
+chain,"rusty chain with three big links, side by side",none,600053,1
+chain,"rusty chain with three big links, side by side",guided,600043,0
+chain,"rusty chain with three big links, side by side",guided,600187,0
+chain,"rusty chain with three big links, side by side",none,600133,1
+chain,"rusty chain with three big links, side by side",none,600055,0
+chain,"rusty chain with three big links, side by side",none,600080,0
+chain,"rusty chain with three big links, side by side",guided,600142,0
+chain,"bronze chain with four oval links, horizontal",none,600182,1
+chain,"bronze chain with four oval links, horizontal",none,600144,1
+chain,"bronze chain with four oval links, horizontal",none,600180,1
+chain,"bronze chain with four oval links, horizontal",guided,600135,1
+chain,"bronze chain with four oval links, horizontal",guided,600075,1
+chain,"bronze chain with four oval links, horizontal",none,600142,1
+chain,"bronze chain with four oval links, horizontal",none,600094,1
+chain,"bronze chain with four oval links, horizontal",none,600114,1
+chain,"bronze chain with four oval links, horizontal",guided,600147,0
+chain,"bronze chain with four oval links, horizontal",guided,600091,1
+chain,"bronze chain with four oval links, horizontal",guided,600112,0
+chain,"bronze chain with four oval links, horizontal",guided,600063,0
+coins,"two gold coins, side by side, separate",guided,600066,0
+coins,"two gold coins, side by side, separate",guided,600133,0
+coins,"two gold coins, side by side, separate",none,600175,1
+coins,"two gold coins, side by side, separate",guided,600045,0
+coins,"two gold coins, side by side, separate",guided,600165,0
+coins,"two gold coins, side by side, separate",none,600190,0
+coins,"two gold coins, side by side, separate",none,600042,1
+coins,"two gold coins, side by side, separate",guided,600124,0
+coins,"two gold coins, side by side, separate",none,600068,0
+coins,"two gold coins, side by side, separate",none,600095,0
+coins,"two gold coins, side by side, separate",none,600103,0
+coins,"two gold coins, side by side, separate",guided,600145,0
+coins,"three silver coins in a row, separate",guided,600136,0
+coins,"three silver coins in a row, separate",guided,600118,0
+coins,"three silver coins in a row, separate",guided,600093,1
+coins,"three silver coins in a row, separate",guided,600060,0
+coins,"three silver coins in a row, separate",guided,600064,1
+coins,"three silver coins in a row, separate",guided,600109,0
+coins,four gold coins in two rows,none,600068,0
+coins,four gold coins in two rows,guided,600084,0
+coins,four gold coins in two rows,guided,600157,0
+coins,four gold coins in two rows,guided,600055,0
+coins,four gold coins in two rows,guided,600078,0
+coins,four gold coins in two rows,guided,600177,0
+coins,four gold coins in two rows,none,600146,0
+coins,four gold coins in two rows,guided,600114,0
+coins,four gold coins in two rows,none,600084,0
+coins,"five bronze coins, separate",guided,600060,1
+coins,"five bronze coins, separate",guided,600043,1
+colour,"playing card, five of hearts",guided,600072,1
+colour,"playing card, five of hearts",none,600190,1
+colour,"playing card, five of hearts",guided,600138,1
+colour,"playing card, five of hearts",none,600100,1
+colour,"playing card, five of hearts",none,600186,1
+colour,"playing card, five of hearts",none,600105,1
+colour,"playing card, five of hearts",none,600064,1
+colour,"playing card, five of hearts",none,600116,1
+colour,"playing card, five of hearts",guided,600136,1
+colour,"playing card, five of hearts",guided,600154,1
+colour,"playing card, five of hearts",guided,600105,1
+colour,"playing card, five of hearts",guided,600067,0
+colour,"white die showing four black pips, front view",none,600103,0
+colour,"white die showing four black pips, front view",guided,600112,0
+colour,"white die showing four black pips, front view",guided,600106,0
+colour,"white die showing four black pips, front view",guided,600142,0
+colour,"white die showing four black pips, front view",guided,600102,0
+colour,"white die showing four black pips, front view",none,600151,0
+colour,"white die showing four black pips, front view",none,600057,0
+colour,"white die showing four black pips, front view",guided,600108,0
+colour,"white die showing four black pips, front view",none,600053,0
+colour,"white die showing four black pips, front view",guided,600129,0
+colour,"white die showing four black pips, front view",none,600082,0
+colour,"white die showing four black pips, front view",none,600152,0
+colour,"red mushroom with three white spots, front view",none,600165,0
+colour,"red mushroom with three white spots, front view",none,600136,0
+colour,"red mushroom with three white spots, front view",guided,600166,0
+colour,"red mushroom with three white spots, front view",none,600127,0
+colour,"red mushroom with three white spots, front view",guided,600130,0
+colour,"red mushroom with three white spots, front view",guided,600054,0
+colour,"red mushroom with three white spots, front view",guided,600186,0
+colour,"red mushroom with three white spots, front view",none,600055,0
+colour,"red mushroom with three white spots, front view",none,600189,0
+colour,"red mushroom with three white spots, front view",none,600133,0
+colour,"red mushroom with three white spots, front view",guided,600096,0
+colour,"red mushroom with three white spots, front view",guided,600168,0
+colour,"blue shield with three yellow stars, front view",none,600173,1
+colour,"blue shield with three yellow stars, front view",guided,600186,0
+colour,"blue shield with three yellow stars, front view",none,600046,0
+colour,"blue shield with three yellow stars, front view",guided,600147,0
+colour,"blue shield with three yellow stars, front view",none,600099,1
+colour,"blue shield with three yellow stars, front view",none,600175,0
+colour,"blue shield with three yellow stars, front view",guided,600063,0
+colour,"blue shield with three yellow stars, front view",guided,600103,0
+colour,"blue shield with three yellow stars, front view",guided,600072,0
+colour,"blue shield with three yellow stars, front view",guided,600133,0
+colour,"blue shield with three yellow stars, front view",none,600182,1
+colour,"blue shield with three yellow stars, front view",none,600119,1
+colour,"green dragon egg with five yellow spots, front view",guided,600064,1
+colour,"green dragon egg with five yellow spots, front view",none,600137,0
+colour,"green dragon egg with five yellow spots, front view",none,600160,1
+colour,"green dragon egg with five yellow spots, front view",none,600062,0
+colour,"green dragon egg with five yellow spots, front view",guided,600082,0
+colour,"green dragon egg with five yellow spots, front view",guided,600144,1
+colour,"green dragon egg with five yellow spots, front view",guided,600141,1
+colour,"green dragon egg with five yellow spots, front view",none,600130,1
+colour,"green dragon egg with five yellow spots, front view",guided,600105,1
+colour,"green dragon egg with five yellow spots, front view",guided,600172,1
+colour,"green dragon egg with five yellow spots, front view",none,600110,0
+colour,"green dragon egg with five yellow spots, front view",none,600151,0

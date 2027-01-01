@@ -1,0 +1,24 @@
+subject,prompt,parts,holes,colour,ground
+ring,"gold ring with a red ruby, front view",1,1,,
+ring,"wooden ring, front view",1,1,,
+ring,"black iron ring with a green gem, front view",1,1,,
+mug,"red coffee mug, side view",1,1,,
+mug,"white teacup with a handle, side view",1,1,,
+mug,"pewter tankard with a handle, side view",1,1,,
+scissors,"scissors with blue handles, pointing up",1,2,,
+scissors,"golden sewing scissors, pointing down",1,2,,
+scissors,"scissors with black handles, closed, pointing up",1,2,,
+scissors,"garden scissors with green handles, pointing down",1,2,,
+chain,"silver chain with two links, horizontal",1,2,,
+chain,"steel chain with three links, vertical",1,3,,
+chain,"rusty chain with three big links, side by side",1,3,,
+chain,"bronze chain with four oval links, horizontal",1,4,,
+coins,"two gold coins, side by side, separate",2,0,,
+coins,"three silver coins in a row, separate",3,0,,
+coins,four gold coins in two rows,4,0,,
+coins,"five bronze coins, separate",5,0,,
+colour,"playing card, five of hearts",5,,b9281e,f0eae2
+colour,"white die showing four black pips, front view",1,4,e1dcd4,191616
+colour,"red mushroom with three white spots, front view",4,,e1dcd4,aa2820
+colour,"blue shield with three yellow stars, front view",3,,f0be32,2d50a0
+colour,"green dragon egg with five yellow spots, front view",5,,f0be32,468c3c

@@ -12,6 +12,8 @@ We used previously generated sprites and measured how the losses responded to sy
 
 *Illustration from the [synthetic ramp](ramp.png), enlarged and cropped. The graph compares colours where they touch. The vector term also checks changes along the outline. Neither looks for new shapes far from the target.*
 
+**Supplement:** [Gradient normalization and local ramps](prior-gradients.md) tests transparent padding and one-pixel peak erasures on 35 public priors, with exact PNG hashes and a CPU replay.
+
 ## Background
 
 Solstice learns red, green, blue and alpha (RGBA) pixels. In step distillation, an optional penalty measures how far a pixel is from the nearest colour in the teacher's sprite. Swapping two shades already in that palette costs nothing under that penalty alone. The ordinary pixel loss still sees the swap.

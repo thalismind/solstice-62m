@@ -41,6 +41,7 @@ import solstice_hub
 
 CONFIG = json.loads((ROOT / "config.json").read_text())
 S80_CONFIG = "configs/s80-1201.json"
+SAMPLERS = ("euler", "heun", "fireflow")
 TEXT_ENCODER = "google/t5gemma-2b-2b-ul2"   # the encoder Solstice was trained with (training uses it directly)
 DEFAULT_TEXT_ENCODER = "prism-60m"           # what generate(), iter_generate_many() and the command line draw with
 # --text-encoder aliases: (repo, revision). Prism runs its repository's own model code (trust_remote_code), so
@@ -692,7 +693,7 @@ def steps_from_path(path):
 
 @torch.inference_mode()
 def sample(backend, condition, uncondition, steps, guidance, seed, sampler="euler", batch=1, palette=None,
-           init=None, strength=1.0, reference=None, reference_until=1.0, seeds=None):
+           init=None, strength=1.0, reference=None, reference_until=1.0, seeds=None, source_condition=None):
     """Integrate from t = 1 to 0 on a uniform grid. Returns x [batch, 4, 32, 32].
 
     batch > 1 draws that many sprites of the same prompt in one pass; row i starts from the noise of seed + i, so it
@@ -704,6 +705,7 @@ def sample(backend, condition, uncondition, steps, guidance, seed, sampler="eule
 
     euler: one evaluation per step. heun: two per step (the second at the Euler predictor's
     endpoint), except the last step, which is an Euler step to t = 0; 2 * steps - 1 evaluations.
+    fireflow: one initial evaluation and one midpoint per step, including the last (steps + 1).
     Teachers get classifier-free guidance on t <= 0.75. A self-conditioning model gets the previous
     evaluation's x0 estimate (x - t * v).clamp(-1, 1) from the guided velocity, zeros at the first;
     within a Heun step the second evaluation sees the first one's estimate.
@@ -719,15 +721,16 @@ def sample(backend, condition, uncondition, steps, guidance, seed, sampler="eule
     shape) is fed to a self-conditioning model as its `sc` input instead of its own estimate while
     t >= reference_until: the picture becomes a hint the model refines (a doodle or sketch). Distilled
     students (PyTorch, backend.sc_input) take it the same way and get zeros there afterwards, as in distillation.
-    Without init and reference this is exactly the text-to-image sampler.
+    With source_condition, invert init from 0 to strength under the source prompt (guidance 1) instead of
+    adding random noise. Return on the same grid with the target condition and fresh solver and self-conditioning
+    state. Seeds have no effect; palette and reference apply only on the return leg.
     """
+    if sampler not in SAMPLERS:
+        raise ValueError(f"sampler must be one of {', '.join(SAMPLERS)}")
+    if steps < 1:
+        raise ValueError("steps must be positive")
     if seeds is not None and len(seeds) != batch:
         raise ValueError("seeds needs one seed per row")
-    noise = []
-    for i in range(batch):
-        generator = torch.Generator(device=backend.device).manual_seed(seed + i if seeds is None else seeds[i])
-        noise.append(torch.randn((1, 4, 32, 32), generator=generator, device=backend.device))
-    x = torch.cat(noise)
 
     def rows(c):
         if c.shape[0] == batch:
@@ -738,25 +741,45 @@ def sample(backend, condition, uncondition, steps, guidance, seed, sampler="eule
 
     condition = tuple(rows(c) for c in condition)
     uncondition = tuple(rows(c) for c in uncondition)
-    schedule = torch.linspace(1, 0, steps + 1).tolist()
-    if init is not None and strength < 1.0:
-        if not strength > 0.0:
+    if source_condition is not None and init is None:
+        raise ValueError("source_condition needs an init image")
+    if init is not None and (strength < 1.0 or source_condition is not None):
+        if not 0.0 < strength <= 1.0:
             raise ValueError("strength must be in (0, 1]")
-        init = init.to(x.device, x.dtype).expand(batch, -1, -1, -1)
-        x = (1 - strength) * init + strength * x
+        init = init.to(backend.device, torch.get_default_dtype()).expand(batch, -1, -1, -1)
         steps = max(1, round(steps * strength))
         schedule = torch.linspace(strength, 0, steps + 1).tolist()
+    else:
+        schedule = torch.linspace(1, 0, steps + 1).tolist()
     if reference is not None:
         if not getattr(backend, "sc_input", backend.self_cond):
             raise ValueError("a reference picture needs a model with a self-conditioning input (a .safetensors "
                              "Regular or Turbo model, or the Regular ONNX export)")
-        reference = reference.to(x.device, x.dtype).expand(batch, -1, -1, -1)
+        reference = reference.to(backend.device, torch.get_default_dtype()).expand(batch, -1, -1, -1)
+    if source_condition is not None:
+        source_condition = tuple(rows(c) for c in source_condition)
+        x = _integrate(backend, init, schedule[::-1], sampler, source_condition, uncondition, 1.0)
+    else:
+        noise = []
+        for i in range(batch):
+            generator = torch.Generator(device=backend.device).manual_seed(seed + i if seeds is None else seeds[i])
+            noise.append(torch.randn((1, 4, 32, 32), generator=generator, device=backend.device))
+        x = torch.cat(noise)
+        if init is not None and strength < 1.0:
+            x = (1 - strength) * init + strength * x
     if (getattr(backend, "engine", None) is not None and backend.guided and sampler == "euler" and palette is None
             and reference is None):
         # Flare: the whole Euler loop of a guidance-distilled model in one CUDA graph replay (text to image and image
         # to image alike: the schedule is passed as is)
         tokens, mask, pool = condition
         return backend.engine.sample(x, tokens, mask, pool, guidance, times=schedule)
+    x = _integrate(backend, x, schedule, sampler, condition, uncondition, guidance, palette, reference, reference_until)
+    return x if palette is None else palette.finish(x)
+
+
+def _integrate(backend, x, schedule, sampler, condition, uncondition, guidance, palette=None, reference=None,
+               reference_until=1.0):
+    """One leg, in either direction. No velocity or self-conditioning history crosses the turnaround."""
     state = {"sc": None}  # self-conditioning input: the previous evaluation's x0 estimate
 
     def velocity(x, t):
@@ -773,12 +796,21 @@ def sample(backend, condition, uncondition, steps, guidance, seed, sampler="eule
             state["sc"] = (x - t * v).clamp(-1, 1)
         return v
 
+    # Deng et al., FireFlow (arXiv:2412.07517): after the first step the previous midpoint velocity
+    # predicts the next midpoint. Only the newly evaluated midpoint advances the full step.
+    midpoint = None
     for i, (t0, t1) in enumerate(zip(schedule, schedule[1:])):
-        v = velocity(x, t0)
-        if sampler == "heun" and i < steps - 1:
-            v = 0.5 * (v + velocity(x + (t1 - t0) * v, t1))
-        x = x + (t1 - t0) * v
-    return x if palette is None else palette.finish(x)
+        dt = t1 - t0
+        if sampler == "fireflow":
+            predictor = velocity(x, t0) if midpoint is None else midpoint
+            midpoint = velocity(x + (dt / 2) * predictor, t0 + dt / 2)
+            v = midpoint
+        else:
+            v = velocity(x, t0)
+            if sampler == "heun" and i < len(schedule) - 2:
+                v = 0.5 * (v + velocity(x + dt * v, t1))
+        x = x + dt * v
+    return x
 
 
 euler_sample = sample  # the previous name
@@ -833,7 +865,7 @@ def to_image(x):
 def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="auto", text_encoder=None,
              sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None, batch=1, cuda_graph=False,
              palette=None, init_image=None, strength=1.0, reference_image=None, reference_until=0.5, engine=None,
-             compile=None, settings=None):
+             compile=None, settings=None, source_prompt=None):
     """Return a 32x32 PIL RGBA image, or a list of `batch` images (seeds seed, seed + 1, ...) when batch > 1.
     Checkpoint may be .safetensors or .onnx; None is Turbo 20-step. Released checkpoints that are not on this computer
     are downloaded on first use (solstice_hub.checkpoint).
@@ -855,16 +887,19 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
     palette: a palette.PaletteHook (see palette.py and make_palette), e.g. make_palette("pico8"); None (default) samples
     as before.
 
-    steps and sampler ("euler" or "heun") default to the checkpoint's own: 30 Heun steps for the
+    steps and sampler ("euler", "heun" or "fireflow") default to the checkpoint's own: 30 Heun steps for the
     r80-1202 teacher, Euler at the distilled step count for students, 40 Euler for s80-1201 teachers.
 
     init_image (a PIL image or path) with strength < 1: image to image from that picture put on the sprite grid
     (init_from_image), starting at t = strength. reference_image: a picture fed as the self-conditioning input while
-    t >= reference_until (Safetensors models and the Regular ONNX export). See sample().
+    t >= reference_until (Safetensors models and the Regular ONNX export). With source_prompt and init_image,
+    invert the picture under source_prompt and resample under prompt, even at strength 1. See sample().
 
     settings: a dict to receive the steps and sampler actually used (the checkpoint's defaults filled in), e.g.
     for a1111_parameters().
     """
+    if source_prompt is not None and init_image is None:
+        raise ValueError("source_prompt needs init_image")
     device = resolve_device(device)
     backend = make_backend(checkpoint, device, lora, lora_strength, cuda_graph, engine, compile)
     steps = steps or backend.steps
@@ -873,12 +908,16 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
         settings.update(steps=steps, sampler=sampler)
     if steps < 1:
         raise ValueError("steps must be positive")
-    if sampler not in ("euler", "heun"):
-        raise ValueError("sampler must be euler or heun")
+    if sampler not in SAMPLERS:
+        raise ValueError(f"sampler must be one of {', '.join(SAMPLERS)}")
     if batch < 1:
         raise ValueError("batch must be positive")
-    encoder_name = text_encoder or DEFAULT_TEXT_ENCODER
-    condition, uncondition = TextEncoder(encoder_name, device, text_encoder_dtype).encode(prompt)
+    encoder = TextEncoder(text_encoder or DEFAULT_TEXT_ENCODER, device, text_encoder_dtype)
+    condition, uncondition = encoder.encode(prompt)
+    source_condition = None
+    if source_prompt is not None:
+        source_condition = condition if source_prompt == prompt else encoder.encode(source_prompt)[0]
+    del encoder
     if init_image is None and reference_image is None:
         result = sample(backend, condition, uncondition, steps, guidance, seed, sampler, batch, palette)
     else:
@@ -888,7 +927,7 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
             return init_from_image(image if isinstance(image, Image.Image) else Image.open(image))
         result = sample(backend, condition, uncondition, steps, guidance, seed, sampler, batch,
                         palette=palette, init=grid(init_image), strength=strength if init_image is not None else 1.0,
-                        reference=grid(reference_image), reference_until=reference_until)
+                        reference=grid(reference_image), reference_until=reference_until, source_condition=source_condition)
     images = to_images(result)
     return images if batch > 1 else images[0]
 
@@ -929,8 +968,8 @@ def iter_generate_many(prompts, checkpoint=None, seed=0, per_prompt=1, pack=32, 
     sampler = sampler or backend.sampler
     if settings is not None:
         settings.update(steps=steps, sampler=sampler)
-    if sampler not in ("euler", "heun"):
-        raise ValueError("sampler must be euler or heun")
+    if sampler not in SAMPLERS:
+        raise ValueError(f"sampler must be one of {', '.join(SAMPLERS)}")
     encoder = TextEncoder(text_encoder or DEFAULT_TEXT_ENCODER, device, text_encoder_dtype)
     jobs = [(i, p, seed + k) for i, p in enumerate(prompts) for k in range(per_prompt)]
     static = cuda_graph or compile or getattr(backend, "engine", None) is not None
@@ -988,7 +1027,7 @@ def make_palette(spec, mode="lock", strength=None, start=None, max_colors=0, out
 # the chunk when it has `Steps:`, and only links a model when both `Model` and `Model hash` are present. Names are
 # file names (with the release folder), never paths.
 
-A1111_SAMPLERS = {"euler": "Euler", "heun": "Heun"}
+A1111_SAMPLERS = {"euler": "Euler", "heun": "Heun", "fireflow": "FireFlow"}
 HASH_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "solstice-62m" / "file-hashes.json"
 _RELEASE_DIR = re.compile(r"^[a-z]+\d+-\d{4}")   # d62-1224, l62-1204, s80-1201-100k, ...
 _LORA_TAG_NAME = re.compile(r"^[a-zA-Z0-9_.-]+$")  # what Civitai's <lora:name:weight> pattern accepts
@@ -1163,6 +1202,8 @@ def cli_parameters(args, settings, prompt, seed, extra=()):
     if getattr(args, "no_metadata", False):
         return None
     extra = list(extra)
+    if getattr(args, "source_prompt", None) is not None:
+        extra.append(("Source prompt", args.source_prompt))
     if getattr(args, "palette", None):
         extra.append(("Palette", f"{args.palette} ({args.palette_mode})"))
     return a1111_parameters(
@@ -1193,8 +1234,8 @@ def main():
                         help="default: sprite.png, or the folder sprites/ with --prompts-file, tileset/ with --tileset")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, help="default: the checkpoint's own (30 for the r80-1202 teacher)")
-    parser.add_argument("--sampler", choices=("euler", "heun"),
-                        help="default: the checkpoint's own (heun for the r80-1202 teacher, else euler)")
+    parser.add_argument("--sampler", choices=SAMPLERS,
+                        help="default: the checkpoint's own; fireflow is experimental (steps + 1 evaluations per leg)")
     parser.add_argument("--guidance", type=float, default=4.0)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--text-encoder", default=DEFAULT_TEXT_ENCODER,
@@ -1222,9 +1263,11 @@ def main():
     parser.add_argument("--init-image", type=Path,
                         help="image to image: start from this picture (a doodle, sketch, sprite or cut-out photo with "
                              "a transparent background), put on the 32x32 grid; see --strength")
-    parser.add_argument("--strength", type=float, default=0.7,
-                        help="with --init-image: how much is redrawn, 0..1 (default 0.7; lower keeps more of the "
-                             "picture, 1.0 ignores it)")
+    parser.add_argument("--source-prompt", help="with --init-image: invert the picture under this prompt at guidance 1 "
+                        "instead of adding random noise, then redraw under --prompt (seed ignored)")
+    parser.add_argument("--strength", type=float,
+                        help="with --init-image: how much is redrawn (default 0.7; 1.0 ignores it). With --source-prompt: "
+                             "how far to invert (default 1.0, full inversion)")
     parser.add_argument("--reference-image", type=Path,
                         help="feed this picture as the self-conditioning input while t >= "
                              "--reference-until, a hint the model refines (works with or without --init-image)")
@@ -1267,6 +1310,14 @@ def main():
                         help="save PNGs without the A1111-style `parameters` text chunk (prompt, settings, seed and "
                              "the model / LoRA AutoV2 hashes that Civitai and A1111's PNG Info read)")
     args = parser.parse_intermixed_args()   # the checkpoint may come before or after the options
+    if args.source_prompt is not None and (args.init_image is None or args.tileset or args.prompts_file):
+        parser.error("--source-prompt needs --init-image and a single --prompt")
+    if args.strength is None:
+        args.strength = 1.0 if args.source_prompt is not None else 0.7
+    if args.source_prompt is not None and not 0 < args.strength <= 1:
+        parser.error("inversion needs --strength in (0, 1]")
+    if args.tileset and args.sampler == "fireflow":
+        parser.error("--tileset does not support --sampler fireflow")
     if args.output is None:
         args.output = Path("tileset" if args.tileset else "sprites" if args.prompts_file else "sprite.png")
     if args.tileset:
@@ -1292,7 +1343,7 @@ def main():
                      args.palette_max_colors, args.palette_outline, args.palette_dither, args.palette_match)
         if args.palette else None,
         args.init_image, args.strength, args.reference_image, args.reference_until, args.engine, args.compile,
-        settings=settings,
+        settings=settings, source_prompt=args.source_prompt,
     )
     if args.batch == 1:
         save_image(images, args.output, cli_parameters(args, settings, args.prompt, args.seed))

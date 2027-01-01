@@ -198,11 +198,14 @@ def find_models(model_dir, names=None):
 
 
 def evaluations(steps, sampler, guided):
-    """Model forwards per sprite (batch rows not counted): Heun takes 2 * steps - 1, CFG doubles those on t <= 0.75."""
+    """Model forwards per sprite (batch rows not counted): CFG doubles the evaluations at t <= 0.75."""
     schedule = torch.linspace(1, 0, steps + 1).tolist()
     count = 0
     for i, (t0, t1) in enumerate(zip(schedule, schedule[1:])):
-        points = [t0] + ([t1] if sampler == "heun" and i < steps - 1 else [])
+        if sampler == "fireflow":
+            points = ([t0] if i == 0 else []) + [(t0 + t1) / 2]
+        else:
+            points = [t0] + ([t1] if sampler == "heun" and i < steps - 1 else [])
         count += sum(1 if guided or t > 0.75 + 1e-5 else 2 for t in points)
     return count
 

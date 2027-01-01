@@ -23,6 +23,7 @@ Every option of [`generate.py`](../generate.py), picture and doodle to sprite, p
 | `--cuda-graph` | torch engine: makes Safetensors checkpoints several times faster on CUDA, with identical sprites (see [Speed with Prism](speed.md#speed-with-prism)) |
 | `--lora`, `--lora-strength` | apply a LoRA (see [LoRAs](https://huggingface.co/ThalisAI/solstice-62m-pixel-art#loras)) |
 | `--init-image`, `--strength` | picture or doodle to sprite: the picture is put on the 32×32 grid and redrawn from `--strength` (default 0.7; lower keeps more of your picture, 1.0 ignores it). Cut the subject out first (transparent background); a picture over 32×32 is shrunk so its long side spans 28 cells, a 32×32 one is used pixel for pixel. See [Picture and doodle to sprite](#picture-and-doodle-to-sprite) |
+| `--source-prompt` | with `--init-image`, [invert and redraw](#fireflow-and-inversion-experimental) instead of adding random noise. `--strength` then defaults to 1.0 (full inversion) |
 | `--reference-image`, `--reference-until` | draws from noise with your picture as a hint until `t` reaches `--reference-until` (default 0.5; 0.2 for line art). Best for uncoloured line drawings, which it colours from the prompt. Safetensors Regular and Turbo models, and the Regular ONNX export (the Turbo ONNX exports have no input for it) |
 | `--tileset` | draws a 16-tile terrain set with the tileset LoRA (see [Tilesets](#tilesets)) |
 | `--palette` | draws inside a palette instead of quantising afterwards: `pico8`, `gb`, `nes`, `endesga32` or your own `"#rrggbb,#rrggbb,..."`. The default `--palette-mode lock` pulls the sampler's estimate toward the palette from halfway through sampling and snaps every opaque pixel to it at the end; `guide` is a soft pull with no snap, `scheme` leans the sprite's hues toward 2-4 colours you give, `snap` only quantises. `--palette-max-colors 6` keeps the six entries each sprite uses most (cleaner with big palettes); `--palette-outline 0.2` keeps dark outlines black in palettes without black. Two-colour and single-hue palettes (Game Boy) are matched by tone: each sprite's light-to-dark range is spread over the palette's. See [`palette.py`](../palette.py) |
@@ -41,7 +42,7 @@ python generate.py pytorch/d62-1224/student-4-step.safetensors --prompts-file pr
 
 ## Generation settings in every PNG
 
-**Generation settings in every PNG.** Each PNG `generate.py` saves (single sprites, `--batch`, `--prompts-file` and tilesets) carries the AUTOMATIC1111 / Forge `parameters` text chunk: the prompt with a `<lora:name:strength>` tag per LoRA, then `Steps`, `Sampler` (`Euler` or `Heun`, as used), `CFG scale`, `Seed`, `Size: 32x32`, `Model hash` and `Model`, `Lora hashes`, `Denoising strength` for image to image, `Text encoder` and `Version`. Steps and sampler are the ones the run actually used, so a Turbo 20-step sprite reads `Steps: 20, Sampler: Euler` and the Regular model `Steps: 30, Sampler: Heun`. Hashes are AutoV2 (the first 10 hex characters of the file's SHA-256), which A1111's PNG Info shows and Civitai uses to link an uploaded image to the model and LoRA files. Each file is hashed once and cached by path, size and modification time in `~/.cache/solstice-62m/file-hashes.json` (or under `XDG_CACHE_HOME`). Only file and release folder names go into the image, never paths. `--no-metadata` saves plain PNGs.
+**Generation settings in every PNG.** Each PNG `generate.py` saves (single sprites, `--batch`, `--prompts-file` and tilesets) carries the AUTOMATIC1111 / Forge `parameters` text chunk: the prompt with a `<lora:name:strength>` tag per LoRA, then `Steps`, `Sampler` (`Euler`, `Heun` or `FireFlow`, as used), `CFG scale`, `Seed`, `Size: 32x32`, `Model hash` and `Model`, `Lora hashes`, `Denoising strength` for image to image, `Text encoder` and `Version`. Steps and sampler are the ones the run actually used, so a Turbo 20-step sprite reads `Steps: 20, Sampler: Euler` and the Regular model `Steps: 30, Sampler: Heun`. Hashes are AutoV2 (the first 10 hex characters of the file's SHA-256), which A1111's PNG Info shows and Civitai uses to link an uploaded image to the model and LoRA files. Each file is hashed once and cached by path, size and modification time in `~/.cache/solstice-62m/file-hashes.json` (or under `XDG_CACHE_HOME`). Only file and release folder names go into the image, never paths. `--no-metadata` saves plain PNGs.
 
 ## Picture and doodle to sprite
 
@@ -58,6 +59,19 @@ python generate.py pytorch/d62-1224/teacher.safetensors --init-image cat-cutout.
 - **Rough pen and crayon doodles:** the [Solstice Doodle LoRA](https://huggingface.co/ThalisAI/solstice-doodle-lora) (`--lora doodle.safetensors --lora-strength 0.6`) cleans them up much further than plain image to image.
 - Image to image runs `round(steps * strength)` steps, so it is faster than a full draw.
 - **Turbo models** (all step counts, 2-step included) do image to image, the reference picture and the Doodle LoRA, but at the same strength they keep more of your picture than the Regular model: add about 0.15 (Turbo `--strength 0.85` is close to Regular 0.7, Turbo 0.95 to Regular 0.85). With the Doodle LoRA, use `--lora-strength 0.6` and `--strength 0.85` on Turbo; below 0.8 the cleaned sprite comes out dark and soft, more so at LoRA strength 1.0. The start need not fall on a Turbo model's own step grid (2-step at 0.7 works). The reference picture needs a Safetensors file; the Turbo ONNX exports have no input for it.
+
+### FireFlow and inversion (experimental)
+
+To edit a sprite, describe the original with `--source-prompt` and the desired result with `--prompt`:
+
+```sh
+python generate.py --init-image red.png --source-prompt "a red potion bottle" \
+  --prompt "a blue potion bottle" --sampler fireflow --steps 8 --output blue.png
+```
+
+The source prompt turns on inversion (`source_prompt=` in Python). The model follows the flow from the picture to noise at guidance 1, then back under the new prompt at `--guidance`. For a reconstruction test, use identical prompts and `--guidance 1`. The seed has no effect. `--strength` sets how far to invert; each direction takes `max(1, round(steps * strength))` steps. A palette or reference picture applies only on the way back.
+
+`--sampler fireflow` selects the [FireFlow solver by Deng et al.](https://arxiv.org/abs/2412.07517), adapted from the [reference implementation](https://github.com/HolmesShuan/FireFlow/blob/main/src/flux/sampling.py) to Solstice's grid, without FLUX attention injection. It predicts each midpoint using the previous midpoint velocity, starting fresh in each direction. Eight steps take nine velocity evaluations per direction, matching nine Euler or five Heun steps here. Regular's CFG can add model calls. Without `--source-prompt`, this changes only the solver, not how a draw starts. Quality gains are unverified, especially for text to image and Euler-distilled students. Not available with `--tileset`.
 
 ## Palette lock
 

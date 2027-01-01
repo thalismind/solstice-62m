@@ -158,7 +158,7 @@ def main():
     parser.add_argument("--sieve-mirror", action="store_true",
                         help="average each sprite's score with its left-right mirror (rank.py --mirror)")
     parser.add_argument("--steps", type=int, help="default: the checkpoint's own")
-    parser.add_argument("--sampler", choices=("euler", "heun"), help="default: the checkpoint's own")
+    parser.add_argument("--sampler", choices=G.SAMPLERS, help="default: the checkpoint's own")
     parser.add_argument("--guidance", type=float, default=4.0)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--text-encoder", default="prism-60m",

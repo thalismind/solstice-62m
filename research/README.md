@@ -31,6 +31,7 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [TeaCache](teacache) | Can the first block predict when to reuse a stack residual? | Guidance 40 skipped 115/160 stacks, not generator calls. Lower MSE than matched fixed refreshes (.02931 vs .03652), but slightly slower (.711 vs .701 s per 16 sprites). Step number alone predicted drift better |
 | [Pixel-verified solver search](pixel-verified-solver-search) | Does fitting Turbo 8 to structure and text similarity choose the same times as fitting to Regular? | No. On 32 development prompts and two seeds both fits lowered MSE to Regular, but the MSE fit raised the pixel loss. No visual comparison scored |
 | [Curvature-gated student cascade](curvature-gated-student-cascade) | At eight calls per sprite on average, how close do selected restarts get to Turbo 20? | Over 40 development cases, Turbo 4 with eight restarts differed by 13.45 mask pixels on average vs 18.55 for fixed Turbo 8. Each restart uses the reference itself |
 | [Reference-Mean Guidance](reference-mean-guidance) | Can examples steer colour without also steering the outline? | Colour and outline both moved. Blue rather than amber references raised blue minus red in 64/64 pairs at each orientation. Even without reference colour, the outline followed the mask orientation in 59/64 pairs (16 objects, four seeds) |

@@ -1,0 +1,8 @@
+domino tile, front view, upright rectangle split by a line, three pips above and four pips below
+domino tile, side view, lying flat, two pips on the left and five pips on the right
+open hand, front view, five fingers spread apart
+red crab, side view, two claws raised, six legs
+small house, front view, one door and two windows, red roof
+grey teapot
+knight in armour, side view, facing right, walking
+cat face, front view, two eyes, two ears and a small nose

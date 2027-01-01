@@ -8,6 +8,8 @@ Can the distillation trainer pair the teacher's starting noise with its final sp
 
 **Supplement:** [Paired evaluation from saved arrays](paired-evaluation.md) checks batch matching, blind sheet replay and ballot decoding on CPU fixtures.
 
+**Supplement:** [Original-image Reflow](original-image-reflow.md) checks what changes when the teacher supplies the noise instead of the image. CPU equations only.
+
 ## Background
 
 An ordinary Solstice distillation round starts between a training sprite and fresh noise. It asks the teacher how far to move over **one student step**. Reflow asks a different question: where would this very noise end up after **all the teacher's steps**? The straight line between the two supplies the target. The teacher needn't have followed that line.

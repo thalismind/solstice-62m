@@ -1,4 +1,5 @@
 """Draw a batch of one prompt with and without particle guidance. The same column starts from the same noise.
+Only `eddy` changes its start: it takes the batch mean out of that noise first.
 
     python research/particle-guidance/draw.py "wizard tower, front view" --out towers.png
     python research/particle-guidance/draw.py "green frog, front view" --feature colour --strength 0.25 --out frogs.png

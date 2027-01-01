@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-A LoRA learns some of its training images worse than others. Does showing those more often help? **Short answer: no, not in this test.** Showing the images with the highest loss more often made the weakest group of a character LoRA about 3% *worse* at the last save, on sprites it hadn't seen. Ranking them by the loss for their level of detail changed nothing.
+A LoRA learns some of its training images worse than others. Does showing those more often help? **Short answer: no, not in this test.** Showing the images with the highest loss more often made the weakest group of a character LoRA about 3% *worse* at the last save, on sprites it hadn't seen. Ranking them by the loss for their level of detail made no clear difference to that group.
 
 ![Held-out loss during training, for the weak group and for all other sprites](results/loss.png)
 
@@ -54,14 +54,14 @@ At step 5,000, seed 0 / seed 1. Lower is better.
 
 **Copying** is the share of drawings, made from the held-out captions, that lie closer to a training sprite than 95% of the real held-out sprites do.
 
-Change against even passes, mean of both seeds, with 95% bootstrap intervals over the held-out sprites:
+Change against even passes, mean of both seeds, with 95% bootstrap intervals over the held-out sprites (10,000 draws, the two seeds averaged first):
 
 | Arm | Weak group, step 2,500 | Weak group, step 5,000 | Everything else, step 2,500 | Everything else, step 5,000 |
 |---|---:|---:|---:|---:|
 | Highest loss | -0.9% (-2.2 to +0.3) | **+3.4% (+2.6 to +4.4)** | -2.5% (-3.4 to -1.6) | +0.2% (-0.5 to +0.9) |
 | Loss for its detail | -1.1% (-2.6 to +0.3) | -0.3% (-1.1 to +0.6) | -1.2% (-1.9 to -0.5) | -0.5% (-1.3 to +0.2) |
 
-- **Highest loss did aim at the weak group.** Those portraits were shown 1.4 times as often as with even passes. Every held-out one ended up worse than with even passes, averaged over the two seeds.
+- **Highest loss did aim at the weak group.** Those portraits were shown 1.4 times as often as with even passes. In our per-sprite losses, every held-out one ended up worse than with even passes, averaged over the two seeds.
 - **The gap isn't steady.** In the chart, highest loss is worse at steps 4,000 and 5,000, but not at 4,500. What holds is that it never gave the weak group a gain our rule would count.
 - **It looks like memorising.** On the *training* portraits of the weak group the loss fell further than with even passes, 59% below the base model against 55%. On the held-out ones it rose.
 - **The weak group didn't need more training.** In every run, even passes included, its held-out loss was lowest at step 500 or 1,000 and rose from there.
@@ -93,6 +93,7 @@ Our rule also had a limit on drift, the change to prompts without the character.
 - The intervals cover the choice of held-out sprites, not the choice of training seeds. There are only two of those.
 - A few captions in the set named the wrong view, which we found after the runs. None was in the weak group, and every arm had the same ones, but the numbers for everything else are slightly affected. The trainer's caption check found only one of those in the training part.
 - T5Gemma in fp8 gives slightly different numbers depending on which captions are encoded together. In a check on two runs that moved every loss by about 0.1%, and the difference between the arms hardly at all.
+- Some numbers on this page can't be checked from this folder. [`results.json`](results/results.json) has the averages of both groups, copying, drift and the Prism losses. It doesn't have the losses of single sprites behind the intervals and "every held-out one", how often images were shown, the losses on training sprites, or the table by feature. Those come from scripts of our own that aren't here.
 - The numbers are for one training set, which isn't part of this page. The code runs on any set of your own.
 
 ## How to run
@@ -107,7 +108,7 @@ python research/adaptive-repeats/compare.py train my-sprites --val-list val.txt 
 python research/adaptive-repeats/compare.py score my-sprites --val-list val.txt --out runs/repeats --weak "portrait, back"
 ```
 
-`train` makes six LoRAs, one after another; `--dry-run` only prints the commands. `--weak` is a pattern that matches the captions of the group you want to improve. `score` measures every save and applies the rule.
+`train` makes six LoRAs, one after another; `--dry-run` only prints the commands. `--weak` is a pattern that matches the captions of the group you want to improve. `score` measures the loss at every save and copying at the last one, and applies the rule. Our drift, Prism and step 2,500 copying numbers were measured separately, and `score` doesn't make them.
 
 To apply the rule to the numbers of this page:
 
@@ -119,7 +120,7 @@ python research/adaptive-repeats/compare.py rule
 
 - [`compare.py`](compare.py): trains the arms, measures them and applies the rule.
 - [`plot.py`](plot.py): draws the chart.
-- [`results/results.json`](results/results.json): the loss of both groups at every save, copying and drift, for all six runs.
+- [`results/results.json`](results/results.json): the loss of both groups at every save, and copying, drift and the weak group's loss with Prism at steps 2,500 and 5,000, for all six runs.
 - The repeats themselves are in [`train_lora.py`](../../train_lora.py): `image_detail`, `next_bands`, `repeat_plan` and `ImageScores`.
 
 Test: `python -m pytest research/adaptive-repeats/test_adaptive_repeats.py`

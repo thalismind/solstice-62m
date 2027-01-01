@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Ask for 64 bicycles and you get nearly the same bicycle 64 times. Do you get more designs if the sprites of a batch push each other apart while they are drawn? **Short answer: yes, more designs, but worse sprites. It failed the test we set beforehand.** Lowering the guidance to 1 gives about two thirds of that gain at no cost in model runs, with no more broken sprites than usual and 2.6 points fewer on prompt.
+Ask for 64 bicycles and you get nearly the same bicycle 64 times. Do you get more designs if the sprites of a batch push each other apart while they are drawn? **Short answer: yes, more designs, but worse sprites. It failed the test we set beforehand.** Lowering the guidance to 1 gives about two thirds of that gain at no cost in model runs, with about as many broken sprites (2.9% against 2.8%) and 2.6 points fewer on prompt.
 
 It isn't in `generate.py` or the ComfyUI nodes.
 
@@ -52,7 +52,7 @@ Every method, with nothing picked out and with the 32 most varied of 64 kept:
 
 One prompt's figures can differ a lot from the average: [`results.csv`](results.csv) has them all.
 
-**If you want more variety, lower the guidance.** At guidance 1, Turbo's variety rises by 16% (15 to 18), with no more broken sprites and 2.6 points fewer on prompt. Turbo has guidance built in, so this costs no extra model runs. Drawing twice as many and picking the most varied adds only 2%: it mostly removes broken sprites.
+**If you want more variety, lower the guidance.** At guidance 1, Turbo's variety rises by 16% (15 to 18), with about as many broken sprites (2.9% against 2.8%) and 2.6 points fewer on prompt. Turbo has guidance built in, so this costs no extra model runs. Drawing twice as many and picking the most varied adds only 2%: it mostly removes broken sprites.
 
 **Short prompts suffer most.** After picking, prompts such as "fish, side view" lost 10.6 points on prompt. Prompts with the details spelled out lost 0.5, and gained 24% variety. We made this split after seeing the results, so take it as a hint.
 
@@ -128,7 +128,7 @@ Run this from the top of the repository, after [installing](../../README.md#inst
 python research/particle-guidance/draw.py "fish, side view" --seed 100000 --out fish.png
 ```
 
-You get two rows that start from the same noise: plain, and pushed apart. It draws 64 sprites and shows 16. On a CPU, use a smaller `--batch`, which also changes the push.
+You get two rows that start from the same noise: plain, and pushed apart. `eddy` is the exception: it needs its own start noise, so its row takes the batch average out of that noise first. It draws 64 sprites and shows 16. On a CPU, use a smaller `--batch`, which also changes the push.
 
 | Option | Meaning |
 |---|---|

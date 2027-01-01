@@ -50,7 +50,7 @@ A network that can't replace a LoRA could still give interesting looks. So we to
 
 *Regular, the first of four seeds. SRT leaves jade nearly as it was. It adds purple and green to the lava, turns chalk teal and blotchy, and pulls neon from blue and purple towards green and orange. All the sprites: [Regular](results/remix-regular.png), [Turbo 20-step](results/remix-turbo.png).*
 
-**Setup.** 9 styles, 8 subjects that the network never saw (frog, horse, pirate, windmill, motorcycle, vase, axe, cactus) and 4 seeds: 288 sprites for each row and model. Prompts look like `jade, frog`. Every row has the same prompts and seeds. Prism 60M text encoder, guidance 4. The network only ever saw Regular. We used it on Turbo after checking, on four trained styles, that it brings Turbo closer to the real LoRA.
+**Setup.** 9 styles, 8 subjects that the network never saw (frog, horse, pirate, windmill, motorcycle, vase, axe, cactus) and 4 seeds: 288 sprites for each row and model. Prompts look like `jade, frog`. Every row has the same prompts and seeds. Prism 60M text encoder, guidance 4. The network only ever saw Regular. We used it on Turbo after a check on four trained styles, with 8 subjects and one seed each. The distance to the real LoRA's sprites on Turbo (root mean square over all channels, 0 to 255) fell from 90 to 78 for spectral, 42 to 39 for stained glass, 68 to 57 for candy cane and 139 to 106 for desert landscape. At double strength it was also lower on all four. The distances are in [`turbo-check.csv`](results/turbo-check.csv); the script isn't in this folder.
 
 | Regular, 30 steps | Right style | Right subject | Good sprite | Empty area filled |
 |---|---:|---:|---:|---:|
@@ -86,7 +86,7 @@ The intervals are bootstraps over the styles and subjects. With eight of each, t
 
 **What SRT does instead:**
 
-- **On Regular it has its own colours.** Lava turned cooler (more blue against red) in all 32 sprites at either strength, and chalk in 30 of 32. Porcelain gets paler and greener: SigLIP recognized it in 32 of 32 sprites with the base prompt, in 19 with SRT and in 9 at double strength.
+- **On Regular it has its own colours.** Lava turned cooler in all 32 sprites at either strength, and chalk in 30 of 32. Cooler means that the average blue minus red of the opaque pixels is higher than in the base prompt's sprite with the same seed. `remix.py` doesn't measure this; the average colour of every Regular sprite is in [`remix-regular-colour.csv`](results/remix-regular-colour.csv). Porcelain gets paler and greener: SigLIP recognized it in 32 of 32 sprites with the base prompt, in 19 with SRT and in 9 at double strength.
 - **On Turbo it does less.** At normal strength the colours inside the shared outline move half as far from the base prompt's as on Regular (30 against 61, RGB distance, 0 to 255 per channel).
 - **It fills the background less than it did with posters and scenes.** By the definition above, 1 of the 1,024 SRT sprites of the new styles is filled. That misses pictures that stop just short of the edge. On Regular at double strength, 13 of the 32 origami sprites have over half of their empty area filled, with dark patches around the subject. No other new style has any.
 - **Neon got worse.** On Regular, SigLIP recognized 15 of 32 with the base prompt, 30 with stronger D x4, and 3 and 4 with SRT.
@@ -150,6 +150,6 @@ python $D/network.py runs/srt/small --out runs/srt/small-nets --folds 4
 - [`loras.json`](loras.json): the 52 LoRAs, each pinned to a commit. `fills_canvas` marks the 15 that fill the whole canvas. Variants of one thing (the console eras, the two outlines) are always left out together.
 - [`subjects.txt`](subjects.txt): the 128 subjects. Every fifth is a test subject.
 
-This is a cleaned-up version of the code behind the published numbers. Run on the original captures and networks, it gives the scores above.
+This is a cleaned-up version of the code behind the published numbers. Run on the original captures and networks, it gives the scores above. The scores of each LoRA are in [`lora-scores.csv`](results/lora-scores.csv). Not in this folder: the script for the intervals in the first table, and the scores of the fixed picture.
 
 Test: `python -m pytest research/semantic-residual-transfer/test_semantic_residual_transfer.py`

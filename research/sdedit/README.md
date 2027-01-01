@@ -151,8 +151,8 @@ Elsewhere we say that Turbo keeps more of a picture than Regular at the same lev
 
 ## How it was judged
 
-- **Colours and materials:** the automatic check of the Factorized Diffusion page, unchanged. Intervals in the first table are over the 224 pairs of subject and request. The differences from holding are over the 28 subjects, which vary more.
-- **Changing words:** by eye, by one viewer, an AI assistant (Claude Opus 5.6). The methods were shuffled and unnamed, and the answers were saved before the key was opened. The question was the FlowEdit page's: is the new thing there, however small? A red shoulder without a cape was a no, and so was a blade on a shaft without an axe's head. Yes doesn't mean that it looks good.
+- **Colours and materials:** the automatic check of the Factorized Diffusion page, unchanged. Nobody rated these by eye. Intervals in the first table are over the 224 pairs of subject and request, with the four seeds of a pair averaged first. Regular has one seed for each pair. The differences from holding are over the 28 subjects, which vary more.
+- **Changing words:** by eye, by one viewer, an AI assistant (Claude Opus 5.6). The methods were shuffled and unnamed, and the answers were saved before the key was opened. The question was the FlowEdit page's: is the new thing there, however small? A red shoulder without a cape was a no, and so was a blade on a shaft without an axe's head. Yes doesn't mean that it looks good. The 80 sprites of a method come from only 20 pairs of edit and source, so the intervals are over those pairs, not over the sprites.
 - **Pixels changed:** by a script. A pixel changed if it became opaque or clear, or its colour moved by more than 48 (RGB distance, 0 to 255 per channel). The change you asked for counts too.
 - **Before the test** we wrote down the levels, chosen on other subjects and edits, and what would count as better or worse. On Turbo, which decided, SDEdit from 0.6 was worse than holding on both jobs, and from 0.7 worse than FlowEdit. The other levels are there to show the curve.
 
@@ -185,9 +185,10 @@ python generate.py --init-image sprite.png --strength 0.8 --prompt "knight holdi
 - [`sdedit.py`](sdedit.py): SDEdit, about 20 lines. The test checks that it draws the same as `--init-image`.
 - [`compare.py`](compare.py): the comparison sheet. It uses the guides and FlowEdit from the two other folders.
 - [`recolour.csv`](recolour.csv) and [`retexture.csv`](retexture.csv): for each request and method, how many seeds passed each part of the check.
+- [`recolour-seeds.csv`](recolour-seeds.csv) and [`retexture-seeds.csv`](retexture-seeds.csv): the same for each seed, 1 for a pass. A sprite counts as a success when all three parts are 1.
 - [`words.csv`](words.csv): the answer and the pixels changed for every sprite.
 
-The automatic check for the right colour or material isn't in this code. So it can draw and compare sprites, but not repeat the percentages.
+The automatic check for the right colour or material isn't in this code, and the sprites behind the percentages aren't here, apart from the two pictures of 32 above. So the code can draw and compare sprites, and the CSV files give the percentages, but you can't judge our sprites again from this folder.
 
 Test: `python -m pytest research/sdedit/test_sdedit.py`
 

@@ -37,7 +37,7 @@ To count by colour, such as pips on a card, we use how close each pixel is to th
 | Colour, ground | none | count areas of one colour on another |
 | Other | guidance 4, Prism 60M text encoder | the normal settings |
 
-**Cost.** A step with guidance needs a backward pass, which takes 1.1 times the operations of a model run (counted, not timed). A guided Turbo sprite costs 29.9 model runs in place of 20, so **two guided sprites cost the same as three plain ones**.
+**Cost.** A step with guidance needs a backward pass, which takes 1.1 times the operations of a model run. We counted that once on Turbo, for one sprite, with PyTorch's operation counter (`FlopCounterMode`): forward and backward together took 2.09 times the forward pass. Nothing was timed, and the script isn't in this folder. A guided Turbo sprite costs 29.9 model runs in place of 20, so **two guided sprites cost the same as three plain ones**.
 
 ## Results
 
@@ -88,6 +88,8 @@ The brackets are 95% intervals from resampling the prompts and then the groups, 
 | Noise levels 1 to 0.8 (5 steps) | 25.5 | 29% | 55% | +27 [+16, +38] |
 | Only the estimate changed, not through the model | 20 | 29% | 33% | +5 [+2, +8] |
 
+The last row has settings of its own: noise levels 1 to 0.3, up to 8 small steps on the estimate itself that move a pixel by 0.25 of its range at most, and a blur of 0.7 on the map before counting. The other rows use the settings above.
+
 **On Regular** we ran a smaller check: 12 of the prompts, 64 seeds each, guided from noise level 1 to 0.76. That adds 16% to the cost (119.4 model runs in place of 103). Same seeds in both columns:
 
 | | Right count, no guidance | Right count, guided | Gain, points |
@@ -104,7 +106,7 @@ Coins and counting by colour gain as they do on Turbo. Scissors (one prompt) and
 
 - **The count** was computed on the finished sprite. On transparency it has to match exactly, and a stray part under 12 pixels or a hole of one pixel makes it wrong. On colour, areas under 3 pixels and holes of one pixel are left out. For the die we count the holes in its white face; for the mushroom, the white areas, which are three spots and the stem.
 - **By eye**, by one viewer, an AI assistant (Claude Opus 5.6). Up to six sprites with the right count were drawn at random for each prompt and method, and mixed with the method hidden. Each was marked bad if it was broken or didn't show what was asked, such as the wrong number of whole coins. The marks were saved before the methods were shown: 29 of 134 with guidance and 40 of 123 without, a difference of -11 points [-23, +2]. Groups the viewer had already seen with names were left out. The marks are in [`eye.csv`](eye.csv), the counts in [`results.csv`](results.csv).
-- **The rule was written before the test**: at least 10 points more at equal cost over the last four subjects, with an interval above 0; rings and mugs, which were already right, at most 3 points worse; and, among sprites with the right count, at most 10 points more marked bad by eye, and at most 5 points fewer passing two automatic checks (the right kind of subject, and our flaw detector). All of it held. The automatic checks passed nearly everything, so the marks by eye say more.
+- **The rule was written before the test**: at least 10 points more at equal cost over the last four subjects, with an interval above 0; rings and mugs, which were already right, at most 3 points worse; and, among sprites with the right count, at most 10 points more marked bad by eye, and at most 5 points fewer passing two automatic checks (the right kind of subject, and our flaw detector). All of it held. Of the sprites with the right count over the last four subjects, 100% passed both automatic checks without guidance and 99.9% with it. The checks were [SigLIP](https://arxiv.org/abs/2303.15343) (so400m) naming the right kind of subject, and a fault score under 0.95 from [Solstice Sieve](https://huggingface.co/ThalisAI/solstice-sieve). They pass nearly everything, so the marks by eye say more. Every sprite's two answers are in [`checks.csv`](checks.csv), in the same order as in `results.csv`; the code that made them isn't in this folder.
 
 Sixteen seeds of every prompt are on two sheets: [rings to three links](test-sheet-turbo-20-a.png) and [three links to spots](test-sheet-turbo-20-b.png).
 
@@ -148,8 +150,10 @@ You get a sheet with a row for each method and a column for each seed, the parts
 ```sh
 python research/topological-guidance/draw.py --prompts research/topological-guidance/prompts.csv \
   --seed 600000 --seeds 192 --methods none guided direct --out test.png
-python research/topological-guidance/table.py   # every number above, from results.csv and eye.csv
+python research/topological-guidance/table.py   # the counts, intervals and marks above, from our results.csv and eye.csv
 ```
+
+`draw.py` draws the sprites again and prints how many are right for each prompt and method. It doesn't write `results.csv` or `eye.csv`, so `table.py` keeps using our files. It also writes the count under each sprite, such as "4, 0", where our sheets say "right" or "-".
 
 Group g is seeds 600000 + 3g and the two after it; guidance used the first two, the cheaper versions the first. For the shorter guidance, add `--t-end 0.8`. For Regular, add `--checkpoint pytorch/d62-1224/teacher.safetensors --t-end 0.76`. Regular runs the model twice a step below noise level 0.75, and this code doesn't guide those steps.
 
@@ -166,6 +170,7 @@ generate.sample(guided, condition, empty, backend.steps, 4.0, 0, backend.sampler
 - [`topology.py`](topology.py): the count, the loss and the guidance, in plain Python and PyTorch. `generate.py` and `model.py` are unchanged.
 - [`draw.py`](draw.py): the sheet.
 - [`table.py`](table.py), [`results.csv`](results.csv), [`eye.csv`](eye.csv): the numbers on this page.
+- [`checks.csv`](checks.csv): the two automatic checks for every sprite. `table.py` doesn't read it.
 - [`prompts.csv`](prompts.csv): the 23 prompts, their targets and colours.
 
 Test: `python -m pytest research/topological-guidance/test_topological_guidance.py`

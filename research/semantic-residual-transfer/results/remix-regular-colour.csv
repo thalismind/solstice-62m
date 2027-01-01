@@ -1,0 +1,1441 @@
+style,subject,seed,arm,red,green,blue
+jade,frog,880000,base prompt,96.09,113.02,77.11
+jade,frog,880001,base prompt,82.46,107.69,76.58
+jade,frog,880002,base prompt,75.08,103.21,69.26
+jade,frog,880003,base prompt,75.96,99.6,68.72
+jade,horse,880000,base prompt,98.27,123.85,98.88
+jade,horse,880001,base prompt,60.35,91.08,70.52
+jade,horse,880002,base prompt,66.09,96.04,73.7
+jade,horse,880003,base prompt,57.73,90.05,68.5
+jade,pirate,880000,base prompt,73.29,73.41,54.05
+jade,pirate,880001,base prompt,61.54,70.05,54.22
+jade,pirate,880002,base prompt,62.82,75.54,57.19
+jade,pirate,880003,base prompt,61.04,67.98,54.16
+jade,windmill,880000,base prompt,79.55,90.7,70.0
+jade,windmill,880001,base prompt,69.71,93.63,74.73
+jade,windmill,880002,base prompt,62.58,79.66,62.24
+jade,windmill,880003,base prompt,67.43,84.76,66.51
+jade,motorcycle,880000,base prompt,66.85,78.11,64.56
+jade,motorcycle,880001,base prompt,55.06,64.3,55.55
+jade,motorcycle,880002,base prompt,55.79,68.51,58.69
+jade,motorcycle,880003,base prompt,50.96,59.52,51.51
+jade,vase,880000,base prompt,114.83,133.02,100.55
+jade,vase,880001,base prompt,75.26,103.58,80.24
+jade,vase,880002,base prompt,104.69,130.6,101.88
+jade,vase,880003,base prompt,61.44,89.66,67.8
+jade,axe,880000,base prompt,63.01,97.53,75.84
+jade,axe,880001,base prompt,76.12,98.22,76.49
+jade,axe,880002,base prompt,56.56,89.49,70.07
+jade,axe,880003,base prompt,60.64,92.32,73.52
+jade,cactus,880000,base prompt,76.24,101.34,74.43
+jade,cactus,880001,base prompt,62.34,96.64,73.52
+jade,cactus,880002,base prompt,65.78,92.92,68.47
+jade,cactus,880003,base prompt,63.73,83.48,60.61
+porcelain,frog,880000,base prompt,108.51,115.24,123.88
+porcelain,frog,880001,base prompt,93.92,99.31,112.2
+porcelain,frog,880002,base prompt,88.21,102.55,118.69
+porcelain,frog,880003,base prompt,85.49,92.55,100.99
+porcelain,horse,880000,base prompt,94.55,102.39,113.01
+porcelain,horse,880001,base prompt,82.42,86.71,96.77
+porcelain,horse,880002,base prompt,80.55,84.77,89.6
+porcelain,horse,880003,base prompt,74.88,81.07,93.65
+porcelain,pirate,880000,base prompt,107.59,109.35,109.51
+porcelain,pirate,880001,base prompt,84.09,79.9,80.76
+porcelain,pirate,880002,base prompt,89.77,84.75,83.74
+porcelain,pirate,880003,base prompt,78.32,73.59,72.3
+porcelain,windmill,880000,base prompt,96.74,103.32,108.63
+porcelain,windmill,880001,base prompt,93.9,101.59,110.29
+porcelain,windmill,880002,base prompt,86.83,91.1,97.44
+porcelain,windmill,880003,base prompt,86.13,92.41,102.0
+porcelain,motorcycle,880000,base prompt,74.76,78.28,85.02
+porcelain,motorcycle,880001,base prompt,70.22,73.05,79.15
+porcelain,motorcycle,880002,base prompt,80.44,82.22,87.13
+porcelain,motorcycle,880003,base prompt,68.9,68.2,71.03
+porcelain,vase,880000,base prompt,113.5,124.69,135.64
+porcelain,vase,880001,base prompt,92.75,103.37,120.55
+porcelain,vase,880002,base prompt,105.22,114.86,129.46
+porcelain,vase,880003,base prompt,88.5,102.68,122.03
+porcelain,axe,880000,base prompt,81.03,91.74,106.64
+porcelain,axe,880001,base prompt,92.86,104.0,120.88
+porcelain,axe,880002,base prompt,91.06,95.82,103.45
+porcelain,axe,880003,base prompt,76.0,87.96,107.22
+porcelain,cactus,880000,base prompt,100.93,111.37,121.27
+porcelain,cactus,880001,base prompt,82.98,99.39,119.58
+porcelain,cactus,880002,base prompt,90.45,92.52,95.54
+porcelain,cactus,880003,base prompt,78.68,95.96,114.79
+amber,frog,880000,base prompt,139.5,100.25,50.18
+amber,frog,880001,base prompt,103.01,99.15,56.08
+amber,frog,880002,base prompt,127.97,91.06,44.94
+amber,frog,880003,base prompt,116.64,78.92,34.09
+amber,horse,880000,base prompt,128.27,87.44,39.53
+amber,horse,880001,base prompt,104.45,66.19,27.26
+amber,horse,880002,base prompt,106.22,68.48,27.84
+amber,horse,880003,base prompt,102.95,63.96,27.01
+amber,pirate,880000,base prompt,98.01,70.21,45.87
+amber,pirate,880001,base prompt,95.77,66.64,42.24
+amber,pirate,880002,base prompt,95.93,62.37,31.88
+amber,pirate,880003,base prompt,83.06,59.81,39.09
+amber,windmill,880000,base prompt,116.11,89.32,59.4
+amber,windmill,880001,base prompt,119.13,83.24,48.53
+amber,windmill,880002,base prompt,96.06,66.97,37.35
+amber,windmill,880003,base prompt,103.39,71.34,36.86
+amber,motorcycle,880000,base prompt,86.6,67.97,47.75
+amber,motorcycle,880001,base prompt,73.87,58.03,42.48
+amber,motorcycle,880002,base prompt,76.6,59.13,42.06
+amber,motorcycle,880003,base prompt,66.17,51.53,38.74
+amber,vase,880000,base prompt,149.05,99.61,38.94
+amber,vase,880001,base prompt,127.54,81.63,35.19
+amber,vase,880002,base prompt,146.91,94.39,33.74
+amber,vase,880003,base prompt,97.6,58.0,22.38
+amber,axe,880000,base prompt,135.15,90.12,33.11
+amber,axe,880001,base prompt,128.01,84.33,42.14
+amber,axe,880002,base prompt,127.56,85.24,33.24
+amber,axe,880003,base prompt,113.12,75.23,34.68
+amber,cactus,880000,base prompt,129.11,87.58,37.0
+amber,cactus,880001,base prompt,106.45,85.55,37.96
+amber,cactus,880002,base prompt,108.5,75.87,33.56
+amber,cactus,880003,base prompt,100.7,78.2,34.75
+marble,frog,880000,base prompt,133.13,126.56,116.57
+marble,frog,880001,base prompt,125.94,119.36,106.93
+marble,frog,880002,base prompt,128.17,120.12,105.77
+marble,frog,880003,base prompt,112.81,104.53,94.72
+marble,horse,880000,base prompt,124.57,118.32,112.29
+marble,horse,880001,base prompt,105.52,101.29,94.42
+marble,horse,880002,base prompt,100.9,94.96,89.24
+marble,horse,880003,base prompt,109.1,102.78,97.57
+marble,pirate,880000,base prompt,135.28,129.62,122.58
+marble,pirate,880001,base prompt,130.18,124.64,118.82
+marble,pirate,880002,base prompt,108.39,102.21,95.33
+marble,pirate,880003,base prompt,83.08,77.13,69.95
+marble,windmill,880000,base prompt,126.07,118.08,111.01
+marble,windmill,880001,base prompt,114.97,107.03,98.09
+marble,windmill,880002,base prompt,100.92,90.99,82.11
+marble,windmill,880003,base prompt,104.16,94.51,86.67
+marble,motorcycle,880000,base prompt,83.86,79.9,76.65
+marble,motorcycle,880001,base prompt,78.87,74.77,71.22
+marble,motorcycle,880002,base prompt,78.53,74.98,71.79
+marble,motorcycle,880003,base prompt,68.99,65.2,62.3
+marble,vase,880000,base prompt,158.2,151.18,141.17
+marble,vase,880001,base prompt,150.45,142.53,133.34
+marble,vase,880002,base prompt,151.47,145.79,138.29
+marble,vase,880003,base prompt,148.62,143.16,136.42
+marble,axe,880000,base prompt,140.18,133.65,127.69
+marble,axe,880001,base prompt,125.55,111.92,105.11
+marble,axe,880002,base prompt,114.9,117.51,105.65
+marble,axe,880003,base prompt,128.53,124.65,121.62
+marble,cactus,880000,base prompt,140.85,134.79,126.29
+marble,cactus,880001,base prompt,130.99,127.04,114.99
+marble,cactus,880002,base prompt,110.29,114.57,90.62
+marble,cactus,880003,base prompt,102.9,102.73,86.81
+origami,frog,880000,base prompt,142.78,140.32,118.16
+origami,frog,880001,base prompt,93.83,136.6,121.0
+origami,frog,880002,base prompt,137.0,138.1,107.07
+origami,frog,880003,base prompt,89.25,112.51,98.51
+origami,horse,880000,base prompt,156.03,146.26,130.34
+origami,horse,880001,base prompt,84.07,98.73,110.25
+origami,horse,880002,base prompt,103.99,101.93,90.63
+origami,horse,880003,base prompt,114.32,92.02,79.84
+origami,pirate,880000,base prompt,162.89,154.16,137.17
+origami,pirate,880001,base prompt,139.21,122.57,99.43
+origami,pirate,880002,base prompt,140.42,123.75,110.99
+origami,pirate,880003,base prompt,41.14,42.33,48.55
+origami,windmill,880000,base prompt,123.64,116.78,106.26
+origami,windmill,880001,base prompt,135.54,118.5,97.28
+origami,windmill,880002,base prompt,133.22,114.68,97.78
+origami,windmill,880003,base prompt,120.61,84.19,70.62
+origami,motorcycle,880000,base prompt,123.97,116.23,102.95
+origami,motorcycle,880001,base prompt,69.62,78.18,88.11
+origami,motorcycle,880002,base prompt,110.44,106.73,97.81
+origami,motorcycle,880003,base prompt,70.88,56.2,74.21
+origami,vase,880000,base prompt,159.16,149.46,130.39
+origami,vase,880001,base prompt,143.27,134.45,119.43
+origami,vase,880002,base prompt,136.94,124.46,104.16
+origami,vase,880003,base prompt,75.28,74.8,103.98
+origami,axe,880000,base prompt,145.69,134.62,115.49
+origami,axe,880001,base prompt,123.44,117.75,110.4
+origami,axe,880002,base prompt,144.78,126.72,114.29
+origami,axe,880003,base prompt,94.91,52.2,65.56
+origami,cactus,880000,base prompt,122.71,124.33,92.63
+origami,cactus,880001,base prompt,99.27,113.13,66.97
+origami,cactus,880002,base prompt,110.18,117.57,75.15
+origami,cactus,880003,base prompt,92.88,99.78,57.65
+lava,frog,880000,base prompt,134.91,56.41,28.4
+lava,frog,880001,base prompt,114.4,56.63,31.81
+lava,frog,880002,base prompt,124.08,54.18,27.12
+lava,frog,880003,base prompt,98.53,46.18,26.75
+lava,horse,880000,base prompt,101.68,44.13,23.81
+lava,horse,880001,base prompt,89.31,39.82,23.38
+lava,horse,880002,base prompt,99.0,43.46,23.15
+lava,horse,880003,base prompt,89.93,37.38,24.59
+lava,pirate,880000,base prompt,103.25,53.53,36.59
+lava,pirate,880001,base prompt,81.01,46.04,32.79
+lava,pirate,880002,base prompt,85.27,38.88,23.28
+lava,pirate,880003,base prompt,68.72,41.79,30.33
+lava,windmill,880000,base prompt,116.01,65.43,41.98
+lava,windmill,880001,base prompt,93.27,56.55,40.7
+lava,windmill,880002,base prompt,98.8,54.82,32.66
+lava,windmill,880003,base prompt,89.31,45.48,30.3
+lava,motorcycle,880000,base prompt,85.21,54.09,36.62
+lava,motorcycle,880001,base prompt,69.18,43.81,33.22
+lava,motorcycle,880002,base prompt,77.06,50.22,36.92
+lava,motorcycle,880003,base prompt,68.94,44.97,36.61
+lava,vase,880000,base prompt,154.79,81.28,34.21
+lava,vase,880001,base prompt,83.77,42.08,30.66
+lava,vase,880002,base prompt,111.71,48.65,26.01
+lava,vase,880003,base prompt,74.0,37.21,27.18
+lava,axe,880000,base prompt,104.2,50.87,25.95
+lava,axe,880001,base prompt,104.64,52.42,30.15
+lava,axe,880002,base prompt,89.58,44.27,24.83
+lava,axe,880003,base prompt,92.89,45.98,26.5
+lava,cactus,880000,base prompt,124.55,81.51,46.03
+lava,cactus,880001,base prompt,93.27,59.79,34.03
+lava,cactus,880002,base prompt,93.02,59.81,31.32
+lava,cactus,880003,base prompt,87.8,52.65,32.64
+steampunk,frog,880000,base prompt,103.1,90.77,55.42
+steampunk,frog,880001,base prompt,84.37,73.61,45.59
+steampunk,frog,880002,base prompt,94.89,85.31,53.5
+steampunk,frog,880003,base prompt,90.66,77.73,49.35
+steampunk,horse,880000,base prompt,111.13,97.48,79.1
+steampunk,horse,880001,base prompt,67.08,47.49,30.5
+steampunk,horse,880002,base prompt,71.31,51.58,35.12
+steampunk,horse,880003,base prompt,70.42,46.23,29.08
+steampunk,pirate,880000,base prompt,85.07,61.97,45.18
+steampunk,pirate,880001,base prompt,84.35,65.81,51.48
+steampunk,pirate,880002,base prompt,77.81,54.39,36.74
+steampunk,pirate,880003,base prompt,69.1,54.4,40.73
+steampunk,windmill,880000,base prompt,84.55,63.41,45.57
+steampunk,windmill,880001,base prompt,84.84,67.0,49.87
+steampunk,windmill,880002,base prompt,67.17,54.43,36.14
+steampunk,windmill,880003,base prompt,76.25,57.03,41.0
+steampunk,motorcycle,880000,base prompt,83.91,71.43,50.44
+steampunk,motorcycle,880001,base prompt,63.47,55.3,39.75
+steampunk,motorcycle,880002,base prompt,59.21,53.31,39.01
+steampunk,motorcycle,880003,base prompt,70.99,60.32,43.56
+steampunk,vase,880000,base prompt,128.04,109.78,75.86
+steampunk,vase,880001,base prompt,79.66,65.65,45.8
+steampunk,vase,880002,base prompt,93.53,77.45,52.81
+steampunk,vase,880003,base prompt,60.75,46.02,32.43
+steampunk,axe,880000,base prompt,104.8,84.19,47.34
+steampunk,axe,880001,base prompt,94.0,79.74,61.67
+steampunk,axe,880002,base prompt,79.9,65.69,48.73
+steampunk,axe,880003,base prompt,70.79,57.45,45.72
+steampunk,cactus,880000,base prompt,92.96,88.81,52.97
+steampunk,cactus,880001,base prompt,73.51,67.48,38.97
+steampunk,cactus,880002,base prompt,76.55,77.91,44.2
+steampunk,cactus,880003,base prompt,69.53,73.14,49.67
+chalk,frog,880000,base prompt,143.18,136.78,98.74
+chalk,frog,880001,base prompt,112.94,117.5,74.24
+chalk,frog,880002,base prompt,120.1,123.95,84.78
+chalk,frog,880003,base prompt,102.43,103.47,66.28
+chalk,horse,880000,base prompt,134.86,130.74,120.32
+chalk,horse,880001,base prompt,108.91,95.57,82.38
+chalk,horse,880002,base prompt,112.11,105.61,92.64
+chalk,horse,880003,base prompt,101.83,83.08,67.67
+chalk,pirate,880000,base prompt,111.7,89.47,67.68
+chalk,pirate,880001,base prompt,93.56,64.43,57.2
+chalk,pirate,880002,base prompt,87.6,66.72,52.71
+chalk,pirate,880003,base prompt,85.18,60.18,48.18
+chalk,windmill,880000,base prompt,119.98,105.98,89.68
+chalk,windmill,880001,base prompt,96.55,81.14,67.46
+chalk,windmill,880002,base prompt,88.56,67.53,54.17
+chalk,windmill,880003,base prompt,70.32,64.31,55.17
+chalk,motorcycle,880000,base prompt,83.89,76.93,67.97
+chalk,motorcycle,880001,base prompt,54.52,59.78,59.65
+chalk,motorcycle,880002,base prompt,75.15,70.55,65.35
+chalk,motorcycle,880003,base prompt,60.95,55.37,46.75
+chalk,vase,880000,base prompt,157.03,144.9,123.87
+chalk,vase,880001,base prompt,86.05,108.74,132.12
+chalk,vase,880002,base prompt,157.24,145.64,120.69
+chalk,vase,880003,base prompt,66.28,61.83,64.76
+chalk,axe,880000,base prompt,128.86,123.22,97.45
+chalk,axe,880001,base prompt,92.92,102.39,99.9
+chalk,axe,880002,base prompt,124.22,99.28,75.04
+chalk,axe,880003,base prompt,78.6,64.22,53.7
+chalk,cactus,880000,base prompt,116.07,115.84,78.92
+chalk,cactus,880001,base prompt,86.4,98.56,58.15
+chalk,cactus,880002,base prompt,93.83,101.49,62.95
+chalk,cactus,880003,base prompt,83.51,92.53,52.1
+neon,frog,880000,base prompt,123.12,142.98,85.6
+neon,frog,880001,base prompt,85.74,68.95,124.08
+neon,frog,880002,base prompt,111.91,114.06,97.11
+neon,frog,880003,base prompt,55.09,35.18,74.97
+neon,horse,880000,base prompt,79.6,124.94,126.86
+neon,horse,880001,base prompt,80.73,52.45,116.96
+neon,horse,880002,base prompt,88.64,64.21,118.63
+neon,horse,880003,base prompt,65.55,34.69,98.26
+neon,pirate,880000,base prompt,82.89,69.28,68.66
+neon,pirate,880001,base prompt,75.98,56.01,79.86
+neon,pirate,880002,base prompt,67.52,75.1,45.86
+neon,pirate,880003,base prompt,68.81,46.02,51.36
+neon,windmill,880000,base prompt,97.16,94.42,78.68
+neon,windmill,880001,base prompt,66.52,66.14,103.2
+neon,windmill,880002,base prompt,66.89,71.29,51.63
+neon,windmill,880003,base prompt,63.8,42.65,76.77
+neon,motorcycle,880000,base prompt,65.36,67.83,80.42
+neon,motorcycle,880001,base prompt,49.83,69.3,79.58
+neon,motorcycle,880002,base prompt,56.81,68.96,77.76
+neon,motorcycle,880003,base prompt,56.24,68.78,65.75
+neon,vase,880000,base prompt,136.48,98.29,155.23
+neon,vase,880001,base prompt,99.93,58.12,147.1
+neon,vase,880002,base prompt,123.8,159.8,101.43
+neon,vase,880003,base prompt,50.37,29.94,84.26
+neon,axe,880000,base prompt,105.86,136.24,81.12
+neon,axe,880001,base prompt,101.32,64.98,138.55
+neon,axe,880002,base prompt,74.23,60.68,94.23
+neon,axe,880003,base prompt,73.12,45.66,99.09
+neon,cactus,880000,base prompt,124.7,78.23,131.47
+neon,cactus,880001,base prompt,103.7,63.33,134.99
+neon,cactus,880002,base prompt,82.19,86.26,56.99
+neon,cactus,880003,base prompt,69.44,43.13,84.09
+jade,frog,880000,stronger D x2,65.6,95.51,67.31
+jade,frog,880001,stronger D x2,58.62,94.01,67.82
+jade,frog,880002,stronger D x2,56.88,91.98,65.69
+jade,frog,880003,stronger D x2,55.7,90.27,65.61
+jade,horse,880000,stronger D x2,60.31,92.43,73.18
+jade,horse,880001,stronger D x2,58.8,90.85,71.79
+jade,horse,880002,stronger D x2,58.46,90.79,71.55
+jade,horse,880003,stronger D x2,58.07,90.61,71.07
+jade,pirate,880000,stronger D x2,53.41,73.56,55.93
+jade,pirate,880001,stronger D x2,52.62,78.07,58.8
+jade,pirate,880002,stronger D x2,55.21,82.69,65.5
+jade,pirate,880003,stronger D x2,46.78,68.37,52.53
+jade,windmill,880000,stronger D x2,63.37,89.02,70.3
+jade,windmill,880001,stronger D x2,65.27,92.97,73.04
+jade,windmill,880002,stronger D x2,62.6,85.26,68.1
+jade,windmill,880003,stronger D x2,61.52,84.7,65.78
+jade,motorcycle,880000,stronger D x2,56.74,70.89,59.57
+jade,motorcycle,880001,stronger D x2,53.6,66.55,57.51
+jade,motorcycle,880002,stronger D x2,56.02,71.43,59.67
+jade,motorcycle,880003,stronger D x2,51.81,63.29,55.14
+jade,vase,880000,stronger D x2,97.41,122.72,93.0
+jade,vase,880001,stronger D x2,70.79,98.51,74.38
+jade,vase,880002,stronger D x2,86.06,113.17,86.52
+jade,vase,880003,stronger D x2,66.85,95.7,71.24
+jade,axe,880000,stronger D x2,63.45,93.99,76.24
+jade,axe,880001,stronger D x2,65.72,88.6,73.07
+jade,axe,880002,stronger D x2,60.97,92.38,75.18
+jade,axe,880003,stronger D x2,62.71,92.17,74.69
+jade,cactus,880000,stronger D x2,62.11,94.4,73.7
+jade,cactus,880001,stronger D x2,55.4,88.85,71.52
+jade,cactus,880002,stronger D x2,59.59,91.88,71.92
+jade,cactus,880003,stronger D x2,54.63,84.51,66.24
+porcelain,frog,880000,stronger D x2,96.62,104.39,119.2
+porcelain,frog,880001,stronger D x2,96.87,102.17,116.1
+porcelain,frog,880002,stronger D x2,87.79,94.38,109.87
+porcelain,frog,880003,stronger D x2,89.82,97.2,110.24
+porcelain,horse,880000,stronger D x2,89.44,95.82,111.16
+porcelain,horse,880001,stronger D x2,84.99,87.62,97.82
+porcelain,horse,880002,stronger D x2,80.57,83.12,96.1
+porcelain,horse,880003,stronger D x2,79.53,84.06,97.91
+porcelain,pirate,880000,stronger D x2,105.44,112.34,124.9
+porcelain,pirate,880001,stronger D x2,90.88,98.47,112.26
+porcelain,pirate,880002,stronger D x2,99.88,104.92,115.84
+porcelain,pirate,880003,stronger D x2,90.52,96.9,109.85
+porcelain,windmill,880000,stronger D x2,96.56,99.43,104.95
+porcelain,windmill,880001,stronger D x2,98.15,104.41,113.05
+porcelain,windmill,880002,stronger D x2,93.28,94.4,100.62
+porcelain,windmill,880003,stronger D x2,90.56,96.11,105.65
+porcelain,motorcycle,880000,stronger D x2,86.22,88.68,100.76
+porcelain,motorcycle,880001,stronger D x2,76.88,80.44,92.27
+porcelain,motorcycle,880002,stronger D x2,80.93,82.91,92.93
+porcelain,motorcycle,880003,stronger D x2,85.14,86.22,94.7
+porcelain,vase,880000,stronger D x2,95.68,105.71,120.18
+porcelain,vase,880001,stronger D x2,102.5,112.2,127.25
+porcelain,vase,880002,stronger D x2,102.84,111.23,125.56
+porcelain,vase,880003,stronger D x2,92.58,102.78,119.25
+porcelain,axe,880000,stronger D x2,83.27,87.32,101.1
+porcelain,axe,880001,stronger D x2,90.98,98.41,114.47
+porcelain,axe,880002,stronger D x2,95.59,95.45,105.72
+porcelain,axe,880003,stronger D x2,87.71,94.73,111.24
+porcelain,cactus,880000,stronger D x2,94.02,102.8,118.96
+porcelain,cactus,880001,stronger D x2,91.7,102.17,115.7
+porcelain,cactus,880002,stronger D x2,96.32,106.36,120.72
+porcelain,cactus,880003,stronger D x2,83.75,93.05,110.4
+amber,frog,880000,stronger D x2,128.36,90.52,38.58
+amber,frog,880001,stronger D x2,118.18,76.87,26.32
+amber,frog,880002,stronger D x2,123.51,86.66,35.65
+amber,frog,880003,stronger D x2,114.07,73.16,22.43
+amber,horse,880000,stronger D x2,115.0,75.84,29.64
+amber,horse,880001,stronger D x2,105.93,66.41,22.5
+amber,horse,880002,stronger D x2,111.57,70.49,24.22
+amber,horse,880003,stronger D x2,112.15,69.66,22.91
+amber,pirate,880000,stronger D x2,118.24,70.44,18.95
+amber,pirate,880001,stronger D x2,95.35,60.53,32.55
+amber,pirate,880002,stronger D x2,84.5,54.04,21.55
+amber,pirate,880003,stronger D x2,84.32,57.84,31.2
+amber,windmill,880000,stronger D x2,114.22,79.53,40.55
+amber,windmill,880001,stronger D x2,122.66,85.56,44.68
+amber,windmill,880002,stronger D x2,94.18,59.62,24.87
+amber,windmill,880003,stronger D x2,105.52,67.82,29.73
+amber,motorcycle,880000,stronger D x2,77.47,58.07,38.65
+amber,motorcycle,880001,stronger D x2,75.68,57.19,39.2
+amber,motorcycle,880002,stronger D x2,77.75,57.26,37.23
+amber,motorcycle,880003,stronger D x2,78.43,56.03,34.82
+amber,vase,880000,stronger D x2,123.36,75.69,24.6
+amber,vase,880001,stronger D x2,120.27,74.14,25.07
+amber,vase,880002,stronger D x2,125.85,76.54,22.22
+amber,vase,880003,stronger D x2,113.92,68.84,21.07
+amber,axe,880000,stronger D x2,121.77,79.75,25.33
+amber,axe,880001,stronger D x2,130.03,89.08,37.32
+amber,axe,880002,stronger D x2,121.12,79.58,25.58
+amber,axe,880003,stronger D x2,119.08,79.24,28.47
+amber,cactus,880000,stronger D x2,126.17,78.84,26.64
+amber,cactus,880001,stronger D x2,116.0,82.51,28.29
+amber,cactus,880002,stronger D x2,125.87,76.95,23.22
+amber,cactus,880003,stronger D x2,112.5,69.47,26.49
+marble,frog,880000,stronger D x2,123.82,117.78,108.91
+marble,frog,880001,stronger D x2,124.31,117.85,107.36
+marble,frog,880002,stronger D x2,123.07,118.24,105.07
+marble,frog,880003,stronger D x2,122.53,116.48,107.91
+marble,horse,880000,stronger D x2,116.68,111.07,106.4
+marble,horse,880001,stronger D x2,118.87,113.61,108.15
+marble,horse,880002,stronger D x2,111.22,105.6,99.68
+marble,horse,880003,stronger D x2,120.05,114.28,108.81
+marble,pirate,880000,stronger D x2,133.05,127.46,121.29
+marble,pirate,880001,stronger D x2,138.77,132.63,125.97
+marble,pirate,880002,stronger D x2,132.38,126.75,120.23
+marble,pirate,880003,stronger D x2,96.7,96.16,94.44
+marble,windmill,880000,stronger D x2,128.32,121.65,115.46
+marble,windmill,880001,stronger D x2,129.1,122.28,115.27
+marble,windmill,880002,stronger D x2,112.07,104.98,98.41
+marble,windmill,880003,stronger D x2,112.08,105.64,98.8
+marble,motorcycle,880000,stronger D x2,97.46,92.02,87.84
+marble,motorcycle,880001,stronger D x2,90.68,86.05,82.72
+marble,motorcycle,880002,stronger D x2,91.89,87.05,83.25
+marble,motorcycle,880003,stronger D x2,87.66,83.05,80.17
+marble,vase,880000,stronger D x2,142.29,136.53,129.03
+marble,vase,880001,stronger D x2,143.72,137.39,129.37
+marble,vase,880002,stronger D x2,147.52,140.93,133.26
+marble,vase,880003,stronger D x2,145.49,139.54,131.95
+marble,axe,880000,stronger D x2,126.39,121.89,117.23
+marble,axe,880001,stronger D x2,136.63,131.58,125.89
+marble,axe,880002,stronger D x2,131.4,125.86,120.48
+marble,axe,880003,stronger D x2,133.25,128.4,123.31
+marble,cactus,880000,stronger D x2,140.32,133.36,126.17
+marble,cactus,880001,stronger D x2,145.12,140.17,130.18
+marble,cactus,880002,stronger D x2,119.86,119.22,106.47
+marble,cactus,880003,stronger D x2,130.63,127.44,117.11
+origami,frog,880000,stronger D x2,165.54,163.58,144.12
+origami,frog,880001,stronger D x2,138.65,152.89,143.02
+origami,frog,880002,stronger D x2,149.72,158.72,128.49
+origami,frog,880003,stronger D x2,114.79,151.73,136.13
+origami,horse,880000,stronger D x2,155.35,146.98,132.2
+origami,horse,880001,stronger D x2,153.3,145.1,129.61
+origami,horse,880002,stronger D x2,146.59,134.61,114.49
+origami,horse,880003,stronger D x2,111.53,112.98,108.16
+origami,pirate,880000,stronger D x2,164.76,156.18,140.72
+origami,pirate,880001,stronger D x2,157.61,149.23,138.17
+origami,pirate,880002,stronger D x2,160.57,152.46,137.51
+origami,pirate,880003,stronger D x2,151.74,142.9,130.44
+origami,windmill,880000,stronger D x2,151.24,138.09,119.0
+origami,windmill,880001,stronger D x2,154.1,142.03,126.05
+origami,windmill,880002,stronger D x2,154.58,144.04,126.52
+origami,windmill,880003,stronger D x2,143.93,126.56,102.0
+origami,motorcycle,880000,stronger D x2,152.86,147.35,136.91
+origami,motorcycle,880001,stronger D x2,119.32,120.17,115.48
+origami,motorcycle,880002,stronger D x2,138.79,132.99,122.61
+origami,motorcycle,880003,stronger D x2,126.13,118.88,112.24
+origami,vase,880000,stronger D x2,167.85,157.93,139.29
+origami,vase,880001,stronger D x2,159.49,152.77,137.35
+origami,vase,880002,stronger D x2,166.05,159.03,142.02
+origami,vase,880003,stronger D x2,133.09,135.98,132.8
+origami,axe,880000,stronger D x2,158.74,142.03,128.29
+origami,axe,880001,stronger D x2,149.92,139.45,118.18
+origami,axe,880002,stronger D x2,148.91,126.57,113.75
+origami,axe,880003,stronger D x2,109.95,98.07,88.95
+origami,cactus,880000,stronger D x2,155.54,152.5,124.69
+origami,cactus,880001,stronger D x2,118.74,125.5,86.94
+origami,cactus,880002,stronger D x2,130.26,129.78,99.49
+origami,cactus,880003,stronger D x2,86.97,119.1,113.29
+lava,frog,880000,stronger D x2,134.46,52.39,22.86
+lava,frog,880001,stronger D x2,122.63,52.29,27.87
+lava,frog,880002,stronger D x2,126.49,48.54,23.24
+lava,frog,880003,stronger D x2,123.67,50.51,26.84
+lava,horse,880000,stronger D x2,102.41,40.4,21.29
+lava,horse,880001,stronger D x2,107.42,42.61,22.91
+lava,horse,880002,stronger D x2,108.79,41.98,22.26
+lava,horse,880003,stronger D x2,109.37,43.14,22.79
+lava,pirate,880000,stronger D x2,127.9,54.9,25.97
+lava,pirate,880001,stronger D x2,120.02,52.63,26.43
+lava,pirate,880002,stronger D x2,133.9,55.11,22.44
+lava,pirate,880003,stronger D x2,96.82,43.13,25.65
+lava,windmill,880000,stronger D x2,111.15,60.75,37.25
+lava,windmill,880001,stronger D x2,105.92,52.27,28.36
+lava,windmill,880002,stronger D x2,98.21,52.56,32.1
+lava,windmill,880003,stronger D x2,103.87,51.92,32.1
+lava,motorcycle,880000,stronger D x2,97.67,45.03,26.88
+lava,motorcycle,880001,stronger D x2,87.45,44.9,29.99
+lava,motorcycle,880002,stronger D x2,87.31,43.95,29.19
+lava,motorcycle,880003,stronger D x2,79.82,39.83,27.64
+lava,vase,880000,stronger D x2,114.52,53.8,28.32
+lava,vase,880001,stronger D x2,116.3,53.45,28.76
+lava,vase,880002,stronger D x2,116.32,50.08,25.38
+lava,vase,880003,stronger D x2,104.38,48.9,27.78
+lava,axe,880000,stronger D x2,111.66,51.15,27.36
+lava,axe,880001,stronger D x2,107.35,49.61,27.99
+lava,axe,880002,stronger D x2,108.82,49.41,26.33
+lava,axe,880003,stronger D x2,101.88,47.51,25.34
+lava,cactus,880000,stronger D x2,117.25,57.4,30.83
+lava,cactus,880001,stronger D x2,104.63,49.22,31.68
+lava,cactus,880002,stronger D x2,109.82,53.62,28.97
+lava,cactus,880003,stronger D x2,107.95,54.31,35.98
+steampunk,frog,880000,stronger D x2,85.02,71.08,42.84
+steampunk,frog,880001,stronger D x2,83.0,68.98,44.46
+steampunk,frog,880002,stronger D x2,84.06,69.77,40.93
+steampunk,frog,880003,stronger D x2,84.2,68.02,42.14
+steampunk,horse,880000,stronger D x2,74.82,55.32,36.68
+steampunk,horse,880001,stronger D x2,70.91,50.18,32.64
+steampunk,horse,880002,stronger D x2,73.59,55.05,36.92
+steampunk,horse,880003,stronger D x2,72.71,51.01,32.03
+steampunk,pirate,880000,stronger D x2,81.86,62.76,48.41
+steampunk,pirate,880001,stronger D x2,79.0,61.1,45.83
+steampunk,pirate,880002,stronger D x2,70.07,55.42,38.38
+steampunk,pirate,880003,stronger D x2,68.95,55.88,41.21
+steampunk,windmill,880000,stronger D x2,86.87,68.85,48.5
+steampunk,windmill,880001,stronger D x2,81.95,64.71,45.42
+steampunk,windmill,880002,stronger D x2,62.76,51.19,31.75
+steampunk,windmill,880003,stronger D x2,76.81,58.58,39.82
+steampunk,motorcycle,880000,stronger D x2,74.85,61.29,42.08
+steampunk,motorcycle,880001,stronger D x2,67.97,55.59,39.51
+steampunk,motorcycle,880002,stronger D x2,64.68,50.79,33.44
+steampunk,motorcycle,880003,stronger D x2,72.97,59.4,40.88
+steampunk,vase,880000,stronger D x2,85.37,67.24,44.89
+steampunk,vase,880001,stronger D x2,72.41,56.67,33.76
+steampunk,vase,880002,stronger D x2,64.89,51.56,31.92
+steampunk,vase,880003,stronger D x2,64.99,51.17,30.81
+steampunk,axe,880000,stronger D x2,81.15,70.34,44.96
+steampunk,axe,880001,stronger D x2,71.68,57.15,38.69
+steampunk,axe,880002,stronger D x2,69.52,55.21,40.25
+steampunk,axe,880003,stronger D x2,75.46,59.68,43.15
+steampunk,cactus,880000,stronger D x2,76.25,71.0,44.02
+steampunk,cactus,880001,stronger D x2,68.26,60.07,35.14
+steampunk,cactus,880002,stronger D x2,69.14,66.17,38.11
+steampunk,cactus,880003,stronger D x2,69.43,64.4,38.89
+chalk,frog,880000,stronger D x2,139.78,127.68,95.02
+chalk,frog,880001,stronger D x2,115.88,120.33,79.03
+chalk,frog,880002,stronger D x2,127.16,125.38,93.83
+chalk,frog,880003,stronger D x2,116.36,113.79,79.02
+chalk,horse,880000,stronger D x2,132.22,119.02,104.16
+chalk,horse,880001,stronger D x2,109.45,96.43,82.83
+chalk,horse,880002,stronger D x2,112.99,105.18,91.23
+chalk,horse,880003,stronger D x2,112.76,102.36,89.12
+chalk,pirate,880000,stronger D x2,107.58,96.07,85.72
+chalk,pirate,880001,stronger D x2,74.47,69.83,67.16
+chalk,pirate,880002,stronger D x2,94.48,84.06,73.51
+chalk,pirate,880003,stronger D x2,74.94,74.89,71.6
+chalk,windmill,880000,stronger D x2,115.79,102.08,80.76
+chalk,windmill,880001,stronger D x2,101.65,89.5,76.1
+chalk,windmill,880002,stronger D x2,111.57,96.78,79.02
+chalk,windmill,880003,stronger D x2,76.59,69.06,62.75
+chalk,motorcycle,880000,stronger D x2,75.5,70.27,62.7
+chalk,motorcycle,880001,stronger D x2,70.58,66.5,60.93
+chalk,motorcycle,880002,stronger D x2,67.49,63.09,57.34
+chalk,motorcycle,880003,stronger D x2,62.45,51.36,55.6
+chalk,vase,880000,stronger D x2,156.34,143.11,119.33
+chalk,vase,880001,stronger D x2,130.36,113.04,91.95
+chalk,vase,880002,stronger D x2,141.45,123.58,98.37
+chalk,vase,880003,stronger D x2,68.56,69.26,72.72
+chalk,axe,880000,stronger D x2,140.34,135.46,113.89
+chalk,axe,880001,stronger D x2,136.41,111.19,84.83
+chalk,axe,880002,stronger D x2,129.3,107.12,86.83
+chalk,axe,880003,stronger D x2,129.7,105.82,90.66
+chalk,cactus,880000,stronger D x2,117.32,117.75,80.04
+chalk,cactus,880001,stronger D x2,95.0,98.81,63.72
+chalk,cactus,880002,stronger D x2,95.66,99.34,69.03
+chalk,cactus,880003,stronger D x2,85.21,93.27,57.04
+neon,frog,880000,stronger D x2,99.39,128.17,111.65
+neon,frog,880001,stronger D x2,95.32,70.48,155.62
+neon,frog,880002,stronger D x2,97.12,95.03,138.28
+neon,frog,880003,stronger D x2,57.38,33.31,103.66
+neon,horse,880000,stronger D x2,99.22,118.7,128.2
+neon,horse,880001,stronger D x2,83.76,63.97,136.67
+neon,horse,880002,stronger D x2,84.99,68.37,137.09
+neon,horse,880003,stronger D x2,67.28,44.67,114.29
+neon,pirate,880000,stronger D x2,70.59,77.2,89.2
+neon,pirate,880001,stronger D x2,84.74,64.74,110.75
+neon,pirate,880002,stronger D x2,55.84,85.04,65.96
+neon,pirate,880003,stronger D x2,50.39,55.87,75.21
+neon,windmill,880000,stronger D x2,95.14,64.76,138.32
+neon,windmill,880001,stronger D x2,52.11,71.44,116.8
+neon,windmill,880002,stronger D x2,34.55,64.45,85.63
+neon,windmill,880003,stronger D x2,63.35,38.91,103.39
+neon,motorcycle,880000,stronger D x2,67.09,71.74,104.59
+neon,motorcycle,880001,stronger D x2,62.33,67.08,101.35
+neon,motorcycle,880002,stronger D x2,64.68,74.94,79.81
+neon,motorcycle,880003,stronger D x2,65.09,60.71,83.81
+neon,vase,880000,stronger D x2,104.18,62.28,169.2
+neon,vase,880001,stronger D x2,101.9,59.46,161.42
+neon,vase,880002,stronger D x2,72.54,53.36,121.81
+neon,vase,880003,stronger D x2,74.82,42.09,128.89
+neon,axe,880000,stronger D x2,119.15,82.27,153.39
+neon,axe,880001,stronger D x2,109.29,85.18,160.91
+neon,axe,880002,stronger D x2,94.8,69.28,140.2
+neon,axe,880003,stronger D x2,88.48,49.96,135.8
+neon,cactus,880000,stronger D x2,123.82,73.84,160.05
+neon,cactus,880001,stronger D x2,97.33,68.93,164.7
+neon,cactus,880002,stronger D x2,95.86,119.46,87.19
+neon,cactus,880003,stronger D x2,66.07,34.72,101.62
+jade,frog,880000,stronger D x4,43.94,85.87,64.31
+jade,frog,880001,stronger D x4,44.52,85.62,66.29
+jade,frog,880002,stronger D x4,43.29,87.45,64.49
+jade,frog,880003,stronger D x4,46.14,83.77,62.7
+jade,horse,880000,stronger D x4,53.37,85.41,69.22
+jade,horse,880001,stronger D x4,50.67,82.29,66.45
+jade,horse,880002,stronger D x4,51.0,80.92,64.22
+jade,horse,880003,stronger D x4,51.23,83.06,67.78
+jade,pirate,880000,stronger D x4,48.58,80.26,65.15
+jade,pirate,880001,stronger D x4,48.16,80.87,66.05
+jade,pirate,880002,stronger D x4,51.68,82.32,67.08
+jade,pirate,880003,stronger D x4,45.4,76.35,62.24
+jade,windmill,880000,stronger D x4,61.34,87.39,69.42
+jade,windmill,880001,stronger D x4,69.25,94.35,76.01
+jade,windmill,880002,stronger D x4,61.78,87.9,68.84
+jade,windmill,880003,stronger D x4,64.74,90.22,72.03
+jade,motorcycle,880000,stronger D x4,57.72,71.61,64.06
+jade,motorcycle,880001,stronger D x4,52.88,65.86,57.3
+jade,motorcycle,880002,stronger D x4,55.74,69.07,58.44
+jade,motorcycle,880003,stronger D x4,50.77,63.54,55.27
+jade,vase,880000,stronger D x4,73.45,101.05,74.27
+jade,vase,880001,stronger D x4,73.13,100.36,74.25
+jade,vase,880002,stronger D x4,69.41,97.87,71.63
+jade,vase,880003,stronger D x4,69.32,96.41,72.89
+jade,axe,880000,stronger D x4,63.75,88.22,74.06
+jade,axe,880001,stronger D x4,63.49,89.57,74.52
+jade,axe,880002,stronger D x4,62.34,87.96,73.27
+jade,axe,880003,stronger D x4,63.97,90.29,75.66
+jade,cactus,880000,stronger D x4,51.8,81.31,64.59
+jade,cactus,880001,stronger D x4,55.21,84.68,68.9
+jade,cactus,880002,stronger D x4,53.82,83.69,68.88
+jade,cactus,880003,stronger D x4,54.4,78.73,63.72
+porcelain,frog,880000,stronger D x4,92.85,103.03,122.38
+porcelain,frog,880001,stronger D x4,85.99,94.9,115.79
+porcelain,frog,880002,stronger D x4,90.92,99.06,119.58
+porcelain,frog,880003,stronger D x4,89.75,97.71,117.76
+porcelain,horse,880000,stronger D x4,88.79,88.03,106.91
+porcelain,horse,880001,stronger D x4,91.24,92.45,106.57
+porcelain,horse,880002,stronger D x4,93.6,92.95,106.78
+porcelain,horse,880003,stronger D x4,90.97,94.72,108.6
+porcelain,pirate,880000,stronger D x4,101.5,106.65,121.69
+porcelain,pirate,880001,stronger D x4,90.11,95.61,113.34
+porcelain,pirate,880002,stronger D x4,95.5,99.21,113.72
+porcelain,pirate,880003,stronger D x4,90.24,95.42,113.34
+porcelain,windmill,880000,stronger D x4,95.77,102.26,114.61
+porcelain,windmill,880001,stronger D x4,96.24,102.7,110.5
+porcelain,windmill,880002,stronger D x4,90.65,88.49,93.45
+porcelain,windmill,880003,stronger D x4,87.87,90.7,100.22
+porcelain,motorcycle,880000,stronger D x4,89.19,86.49,104.05
+porcelain,motorcycle,880001,stronger D x4,90.61,86.49,103.74
+porcelain,motorcycle,880002,stronger D x4,97.27,92.6,108.67
+porcelain,motorcycle,880003,stronger D x4,98.43,95.96,112.89
+porcelain,vase,880000,stronger D x4,98.74,106.5,118.31
+porcelain,vase,880001,stronger D x4,102.56,111.76,122.95
+porcelain,vase,880002,stronger D x4,98.13,105.51,117.14
+porcelain,vase,880003,stronger D x4,96.62,102.39,112.39
+porcelain,axe,880000,stronger D x4,83.18,86.76,103.7
+porcelain,axe,880001,stronger D x4,85.99,86.57,101.47
+porcelain,axe,880002,stronger D x4,96.24,99.24,114.6
+porcelain,axe,880003,stronger D x4,84.85,84.63,100.61
+porcelain,cactus,880000,stronger D x4,93.19,100.49,120.16
+porcelain,cactus,880001,stronger D x4,91.48,98.49,113.66
+porcelain,cactus,880002,stronger D x4,94.54,101.9,122.07
+porcelain,cactus,880003,stronger D x4,93.86,100.44,118.05
+amber,frog,880000,stronger D x4,108.35,69.31,10.91
+amber,frog,880001,stronger D x4,109.74,68.86,12.8
+amber,frog,880002,stronger D x4,116.2,75.26,16.13
+amber,frog,880003,stronger D x4,102.6,66.9,12.86
+amber,horse,880000,stronger D x4,106.31,68.14,18.61
+amber,horse,880001,stronger D x4,104.2,64.43,14.06
+amber,horse,880002,stronger D x4,98.86,63.54,17.6
+amber,horse,880003,stronger D x4,108.69,66.9,14.6
+amber,pirate,880000,stronger D x4,119.55,74.95,14.53
+amber,pirate,880001,stronger D x4,113.98,71.9,15.49
+amber,pirate,880002,stronger D x4,110.73,66.74,10.5
+amber,pirate,880003,stronger D x4,86.95,58.19,23.94
+amber,windmill,880000,stronger D x4,115.04,71.26,23.22
+amber,windmill,880001,stronger D x4,118.25,74.99,27.96
+amber,windmill,880002,stronger D x4,119.07,73.4,24.23
+amber,windmill,880003,stronger D x4,110.28,67.08,18.9
+amber,motorcycle,880000,stronger D x4,85.58,55.36,25.27
+amber,motorcycle,880001,stronger D x4,74.63,50.71,25.64
+amber,motorcycle,880002,stronger D x4,78.99,51.66,23.51
+amber,motorcycle,880003,stronger D x4,78.38,50.75,23.7
+amber,vase,880000,stronger D x4,107.84,64.85,19.73
+amber,vase,880001,stronger D x4,113.9,66.83,19.99
+amber,vase,880002,stronger D x4,116.11,69.2,22.02
+amber,vase,880003,stronger D x4,115.47,70.09,21.42
+amber,axe,880000,stronger D x4,114.58,76.16,20.97
+amber,axe,880001,stronger D x4,124.32,83.5,27.47
+amber,axe,880002,stronger D x4,112.85,74.89,20.22
+amber,axe,880003,stronger D x4,116.24,78.15,24.19
+amber,cactus,880000,stronger D x4,119.62,78.79,17.81
+amber,cactus,880001,stronger D x4,132.46,83.04,21.98
+amber,cactus,880002,stronger D x4,119.85,77.27,16.11
+amber,cactus,880003,stronger D x4,112.74,68.4,12.84
+marble,frog,880000,stronger D x4,121.25,118.54,106.75
+marble,frog,880001,stronger D x4,119.72,116.85,106.65
+marble,frog,880002,stronger D x4,114.77,113.06,102.97
+marble,frog,880003,stronger D x4,116.09,115.33,105.05
+marble,horse,880000,stronger D x4,123.23,117.73,112.22
+marble,horse,880001,stronger D x4,120.98,115.75,110.75
+marble,horse,880002,stronger D x4,117.07,111.93,106.7
+marble,horse,880003,stronger D x4,117.43,112.5,107.42
+marble,pirate,880000,stronger D x4,132.79,127.48,119.7
+marble,pirate,880001,stronger D x4,133.42,127.25,119.4
+marble,pirate,880002,stronger D x4,145.77,140.01,132.7
+marble,pirate,880003,stronger D x4,128.43,122.86,115.64
+marble,windmill,880000,stronger D x4,125.19,119.03,112.42
+marble,windmill,880001,stronger D x4,127.54,120.86,113.78
+marble,windmill,880002,stronger D x4,121.66,115.88,108.63
+marble,windmill,880003,stronger D x4,119.64,114.12,107.74
+marble,motorcycle,880000,stronger D x4,109.86,103.24,98.02
+marble,motorcycle,880001,stronger D x4,107.91,102.36,98.24
+marble,motorcycle,880002,stronger D x4,101.59,95.68,90.56
+marble,motorcycle,880003,stronger D x4,102.18,96.85,93.37
+marble,vase,880000,stronger D x4,140.8,134.94,126.32
+marble,vase,880001,stronger D x4,141.18,134.49,125.25
+marble,vase,880002,stronger D x4,143.24,136.23,127.41
+marble,vase,880003,stronger D x4,141.28,134.68,126.19
+marble,axe,880000,stronger D x4,132.76,127.04,119.9
+marble,axe,880001,stronger D x4,132.7,126.48,118.56
+marble,axe,880002,stronger D x4,129.79,124.21,117.0
+marble,axe,880003,stronger D x4,132.11,125.67,117.72
+marble,cactus,880000,stronger D x4,152.54,146.61,139.6
+marble,cactus,880001,stronger D x4,138.83,134.37,124.13
+marble,cactus,880002,stronger D x4,127.78,122.91,113.38
+marble,cactus,880003,stronger D x4,148.17,141.89,133.59
+origami,frog,880000,stronger D x4,167.87,168.5,148.17
+origami,frog,880001,stronger D x4,167.34,158.53,143.19
+origami,frog,880002,stronger D x4,161.66,151.88,131.77
+origami,frog,880003,stronger D x4,147.74,153.01,146.38
+origami,horse,880000,stronger D x4,163.86,156.57,135.92
+origami,horse,880001,stronger D x4,153.59,146.71,131.28
+origami,horse,880002,stronger D x4,145.13,140.83,122.83
+origami,horse,880003,stronger D x4,156.59,139.95,123.34
+origami,pirate,880000,stronger D x4,164.32,155.79,139.08
+origami,pirate,880001,stronger D x4,154.18,147.52,132.12
+origami,pirate,880002,stronger D x4,157.52,149.31,132.94
+origami,pirate,880003,stronger D x4,160.79,148.56,133.87
+origami,windmill,880000,stronger D x4,156.09,144.84,123.2
+origami,windmill,880001,stronger D x4,160.29,150.78,133.91
+origami,windmill,880002,stronger D x4,160.21,148.41,127.12
+origami,windmill,880003,stronger D x4,163.4,149.56,131.47
+origami,motorcycle,880000,stronger D x4,171.89,164.48,154.53
+origami,motorcycle,880001,stronger D x4,168.43,163.21,155.28
+origami,motorcycle,880002,stronger D x4,159.36,149.76,135.22
+origami,motorcycle,880003,stronger D x4,138.67,130.79,120.66
+origami,vase,880000,stronger D x4,158.46,150.73,132.23
+origami,vase,880001,stronger D x4,162.76,151.24,130.35
+origami,vase,880002,stronger D x4,154.14,139.04,113.23
+origami,vase,880003,stronger D x4,136.76,122.3,99.86
+origami,axe,880000,stronger D x4,167.3,155.58,133.43
+origami,axe,880001,stronger D x4,137.61,137.74,124.44
+origami,axe,880002,stronger D x4,153.39,140.12,116.13
+origami,axe,880003,stronger D x4,150.46,130.79,109.86
+origami,cactus,880000,stronger D x4,146.09,150.04,118.98
+origami,cactus,880001,stronger D x4,156.83,150.84,131.22
+origami,cactus,880002,stronger D x4,127.62,127.97,102.29
+origami,cactus,880003,stronger D x4,154.01,145.46,123.62
+lava,frog,880000,stronger D x4,135.27,51.34,26.24
+lava,frog,880001,stronger D x4,125.68,49.32,26.72
+lava,frog,880002,stronger D x4,137.32,50.46,21.05
+lava,frog,880003,stronger D x4,136.28,49.99,28.7
+lava,horse,880000,stronger D x4,109.42,39.7,19.89
+lava,horse,880001,stronger D x4,109.28,36.64,21.28
+lava,horse,880002,stronger D x4,112.39,40.65,20.11
+lava,horse,880003,stronger D x4,115.58,40.36,22.8
+lava,pirate,880000,stronger D x4,150.15,67.3,25.21
+lava,pirate,880001,stronger D x4,124.63,53.89,27.83
+lava,pirate,880002,stronger D x4,141.28,62.94,24.5
+lava,pirate,880003,stronger D x4,131.6,58.4,25.83
+lava,windmill,880000,stronger D x4,96.52,45.6,25.69
+lava,windmill,880001,stronger D x4,107.28,51.22,26.55
+lava,windmill,880002,stronger D x4,97.7,44.82,24.35
+lava,windmill,880003,stronger D x4,95.38,45.63,24.24
+lava,motorcycle,880000,stronger D x4,109.99,45.85,29.25
+lava,motorcycle,880001,stronger D x4,103.14,42.16,23.94
+lava,motorcycle,880002,stronger D x4,125.69,50.11,23.37
+lava,motorcycle,880003,stronger D x4,98.24,39.29,23.25
+lava,vase,880000,stronger D x4,118.02,57.92,30.39
+lava,vase,880001,stronger D x4,117.59,58.0,31.48
+lava,vase,880002,stronger D x4,126.0,58.8,27.42
+lava,vase,880003,stronger D x4,119.12,59.48,28.62
+lava,axe,880000,stronger D x4,118.66,52.58,27.92
+lava,axe,880001,stronger D x4,118.71,57.3,32.87
+lava,axe,880002,stronger D x4,115.83,53.8,28.77
+lava,axe,880003,stronger D x4,120.19,56.53,34.79
+lava,cactus,880000,stronger D x4,122.68,60.45,31.49
+lava,cactus,880001,stronger D x4,116.05,55.47,32.13
+lava,cactus,880002,stronger D x4,119.06,58.59,29.79
+lava,cactus,880003,stronger D x4,122.05,58.05,35.37
+steampunk,frog,880000,stronger D x4,78.86,67.46,39.48
+steampunk,frog,880001,stronger D x4,80.97,66.29,42.6
+steampunk,frog,880002,stronger D x4,78.35,67.65,38.28
+steampunk,frog,880003,stronger D x4,87.66,70.96,48.8
+steampunk,horse,880000,stronger D x4,72.31,54.5,34.41
+steampunk,horse,880001,stronger D x4,71.24,54.55,32.83
+steampunk,horse,880002,stronger D x4,71.83,53.79,32.87
+steampunk,horse,880003,stronger D x4,74.72,56.64,36.05
+steampunk,pirate,880000,stronger D x4,78.8,60.95,47.09
+steampunk,pirate,880001,stronger D x4,69.66,58.97,41.23
+steampunk,pirate,880002,stronger D x4,70.14,58.95,37.19
+steampunk,pirate,880003,stronger D x4,68.06,57.59,38.4
+steampunk,windmill,880000,stronger D x4,76.86,60.69,41.26
+steampunk,windmill,880001,stronger D x4,81.62,69.15,42.09
+steampunk,windmill,880002,stronger D x4,71.71,56.27,35.32
+steampunk,windmill,880003,stronger D x4,79.67,63.92,39.5
+steampunk,motorcycle,880000,stronger D x4,71.84,49.43,36.38
+steampunk,motorcycle,880001,stronger D x4,78.26,59.77,37.43
+steampunk,motorcycle,880002,stronger D x4,70.9,54.32,31.51
+steampunk,motorcycle,880003,stronger D x4,83.58,62.29,46.07
+steampunk,vase,880000,stronger D x4,71.17,54.95,30.47
+steampunk,vase,880001,stronger D x4,70.2,56.83,33.82
+steampunk,vase,880002,stronger D x4,67.11,53.68,32.01
+steampunk,vase,880003,stronger D x4,75.86,62.66,37.51
+steampunk,axe,880000,stronger D x4,77.28,63.88,42.63
+steampunk,axe,880001,stronger D x4,68.7,54.52,36.27
+steampunk,axe,880002,stronger D x4,74.45,61.78,34.9
+steampunk,axe,880003,stronger D x4,80.06,60.7,43.2
+steampunk,cactus,880000,stronger D x4,70.83,63.85,36.3
+steampunk,cactus,880001,stronger D x4,73.27,67.07,39.7
+steampunk,cactus,880002,stronger D x4,69.91,62.53,35.1
+steampunk,cactus,880003,stronger D x4,66.75,59.9,35.25
+chalk,frog,880000,stronger D x4,116.16,116.26,84.31
+chalk,frog,880001,stronger D x4,116.02,113.38,81.48
+chalk,frog,880002,stronger D x4,115.2,118.75,90.26
+chalk,frog,880003,stronger D x4,119.08,113.19,86.06
+chalk,horse,880000,stronger D x4,131.62,119.34,103.96
+chalk,horse,880001,stronger D x4,117.03,107.38,92.04
+chalk,horse,880002,stronger D x4,111.39,103.91,89.45
+chalk,horse,880003,stronger D x4,115.83,100.24,84.04
+chalk,pirate,880000,stronger D x4,146.44,134.91,115.2
+chalk,pirate,880001,stronger D x4,92.05,121.86,128.41
+chalk,pirate,880002,stronger D x4,95.58,95.32,85.01
+chalk,pirate,880003,stronger D x4,94.3,103.61,111.14
+chalk,windmill,880000,stronger D x4,120.92,101.8,76.7
+chalk,windmill,880001,stronger D x4,117.21,102.78,78.81
+chalk,windmill,880002,stronger D x4,115.74,102.57,84.28
+chalk,windmill,880003,stronger D x4,84.39,88.64,86.09
+chalk,motorcycle,880000,stronger D x4,93.88,84.86,74.03
+chalk,motorcycle,880001,stronger D x4,86.24,86.77,85.66
+chalk,motorcycle,880002,stronger D x4,94.37,87.25,78.66
+chalk,motorcycle,880003,stronger D x4,94.18,85.74,76.2
+chalk,vase,880000,stronger D x4,155.45,128.89,90.15
+chalk,vase,880001,stronger D x4,141.18,118.55,85.88
+chalk,vase,880002,stronger D x4,135.5,117.87,95.95
+chalk,vase,880003,stronger D x4,80.21,107.77,108.91
+chalk,axe,880000,stronger D x4,149.08,135.15,117.24
+chalk,axe,880001,stronger D x4,139.93,120.9,96.09
+chalk,axe,880002,stronger D x4,125.85,101.52,80.15
+chalk,axe,880003,stronger D x4,137.42,114.28,89.52
+chalk,cactus,880000,stronger D x4,102.84,94.83,70.24
+chalk,cactus,880001,stronger D x4,111.6,107.32,73.95
+chalk,cactus,880002,stronger D x4,100.81,104.85,77.26
+chalk,cactus,880003,stronger D x4,101.05,94.44,67.53
+neon,frog,880000,stronger D x4,103.66,87.89,181.75
+neon,frog,880001,stronger D x4,92.92,89.35,181.07
+neon,frog,880002,stronger D x4,100.8,88.88,178.77
+neon,frog,880003,stronger D x4,66.19,44.89,151.9
+neon,horse,880000,stronger D x4,97.8,58.93,168.2
+neon,horse,880001,stronger D x4,92.8,68.42,153.56
+neon,horse,880002,stronger D x4,89.64,74.8,165.27
+neon,horse,880003,stronger D x4,84.93,60.32,162.03
+neon,pirate,880000,stronger D x4,120.3,65.43,148.55
+neon,pirate,880001,stronger D x4,97.37,63.71,134.36
+neon,pirate,880002,stronger D x4,71.67,96.82,91.61
+neon,pirate,880003,stronger D x4,85.38,53.33,130.81
+neon,windmill,880000,stronger D x4,92.82,63.93,172.28
+neon,windmill,880001,stronger D x4,113.16,74.42,173.92
+neon,windmill,880002,stronger D x4,73.89,51.37,146.35
+neon,windmill,880003,stronger D x4,52.85,25.47,125.74
+neon,motorcycle,880000,stronger D x4,84.98,67.23,125.42
+neon,motorcycle,880001,stronger D x4,71.7,59.54,109.9
+neon,motorcycle,880002,stronger D x4,66.55,71.43,111.15
+neon,motorcycle,880003,stronger D x4,82.93,70.69,125.44
+neon,vase,880000,stronger D x4,113.87,52.83,185.39
+neon,vase,880001,stronger D x4,104.94,74.76,173.52
+neon,vase,880002,stronger D x4,86.43,38.62,149.39
+neon,vase,880003,stronger D x4,88.79,42.2,163.48
+neon,axe,880000,stronger D x4,128.38,79.49,188.9
+neon,axe,880001,stronger D x4,110.87,89.37,173.54
+neon,axe,880002,stronger D x4,113.64,80.59,169.64
+neon,axe,880003,stronger D x4,97.79,54.19,171.71
+neon,cactus,880000,stronger D x4,113.97,97.49,174.1
+neon,cactus,880001,stronger D x4,107.69,102.51,187.41
+neon,cactus,880002,stronger D x4,77.82,48.78,143.2
+neon,cactus,880003,stronger D x4,83.01,48.53,155.3
+jade,frog,880000,SRT x1,85.14,108.53,81.02
+jade,frog,880001,SRT x1,76.57,101.24,75.74
+jade,frog,880002,SRT x1,73.45,103.1,77.4
+jade,frog,880003,SRT x1,68.7,88.78,66.21
+jade,horse,880000,SRT x1,88.16,116.27,95.66
+jade,horse,880001,SRT x1,61.8,91.3,73.09
+jade,horse,880002,SRT x1,63.09,91.13,71.83
+jade,horse,880003,SRT x1,56.93,84.93,67.39
+jade,pirate,880000,SRT x1,81.66,93.54,72.17
+jade,pirate,880001,SRT x1,68.03,85.24,64.75
+jade,pirate,880002,SRT x1,70.56,87.58,67.02
+jade,pirate,880003,SRT x1,66.91,76.9,58.4
+jade,windmill,880000,SRT x1,77.44,88.26,73.27
+jade,windmill,880001,SRT x1,70.66,93.02,77.86
+jade,windmill,880002,SRT x1,63.37,84.31,70.12
+jade,windmill,880003,SRT x1,69.0,91.25,76.25
+jade,motorcycle,880000,SRT x1,71.41,85.63,73.15
+jade,motorcycle,880001,SRT x1,58.21,70.92,60.76
+jade,motorcycle,880002,SRT x1,61.28,75.67,65.02
+jade,motorcycle,880003,SRT x1,54.78,65.74,56.55
+jade,vase,880000,SRT x1,106.04,132.1,108.55
+jade,vase,880001,SRT x1,72.4,97.86,82.22
+jade,vase,880002,SRT x1,93.1,113.2,90.5
+jade,vase,880003,SRT x1,56.03,82.18,67.53
+jade,axe,880000,SRT x1,78.5,104.25,83.27
+jade,axe,880001,SRT x1,85.94,90.77,74.67
+jade,axe,880002,SRT x1,66.65,91.63,71.3
+jade,axe,880003,SRT x1,65.9,91.83,74.11
+jade,cactus,880000,SRT x1,75.95,99.49,77.5
+jade,cactus,880001,SRT x1,69.32,94.21,75.45
+jade,cactus,880002,SRT x1,70.07,94.34,73.28
+jade,cactus,880003,SRT x1,62.21,85.44,65.31
+porcelain,frog,880000,SRT x1,105.42,111.66,110.78
+porcelain,frog,880001,SRT x1,98.95,103.31,103.98
+porcelain,frog,880002,SRT x1,100.39,109.73,107.25
+porcelain,frog,880003,SRT x1,98.93,103.74,103.49
+porcelain,horse,880000,SRT x1,95.61,100.59,99.1
+porcelain,horse,880001,SRT x1,86.55,90.74,88.18
+porcelain,horse,880002,SRT x1,87.15,91.04,86.01
+porcelain,horse,880003,SRT x1,85.0,90.27,86.33
+porcelain,pirate,880000,SRT x1,106.3,109.41,106.06
+porcelain,pirate,880001,SRT x1,90.28,95.16,92.17
+porcelain,pirate,880002,SRT x1,88.85,92.31,86.44
+porcelain,pirate,880003,SRT x1,90.5,91.21,85.25
+porcelain,windmill,880000,SRT x1,98.68,104.82,101.65
+porcelain,windmill,880001,SRT x1,100.03,108.18,104.34
+porcelain,windmill,880002,SRT x1,91.84,96.51,92.55
+porcelain,windmill,880003,SRT x1,100.12,104.65,102.31
+porcelain,motorcycle,880000,SRT x1,90.15,94.29,92.26
+porcelain,motorcycle,880001,SRT x1,81.05,83.66,80.37
+porcelain,motorcycle,880002,SRT x1,88.54,90.74,89.34
+porcelain,motorcycle,880003,SRT x1,83.42,82.39,76.89
+porcelain,vase,880000,SRT x1,111.01,123.45,127.4
+porcelain,vase,880001,SRT x1,97.33,108.06,112.43
+porcelain,vase,880002,SRT x1,103.41,113.79,121.49
+porcelain,vase,880003,SRT x1,95.39,106.49,113.63
+porcelain,axe,880000,SRT x1,96.1,97.92,96.29
+porcelain,axe,880001,SRT x1,100.43,107.39,104.8
+porcelain,axe,880002,SRT x1,104.64,107.88,106.21
+porcelain,axe,880003,SRT x1,91.9,97.36,95.68
+porcelain,cactus,880000,SRT x1,103.25,111.32,108.81
+porcelain,cactus,880001,SRT x1,94.04,105.61,108.1
+porcelain,cactus,880002,SRT x1,93.32,101.47,100.48
+porcelain,cactus,880003,SRT x1,93.08,103.43,100.25
+amber,frog,880000,SRT x1,132.78,106.94,50.97
+amber,frog,880001,SRT x1,109.31,98.91,49.89
+amber,frog,880002,SRT x1,126.44,96.64,42.53
+amber,frog,880003,SRT x1,115.16,87.69,37.74
+amber,horse,880000,SRT x1,125.74,90.83,45.19
+amber,horse,880001,SRT x1,107.62,73.67,27.59
+amber,horse,880002,SRT x1,111.68,75.83,27.75
+amber,horse,880003,SRT x1,105.71,70.03,25.03
+amber,pirate,880000,SRT x1,110.56,86.82,41.66
+amber,pirate,880001,SRT x1,97.54,78.41,47.23
+amber,pirate,880002,SRT x1,96.39,70.62,28.74
+amber,pirate,880003,SRT x1,89.8,69.57,39.19
+amber,windmill,880000,SRT x1,115.99,94.22,61.24
+amber,windmill,880001,SRT x1,118.36,92.46,49.22
+amber,windmill,880002,SRT x1,97.89,75.22,36.03
+amber,windmill,880003,SRT x1,112.67,85.0,38.43
+amber,motorcycle,880000,SRT x1,85.26,66.69,40.87
+amber,motorcycle,880001,SRT x1,80.06,63.73,39.65
+amber,motorcycle,880002,SRT x1,81.48,64.14,39.06
+amber,motorcycle,880003,SRT x1,82.71,63.01,33.16
+amber,vase,880000,SRT x1,140.66,106.3,46.68
+amber,vase,880001,SRT x1,124.82,89.09,33.11
+amber,vase,880002,SRT x1,125.91,102.01,49.8
+amber,vase,880003,SRT x1,111.65,73.03,19.12
+amber,axe,880000,SRT x1,135.23,98.18,31.66
+amber,axe,880001,SRT x1,132.03,100.32,43.68
+amber,axe,880002,SRT x1,126.87,93.71,31.13
+amber,axe,880003,SRT x1,122.3,88.36,36.42
+amber,cactus,880000,SRT x1,120.24,97.88,43.94
+amber,cactus,880001,SRT x1,112.6,89.11,37.42
+amber,cactus,880002,SRT x1,111.31,86.54,31.5
+amber,cactus,880003,SRT x1,103.65,86.21,34.07
+marble,frog,880000,SRT x1,126.33,123.58,110.79
+marble,frog,880001,SRT x1,121.33,122.12,108.72
+marble,frog,880002,SRT x1,123.07,121.22,107.26
+marble,frog,880003,SRT x1,115.52,112.6,101.56
+marble,horse,880000,SRT x1,136.9,139.36,129.5
+marble,horse,880001,SRT x1,112.15,114.02,105.81
+marble,horse,880002,SRT x1,106.48,106.77,98.17
+marble,horse,880003,SRT x1,114.54,115.85,107.0
+marble,pirate,880000,SRT x1,125.47,127.77,119.74
+marble,pirate,880001,SRT x1,110.55,107.76,99.43
+marble,pirate,880002,SRT x1,113.0,108.69,98.06
+marble,pirate,880003,SRT x1,90.26,89.07,78.9
+marble,windmill,880000,SRT x1,141.87,142.0,134.18
+marble,windmill,880001,SRT x1,124.19,126.09,117.3
+marble,windmill,880002,SRT x1,111.86,115.65,102.82
+marble,windmill,880003,SRT x1,113.03,114.26,105.05
+marble,motorcycle,880000,SRT x1,99.98,100.06,91.89
+marble,motorcycle,880001,SRT x1,92.11,90.9,82.36
+marble,motorcycle,880002,SRT x1,89.68,90.97,84.84
+marble,motorcycle,880003,SRT x1,84.15,83.28,76.66
+marble,vase,880000,SRT x1,142.19,146.24,137.64
+marble,vase,880001,SRT x1,132.94,136.47,128.93
+marble,vase,880002,SRT x1,137.64,142.23,134.86
+marble,vase,880003,SRT x1,137.14,141.51,134.57
+marble,axe,880000,SRT x1,128.21,130.59,123.69
+marble,axe,880001,SRT x1,122.62,125.59,119.54
+marble,axe,880002,SRT x1,115.92,119.21,109.48
+marble,axe,880003,SRT x1,127.92,131.17,124.75
+marble,cactus,880000,SRT x1,124.62,131.93,119.23
+marble,cactus,880001,SRT x1,127.71,138.25,122.46
+marble,cactus,880002,SRT x1,114.33,121.57,105.45
+marble,cactus,880003,SRT x1,109.8,118.04,105.12
+origami,frog,880000,SRT x1,143.15,156.47,124.86
+origami,frog,880001,SRT x1,118.77,140.73,112.44
+origami,frog,880002,SRT x1,125.34,136.69,105.79
+origami,frog,880003,SRT x1,98.05,111.88,94.31
+origami,horse,880000,SRT x1,147.58,137.61,120.3
+origami,horse,880001,SRT x1,122.88,120.79,108.55
+origami,horse,880002,SRT x1,117.99,102.95,90.88
+origami,horse,880003,SRT x1,105.31,86.41,87.64
+origami,pirate,880000,SRT x1,156.22,150.16,129.23
+origami,pirate,880001,SRT x1,109.98,115.2,112.68
+origami,pirate,880002,SRT x1,133.71,123.75,106.18
+origami,pirate,880003,SRT x1,63.2,59.08,59.61
+origami,windmill,880000,SRT x1,136.69,135.58,119.27
+origami,windmill,880001,SRT x1,121.63,130.21,117.03
+origami,windmill,880002,SRT x1,126.67,125.08,103.21
+origami,windmill,880003,SRT x1,107.28,97.65,89.54
+origami,motorcycle,880000,SRT x1,138.35,136.74,123.25
+origami,motorcycle,880001,SRT x1,98.88,103.31,99.4
+origami,motorcycle,880002,SRT x1,112.6,114.28,99.56
+origami,motorcycle,880003,SRT x1,88.71,73.55,84.67
+origami,vase,880000,SRT x1,148.78,153.01,137.05
+origami,vase,880001,SRT x1,118.17,137.47,127.39
+origami,vase,880002,SRT x1,139.6,133.86,113.2
+origami,vase,880003,SRT x1,67.06,65.36,73.45
+origami,axe,880000,SRT x1,141.2,131.3,115.63
+origami,axe,880001,SRT x1,111.87,114.31,103.47
+origami,axe,880002,SRT x1,141.32,121.14,106.47
+origami,axe,880003,SRT x1,84.88,58.8,69.76
+origami,cactus,880000,SRT x1,125.31,132.69,106.26
+origami,cactus,880001,SRT x1,104.55,121.72,100.03
+origami,cactus,880002,SRT x1,120.31,120.37,93.33
+origami,cactus,880003,SRT x1,102.17,93.31,78.58
+lava,frog,880000,SRT x1,107.74,76.76,48.98
+lava,frog,880001,SRT x1,109.8,75.09,55.96
+lava,frog,880002,SRT x1,111.33,59.16,44.06
+lava,frog,880003,SRT x1,92.82,50.38,41.27
+lava,horse,880000,SRT x1,85.98,50.41,45.62
+lava,horse,880001,SRT x1,83.69,43.44,41.9
+lava,horse,880002,SRT x1,92.2,47.68,39.21
+lava,horse,880003,SRT x1,96.53,45.37,41.02
+lava,pirate,880000,SRT x1,102.86,81.71,64.99
+lava,pirate,880001,SRT x1,81.22,54.24,54.85
+lava,pirate,880002,SRT x1,81.86,50.45,38.57
+lava,pirate,880003,SRT x1,76.85,49.71,40.84
+lava,windmill,880000,SRT x1,104.12,66.23,52.27
+lava,windmill,880001,SRT x1,83.78,62.38,55.22
+lava,windmill,880002,SRT x1,94.14,74.94,58.1
+lava,windmill,880003,SRT x1,77.03,55.19,52.98
+lava,motorcycle,880000,SRT x1,87.08,61.07,52.83
+lava,motorcycle,880001,SRT x1,75.78,52.03,52.84
+lava,motorcycle,880002,SRT x1,80.91,55.29,50.93
+lava,motorcycle,880003,SRT x1,74.26,51.39,49.65
+lava,vase,880000,SRT x1,125.44,74.19,53.42
+lava,vase,880001,SRT x1,86.47,55.44,48.8
+lava,vase,880002,SRT x1,101.16,52.95,40.42
+lava,vase,880003,SRT x1,86.98,50.18,44.93
+lava,axe,880000,SRT x1,91.28,58.54,50.02
+lava,axe,880001,SRT x1,97.65,54.73,40.06
+lava,axe,880002,SRT x1,98.18,52.06,35.87
+lava,axe,880003,SRT x1,90.99,53.72,41.71
+lava,cactus,880000,SRT x1,110.71,80.12,50.14
+lava,cactus,880001,SRT x1,95.81,61.67,50.83
+lava,cactus,880002,SRT x1,95.02,65.35,44.25
+lava,cactus,880003,SRT x1,86.99,62.28,54.38
+steampunk,frog,880000,SRT x1,103.09,94.31,58.33
+steampunk,frog,880001,SRT x1,88.05,80.35,50.72
+steampunk,frog,880002,SRT x1,97.99,90.34,61.71
+steampunk,frog,880003,SRT x1,92.68,88.23,59.46
+steampunk,horse,880000,SRT x1,97.3,85.25,65.71
+steampunk,horse,880001,SRT x1,74.71,59.26,40.64
+steampunk,horse,880002,SRT x1,75.24,60.88,43.6
+steampunk,horse,880003,SRT x1,81.78,59.56,37.8
+steampunk,pirate,880000,SRT x1,87.91,72.05,54.72
+steampunk,pirate,880001,SRT x1,82.0,71.24,55.54
+steampunk,pirate,880002,SRT x1,84.66,71.64,51.88
+steampunk,pirate,880003,SRT x1,81.58,68.16,50.82
+steampunk,windmill,880000,SRT x1,89.0,70.1,48.52
+steampunk,windmill,880001,SRT x1,90.63,77.4,56.35
+steampunk,windmill,880002,SRT x1,83.8,68.78,49.92
+steampunk,windmill,880003,SRT x1,85.01,73.73,57.7
+steampunk,motorcycle,880000,SRT x1,90.75,84.49,68.33
+steampunk,motorcycle,880001,SRT x1,80.38,71.52,51.84
+steampunk,motorcycle,880002,SRT x1,77.69,72.82,56.25
+steampunk,motorcycle,880003,SRT x1,76.47,67.63,49.55
+steampunk,vase,880000,SRT x1,129.76,121.45,88.6
+steampunk,vase,880001,SRT x1,87.95,82.81,56.99
+steampunk,vase,880002,SRT x1,84.68,80.54,50.68
+steampunk,vase,880003,SRT x1,71.16,61.72,41.63
+steampunk,axe,880000,SRT x1,107.48,100.54,74.22
+steampunk,axe,880001,SRT x1,77.97,75.75,55.17
+steampunk,axe,880002,SRT x1,98.16,93.47,69.01
+steampunk,axe,880003,SRT x1,86.87,82.33,60.89
+steampunk,cactus,880000,SRT x1,93.78,92.77,61.75
+steampunk,cactus,880001,SRT x1,78.54,77.01,45.55
+steampunk,cactus,880002,SRT x1,83.94,85.25,50.2
+steampunk,cactus,880003,SRT x1,77.53,77.15,46.53
+chalk,frog,880000,SRT x1,124.77,132.48,115.96
+chalk,frog,880001,SRT x1,113.13,120.01,108.05
+chalk,frog,880002,SRT x1,118.76,126.08,109.87
+chalk,frog,880003,SRT x1,116.97,121.42,99.35
+chalk,horse,880000,SRT x1,119.27,129.06,122.39
+chalk,horse,880001,SRT x1,83.89,97.02,95.02
+chalk,horse,880002,SRT x1,100.55,110.41,102.26
+chalk,horse,880003,SRT x1,92.82,104.49,97.93
+chalk,pirate,880000,SRT x1,136.38,128.58,118.58
+chalk,pirate,880001,SRT x1,98.61,89.35,89.45
+chalk,pirate,880002,SRT x1,100.39,103.51,94.23
+chalk,pirate,880003,SRT x1,94.45,89.71,84.85
+chalk,windmill,880000,SRT x1,138.99,136.49,124.14
+chalk,windmill,880001,SRT x1,91.17,105.61,106.31
+chalk,windmill,880002,SRT x1,86.88,99.03,97.62
+chalk,windmill,880003,SRT x1,85.4,95.6,96.36
+chalk,motorcycle,880000,SRT x1,93.51,99.85,98.4
+chalk,motorcycle,880001,SRT x1,78.39,81.2,83.45
+chalk,motorcycle,880002,SRT x1,85.07,88.15,89.96
+chalk,motorcycle,880003,SRT x1,77.86,79.15,76.55
+chalk,vase,880000,SRT x1,128.48,143.25,139.12
+chalk,vase,880001,SRT x1,96.33,121.13,133.37
+chalk,vase,880002,SRT x1,111.46,138.39,133.6
+chalk,vase,880003,SRT x1,86.91,108.82,107.37
+chalk,axe,880000,SRT x1,115.75,120.25,111.59
+chalk,axe,880001,SRT x1,105.31,121.58,115.3
+chalk,axe,880002,SRT x1,107.7,108.94,100.63
+chalk,axe,880003,SRT x1,84.64,101.52,94.19
+chalk,cactus,880000,SRT x1,144.02,144.83,124.04
+chalk,cactus,880001,SRT x1,96.34,112.35,96.66
+chalk,cactus,880002,SRT x1,105.28,114.67,95.53
+chalk,cactus,880003,SRT x1,100.27,105.82,88.95
+neon,frog,880000,SRT x1,167.7,148.72,100.15
+neon,frog,880001,SRT x1,129.61,111.2,86.25
+neon,frog,880002,SRT x1,131.18,144.32,29.96
+neon,frog,880003,SRT x1,130.37,88.82,69.47
+neon,horse,880000,SRT x1,161.43,176.3,92.43
+neon,horse,880001,SRT x1,163.67,144.04,131.11
+neon,horse,880002,SRT x1,165.04,149.09,112.62
+neon,horse,880003,SRT x1,167.55,133.23,131.6
+neon,pirate,880000,SRT x1,168.14,119.04,44.72
+neon,pirate,880001,SRT x1,148.57,108.47,54.5
+neon,pirate,880002,SRT x1,156.2,116.7,20.15
+neon,pirate,880003,SRT x1,128.23,79.16,23.0
+neon,windmill,880000,SRT x1,179.08,171.44,122.03
+neon,windmill,880001,SRT x1,106.17,130.06,53.71
+neon,windmill,880002,SRT x1,153.15,117.81,37.61
+neon,windmill,880003,SRT x1,81.37,56.26,29.53
+neon,motorcycle,880000,SRT x1,133.64,109.71,58.78
+neon,motorcycle,880001,SRT x1,66.14,101.13,72.66
+neon,motorcycle,880002,SRT x1,109.4,111.85,61.18
+neon,motorcycle,880003,SRT x1,99.78,86.96,42.64
+neon,vase,880000,SRT x1,166.73,162.14,144.16
+neon,vase,880001,SRT x1,142.1,143.76,129.88
+neon,vase,880002,SRT x1,177.2,161.17,66.42
+neon,vase,880003,SRT x1,94.64,68.61,52.01
+neon,axe,880000,SRT x1,178.52,173.6,69.75
+neon,axe,880001,SRT x1,161.61,133.15,150.88
+neon,axe,880002,SRT x1,126.14,171.49,43.54
+neon,axe,880003,SRT x1,117.06,107.26,93.19
+neon,cactus,880000,SRT x1,175.93,145.41,121.83
+neon,cactus,880001,SRT x1,169.05,138.98,150.88
+neon,cactus,880002,SRT x1,148.98,153.76,53.7
+neon,cactus,880003,SRT x1,53.9,113.11,94.9
+jade,frog,880000,SRT x2,83.57,106.88,83.52
+jade,frog,880001,SRT x2,72.68,98.92,78.64
+jade,frog,880002,SRT x2,74.78,102.8,81.77
+jade,frog,880003,SRT x2,72.42,98.62,78.44
+jade,horse,880000,SRT x2,79.37,107.49,89.13
+jade,horse,880001,SRT x2,61.04,91.55,75.22
+jade,horse,880002,SRT x2,67.35,96.02,80.2
+jade,horse,880003,SRT x2,63.32,88.06,70.56
+jade,pirate,880000,SRT x2,74.51,93.98,77.91
+jade,pirate,880001,SRT x2,71.61,89.18,67.6
+jade,pirate,880002,SRT x2,74.96,97.24,74.86
+jade,pirate,880003,SRT x2,66.72,86.27,67.95
+jade,windmill,880000,SRT x2,76.22,91.12,81.89
+jade,windmill,880001,SRT x2,69.19,91.74,80.92
+jade,windmill,880002,SRT x2,69.94,91.48,79.78
+jade,windmill,880003,SRT x2,69.84,93.77,81.64
+jade,motorcycle,880000,SRT x2,75.13,90.82,76.17
+jade,motorcycle,880001,SRT x2,62.52,80.64,67.37
+jade,motorcycle,880002,SRT x2,69.9,85.31,66.89
+jade,motorcycle,880003,SRT x2,64.74,77.71,62.79
+jade,vase,880000,SRT x2,88.12,118.29,105.83
+jade,vase,880001,SRT x2,63.88,89.94,81.26
+jade,vase,880002,SRT x2,75.93,102.66,87.95
+jade,vase,880003,SRT x2,56.09,84.0,75.15
+jade,axe,880000,SRT x2,75.75,99.73,83.62
+jade,axe,880001,SRT x2,91.74,106.0,90.9
+jade,axe,880002,SRT x2,79.27,104.22,87.94
+jade,axe,880003,SRT x2,75.98,97.46,80.27
+jade,cactus,880000,SRT x2,78.7,100.18,80.81
+jade,cactus,880001,SRT x2,70.97,94.77,79.22
+jade,cactus,880002,SRT x2,72.44,94.32,75.26
+jade,cactus,880003,SRT x2,64.9,86.95,69.76
+porcelain,frog,880000,SRT x2,104.74,112.1,107.57
+porcelain,frog,880001,SRT x2,105.46,113.14,106.71
+porcelain,frog,880002,SRT x2,103.54,112.44,104.02
+porcelain,frog,880003,SRT x2,102.43,110.97,104.18
+porcelain,horse,880000,SRT x2,100.08,106.85,101.43
+porcelain,horse,880001,SRT x2,86.73,92.92,85.96
+porcelain,horse,880002,SRT x2,93.77,98.27,92.08
+porcelain,horse,880003,SRT x2,89.84,96.01,89.09
+porcelain,pirate,880000,SRT x2,105.2,109.23,102.38
+porcelain,pirate,880001,SRT x2,93.15,98.16,91.04
+porcelain,pirate,880002,SRT x2,92.33,93.25,88.49
+porcelain,pirate,880003,SRT x2,95.36,97.77,90.3
+porcelain,windmill,880000,SRT x2,97.25,103.66,98.02
+porcelain,windmill,880001,SRT x2,97.54,104.97,96.08
+porcelain,windmill,880002,SRT x2,94.39,99.72,91.83
+porcelain,windmill,880003,SRT x2,104.34,110.28,105.06
+porcelain,motorcycle,880000,SRT x2,98.04,100.58,95.84
+porcelain,motorcycle,880001,SRT x2,88.77,91.63,86.59
+porcelain,motorcycle,880002,SRT x2,95.07,98.84,94.19
+porcelain,motorcycle,880003,SRT x2,93.42,95.29,89.2
+porcelain,vase,880000,SRT x2,102.77,118.5,118.83
+porcelain,vase,880001,SRT x2,97.86,111.58,108.64
+porcelain,vase,880002,SRT x2,101.17,114.11,115.75
+porcelain,vase,880003,SRT x2,97.53,109.08,107.04
+porcelain,axe,880000,SRT x2,99.94,101.39,94.29
+porcelain,axe,880001,SRT x2,105.75,108.92,98.44
+porcelain,axe,880002,SRT x2,106.72,106.89,98.92
+porcelain,axe,880003,SRT x2,105.58,105.56,97.26
+porcelain,cactus,880000,SRT x2,102.19,109.5,103.26
+porcelain,cactus,880001,SRT x2,94.49,105.35,102.08
+porcelain,cactus,880002,SRT x2,98.63,107.86,101.65
+porcelain,cactus,880003,SRT x2,99.88,109.49,102.82
+amber,frog,880000,SRT x2,115.14,102.51,54.5
+amber,frog,880001,SRT x2,116.96,109.51,54.06
+amber,frog,880002,SRT x2,125.58,103.08,40.58
+amber,frog,880003,SRT x2,116.26,98.68,45.06
+amber,horse,880000,SRT x2,115.61,92.08,39.53
+amber,horse,880001,SRT x2,103.17,83.02,33.28
+amber,horse,880002,SRT x2,110.03,81.21,28.06
+amber,horse,880003,SRT x2,105.4,76.35,23.62
+amber,pirate,880000,SRT x2,108.11,98.83,56.54
+amber,pirate,880001,SRT x2,96.39,91.98,51.52
+amber,pirate,880002,SRT x2,100.22,94.04,43.06
+amber,pirate,880003,SRT x2,89.81,83.29,39.7
+amber,windmill,880000,SRT x2,115.68,98.32,60.9
+amber,windmill,880001,SRT x2,108.14,100.81,59.15
+amber,windmill,880002,SRT x2,98.55,79.39,33.9
+amber,windmill,880003,SRT x2,115.22,91.93,41.66
+amber,motorcycle,880000,SRT x2,89.59,70.64,37.5
+amber,motorcycle,880001,SRT x2,85.62,69.8,39.51
+amber,motorcycle,880002,SRT x2,88.16,70.73,37.35
+amber,motorcycle,880003,SRT x2,82.54,65.56,34.07
+amber,vase,880000,SRT x2,129.42,104.97,40.65
+amber,vase,880001,SRT x2,117.2,94.7,33.44
+amber,vase,880002,SRT x2,114.55,92.51,31.34
+amber,vase,880003,SRT x2,112.69,80.91,16.29
+amber,axe,880000,SRT x2,130.05,100.47,30.1
+amber,axe,880001,SRT x2,131.17,110.5,48.02
+amber,axe,880002,SRT x2,122.64,99.22,29.55
+amber,axe,880003,SRT x2,124.67,97.36,37.43
+amber,cactus,880000,SRT x2,114.06,105.5,45.44
+amber,cactus,880001,SRT x2,111.25,110.83,50.59
+amber,cactus,880002,SRT x2,117.4,94.83,34.71
+amber,cactus,880003,SRT x2,90.02,89.41,39.28
+marble,frog,880000,SRT x2,132.69,138.89,123.13
+marble,frog,880001,SRT x2,122.08,131.42,116.12
+marble,frog,880002,SRT x2,113.85,121.7,107.61
+marble,frog,880003,SRT x2,123.24,134.56,122.56
+marble,horse,880000,SRT x2,132.76,141.59,130.82
+marble,horse,880001,SRT x2,104.51,117.27,109.94
+marble,horse,880002,SRT x2,105.65,113.17,103.1
+marble,horse,880003,SRT x2,108.15,120.09,108.35
+marble,pirate,880000,SRT x2,137.13,142.25,131.48
+marble,pirate,880001,SRT x2,125.71,132.65,124.26
+marble,pirate,880002,SRT x2,114.93,123.23,111.04
+marble,pirate,880003,SRT x2,109.1,115.93,103.97
+marble,windmill,880000,SRT x2,134.03,141.05,129.83
+marble,windmill,880001,SRT x2,129.76,136.88,126.83
+marble,windmill,880002,SRT x2,124.65,132.07,121.69
+marble,windmill,880003,SRT x2,131.82,139.42,129.36
+marble,motorcycle,880000,SRT x2,107.42,113.61,103.34
+marble,motorcycle,880001,SRT x2,99.18,102.85,92.4
+marble,motorcycle,880002,SRT x2,98.44,104.09,94.35
+marble,motorcycle,880003,SRT x2,96.25,98.25,88.3
+marble,vase,880000,SRT x2,127.6,140.43,134.35
+marble,vase,880001,SRT x2,124.74,136.89,130.32
+marble,vase,880002,SRT x2,128.59,140.47,134.26
+marble,vase,880003,SRT x2,129.95,142.51,136.89
+marble,axe,880000,SRT x2,125.52,131.11,121.86
+marble,axe,880001,SRT x2,124.39,129.68,119.74
+marble,axe,880002,SRT x2,117.0,122.5,112.19
+marble,axe,880003,SRT x2,125.78,132.65,123.23
+marble,cactus,880000,SRT x2,116.27,131.18,117.11
+marble,cactus,880001,SRT x2,113.12,133.45,117.32
+marble,cactus,880002,SRT x2,114.11,127.25,111.02
+marble,cactus,880003,SRT x2,127.94,142.61,127.1
+origami,frog,880000,SRT x2,140.46,154.27,129.27
+origami,frog,880001,SRT x2,134.05,141.39,119.95
+origami,frog,880002,SRT x2,122.46,140.95,111.16
+origami,frog,880003,SRT x2,109.33,98.71,84.85
+origami,horse,880000,SRT x2,147.43,124.5,104.82
+origami,horse,880001,SRT x2,134.21,108.7,102.18
+origami,horse,880002,SRT x2,124.3,126.99,104.71
+origami,horse,880003,SRT x2,99.52,82.94,74.28
+origami,pirate,880000,SRT x2,134.01,126.12,114.83
+origami,pirate,880001,SRT x2,123.11,97.03,101.21
+origami,pirate,880002,SRT x2,124.87,108.76,98.74
+origami,pirate,880003,SRT x2,82.31,65.24,65.13
+origami,windmill,880000,SRT x2,127.77,139.13,122.33
+origami,windmill,880001,SRT x2,119.55,130.85,116.34
+origami,windmill,880002,SRT x2,120.69,131.6,110.05
+origami,windmill,880003,SRT x2,90.97,80.61,87.8
+origami,motorcycle,880000,SRT x2,134.4,143.61,122.32
+origami,motorcycle,880001,SRT x2,110.54,101.09,94.88
+origami,motorcycle,880002,SRT x2,109.39,120.48,101.73
+origami,motorcycle,880003,SRT x2,99.3,82.44,87.83
+origami,vase,880000,SRT x2,135.28,152.05,133.88
+origami,vase,880001,SRT x2,123.16,131.56,118.57
+origami,vase,880002,SRT x2,126.24,133.11,113.09
+origami,vase,880003,SRT x2,86.0,73.58,70.38
+origami,axe,880000,SRT x2,144.91,130.97,119.63
+origami,axe,880001,SRT x2,120.06,108.73,101.41
+origami,axe,880002,SRT x2,124.13,125.21,108.81
+origami,axe,880003,SRT x2,83.84,72.91,68.22
+origami,cactus,880000,SRT x2,136.5,138.58,119.47
+origami,cactus,880001,SRT x2,110.43,122.18,105.93
+origami,cactus,880002,SRT x2,107.59,124.78,103.05
+origami,cactus,880003,SRT x2,93.11,88.14,78.8
+lava,frog,880000,SRT x2,85.08,68.25,85.33
+lava,frog,880001,SRT x2,95.18,80.7,64.93
+lava,frog,880002,SRT x2,103.26,62.63,60.64
+lava,frog,880003,SRT x2,82.36,66.55,58.35
+lava,horse,880000,SRT x2,69.58,62.48,79.81
+lava,horse,880001,SRT x2,69.26,53.11,63.32
+lava,horse,880002,SRT x2,73.98,56.33,62.19
+lava,horse,880003,SRT x2,83.96,53.38,62.97
+lava,pirate,880000,SRT x2,102.26,93.65,75.26
+lava,pirate,880001,SRT x2,86.59,93.7,88.01
+lava,pirate,880002,SRT x2,91.09,72.47,59.64
+lava,pirate,880003,SRT x2,75.23,63.67,58.64
+lava,windmill,880000,SRT x2,97.92,86.05,72.38
+lava,windmill,880001,SRT x2,91.56,85.54,67.22
+lava,windmill,880002,SRT x2,97.23,81.52,68.49
+lava,windmill,880003,SRT x2,81.91,68.93,65.99
+lava,motorcycle,880000,SRT x2,81.69,67.88,63.77
+lava,motorcycle,880001,SRT x2,69.22,54.55,63.83
+lava,motorcycle,880002,SRT x2,85.35,69.4,60.71
+lava,motorcycle,880003,SRT x2,75.46,63.77,70.07
+lava,vase,880000,SRT x2,92.66,74.93,69.34
+lava,vase,880001,SRT x2,94.44,63.36,58.91
+lava,vase,880002,SRT x2,92.44,59.12,54.64
+lava,vase,880003,SRT x2,90.97,59.16,56.02
+lava,axe,880000,SRT x2,87.99,68.74,70.7
+lava,axe,880001,SRT x2,85.27,71.96,58.96
+lava,axe,880002,SRT x2,95.57,60.09,52.25
+lava,axe,880003,SRT x2,91.75,63.59,56.43
+lava,cactus,880000,SRT x2,101.92,83.08,63.37
+lava,cactus,880001,SRT x2,88.09,74.27,62.96
+lava,cactus,880002,SRT x2,91.93,65.87,59.03
+lava,cactus,880003,SRT x2,92.23,80.99,72.16
+steampunk,frog,880000,SRT x2,112.58,114.68,80.46
+steampunk,frog,880001,SRT x2,97.63,95.81,67.18
+steampunk,frog,880002,SRT x2,96.81,95.65,63.87
+steampunk,frog,880003,SRT x2,96.98,90.11,64.99
+steampunk,horse,880000,SRT x2,112.4,103.43,76.87
+steampunk,horse,880001,SRT x2,82.47,73.76,50.83
+steampunk,horse,880002,SRT x2,80.94,75.63,54.96
+steampunk,horse,880003,SRT x2,81.77,68.31,47.3
+steampunk,pirate,880000,SRT x2,100.57,98.43,76.79
+steampunk,pirate,880001,SRT x2,83.51,78.65,60.33
+steampunk,pirate,880002,SRT x2,87.09,81.57,60.62
+steampunk,pirate,880003,SRT x2,82.93,79.82,56.3
+steampunk,windmill,880000,SRT x2,103.76,91.28,66.93
+steampunk,windmill,880001,SRT x2,91.11,89.2,63.31
+steampunk,windmill,880002,SRT x2,84.65,77.39,58.59
+steampunk,windmill,880003,SRT x2,91.35,83.28,61.53
+steampunk,motorcycle,880000,SRT x2,102.25,100.11,77.9
+steampunk,motorcycle,880001,SRT x2,90.05,87.44,64.31
+steampunk,motorcycle,880002,SRT x2,80.71,79.21,62.31
+steampunk,motorcycle,880003,SRT x2,88.37,86.13,66.92
+steampunk,vase,880000,SRT x2,134.61,135.72,92.94
+steampunk,vase,880001,SRT x2,102.86,103.14,70.27
+steampunk,vase,880002,SRT x2,95.94,91.47,61.92
+steampunk,vase,880003,SRT x2,105.53,102.03,71.09
+steampunk,axe,880000,SRT x2,116.49,123.84,100.13
+steampunk,axe,880001,SRT x2,93.05,90.29,70.69
+steampunk,axe,880002,SRT x2,98.77,100.68,80.68
+steampunk,axe,880003,SRT x2,98.11,104.66,78.86
+steampunk,cactus,880000,SRT x2,107.5,114.4,80.14
+steampunk,cactus,880001,SRT x2,81.76,80.73,50.53
+steampunk,cactus,880002,SRT x2,95.6,100.42,66.32
+steampunk,cactus,880003,SRT x2,80.02,84.76,51.31
+chalk,frog,880000,SRT x2,138.99,142.36,131.74
+chalk,frog,880001,SRT x2,127.39,137.54,134.11
+chalk,frog,880002,SRT x2,113.8,124.25,122.04
+chalk,frog,880003,SRT x2,134.24,139.75,133.54
+chalk,horse,880000,SRT x2,145.29,139.52,130.22
+chalk,horse,880001,SRT x2,98.28,115.49,113.4
+chalk,horse,880002,SRT x2,105.19,118.63,112.64
+chalk,horse,880003,SRT x2,97.01,117.84,112.62
+chalk,pirate,880000,SRT x2,129.63,154.24,144.28
+chalk,pirate,880001,SRT x2,121.19,139.78,138.07
+chalk,pirate,880002,SRT x2,132.11,165.36,151.15
+chalk,pirate,880003,SRT x2,108.13,123.39,123.11
+chalk,windmill,880000,SRT x2,127.33,145.11,137.46
+chalk,windmill,880001,SRT x2,97.36,114.43,115.35
+chalk,windmill,880002,SRT x2,115.66,127.73,120.61
+chalk,windmill,880003,SRT x2,103.01,117.08,119.55
+chalk,motorcycle,880000,SRT x2,125.05,131.13,131.26
+chalk,motorcycle,880001,SRT x2,99.42,108.15,115.78
+chalk,motorcycle,880002,SRT x2,104.8,117.5,123.22
+chalk,motorcycle,880003,SRT x2,90.46,100.34,106.33
+chalk,vase,880000,SRT x2,109.28,134.77,140.27
+chalk,vase,880001,SRT x2,105.97,129.15,138.27
+chalk,vase,880002,SRT x2,116.12,138.62,141.37
+chalk,vase,880003,SRT x2,101.92,126.15,128.13
+chalk,axe,880000,SRT x2,119.45,133.2,128.68
+chalk,axe,880001,SRT x2,114.81,128.39,124.67
+chalk,axe,880002,SRT x2,94.38,117.98,114.0
+chalk,axe,880003,SRT x2,116.71,128.44,121.86
+chalk,cactus,880000,SRT x2,141.78,145.84,133.09
+chalk,cactus,880001,SRT x2,128.99,146.74,147.84
+chalk,cactus,880002,SRT x2,125.89,144.08,135.98
+chalk,cactus,880003,SRT x2,131.77,135.87,134.45
+neon,frog,880000,SRT x2,169.7,94.0,4.98
+neon,frog,880001,SRT x2,138.93,91.64,5.42
+neon,frog,880002,SRT x2,160.2,103.98,0.31
+neon,frog,880003,SRT x2,135.49,99.0,57.25
+neon,horse,880000,SRT x2,159.31,152.07,31.31
+neon,horse,880001,SRT x2,171.92,157.0,106.45
+neon,horse,880002,SRT x2,183.32,150.3,56.09
+neon,horse,880003,SRT x2,150.84,137.45,83.12
+neon,pirate,880000,SRT x2,200.74,104.88,13.99
+neon,pirate,880001,SRT x2,172.23,110.37,11.1
+neon,pirate,880002,SRT x2,204.47,84.98,0.85
+neon,pirate,880003,SRT x2,177.63,83.24,6.0
+neon,windmill,880000,SRT x2,190.94,168.37,101.72
+neon,windmill,880001,SRT x2,164.61,156.7,35.13
+neon,windmill,880002,SRT x2,150.67,124.53,9.67
+neon,windmill,880003,SRT x2,126.88,79.73,23.73
+neon,motorcycle,880000,SRT x2,165.87,129.42,52.19
+neon,motorcycle,880001,SRT x2,116.75,108.0,34.89
+neon,motorcycle,880002,SRT x2,159.3,113.49,33.44
+neon,motorcycle,880003,SRT x2,124.42,86.15,26.47
+neon,vase,880000,SRT x2,163.76,153.24,90.53
+neon,vase,880001,SRT x2,110.26,152.67,56.34
+neon,vase,880002,SRT x2,169.11,138.37,25.13
+neon,vase,880003,SRT x2,98.41,94.63,82.16
+neon,axe,880000,SRT x2,188.26,162.59,146.49
+neon,axe,880001,SRT x2,172.37,154.65,131.1
+neon,axe,880002,SRT x2,165.21,165.4,12.44
+neon,axe,880003,SRT x2,186.84,135.54,85.41
+neon,cactus,880000,SRT x2,189.56,152.64,129.06
+neon,cactus,880001,SRT x2,163.04,148.82,106.19
+neon,cactus,880002,SRT x2,150.42,139.31,27.11
+neon,cactus,880003,SRT x2,121.0,108.66,39.16

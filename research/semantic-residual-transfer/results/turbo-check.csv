@@ -1,0 +1,41 @@
+model,arm,lora,rms_to_real_lora
+turbo,base prompt,spectral,89.5
+turbo,base prompt,stained-glass,42.2
+turbo,base prompt,candy-cane,67.8
+turbo,base prompt,desert-landscape,138.7
+turbo,stronger D x2,spectral,88.0
+turbo,stronger D x2,stained-glass,55.5
+turbo,stronger D x2,candy-cane,71.9
+turbo,stronger D x2,desert-landscape,138.6
+turbo,stronger D x4,spectral,92.5
+turbo,stronger D x4,stained-glass,64.1
+turbo,stronger D x4,candy-cane,76.6
+turbo,stronger D x4,desert-landscape,140.0
+turbo,SRT x1,spectral,77.9
+turbo,SRT x1,stained-glass,38.8
+turbo,SRT x1,candy-cane,57.1
+turbo,SRT x1,desert-landscape,106.0
+turbo,SRT x2,spectral,73.3
+turbo,SRT x2,stained-glass,41.1
+turbo,SRT x2,candy-cane,54.6
+turbo,SRT x2,desert-landscape,54.1
+regular,base prompt,spectral,81.6
+regular,base prompt,stained-glass,55.0
+regular,base prompt,candy-cane,80.6
+regular,base prompt,desert-landscape,149.4
+regular,stronger D x2,spectral,81.8
+regular,stronger D x2,stained-glass,61.3
+regular,stronger D x2,candy-cane,83.1
+regular,stronger D x2,desert-landscape,148.8
+regular,stronger D x4,spectral,89.8
+regular,stronger D x4,stained-glass,66.7
+regular,stronger D x4,candy-cane,84.9
+regular,stronger D x4,desert-landscape,149.9
+regular,SRT x1,spectral,78.3
+regular,SRT x1,stained-glass,50.1
+regular,SRT x1,candy-cane,70.1
+regular,SRT x1,desert-landscape,111.4
+regular,SRT x2,spectral,87.6
+regular,SRT x2,stained-glass,59.8
+regular,SRT x2,candy-cane,80.2
+regular,SRT x2,desert-landscape,74.3

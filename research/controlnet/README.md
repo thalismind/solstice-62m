@@ -4,7 +4,7 @@
 
 Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. Pose is trained but not tested yet.
 
-It isn't in `generate.py`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), all five, pose included.
+It isn't in `generate.py`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose and [inpaint](#inpaint) included.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -151,6 +151,27 @@ python research/controlnet/draw_controlnet.py --control controlnet/edge.safetens
 
 The source is a 32×32 PNG with a transparent background, and the script makes the map from it. Use strength 0.6 for edge and depth, 1.2 for segmentation and scribble, and 1.0 for pose.
 
+## Inpaint
+
+![Seven sprites, the area erased from each, and the same sprites with something new in that area](inpaint.png)
+
+*The source, what the net gets (the erased area in magenta) and the new sprite, on Turbo 20-step at strength 0.6. Prompts and the one seed were fixed before drawing.*
+
+This net gets the sprite with an area erased, and the area. You describe the whole new sprite, and it fills the area.
+
+```sh
+python generate.py --prompt "knight in silver armour, front view" --output knight.png
+python research/controlnet/draw_controlnet.py --control controlnet/inpaint.safetensors --strength 0.6 \
+    --source knight.png --box 0 0 32 13 --prompt "knight in silver armour wearing a golden crown, front view" --out crown.png
+```
+
+- **Map, 5 channels:** the sprite's colours and opacity with the area erased, and the area itself.
+- **Drawing:** the pixels outside the area are put back into the model's estimate at every step, and at the end.
+- **Training:** new areas at every step: one to three neighbouring SAM regions (40%), a box (30%), everything on one side of a line (20%) or the whole canvas (10%). Parts are erased as a box with 1 to 4 pixels of room, so that their old outline doesn't show. A tenth of the captions are empty, not half.
+- **Held-out loss:** 0.1019 before training, 0.0572 and 0.0582 after it in the two trainings. The first is the published file.
+
+`evaluate_inputs.py` is the test against the free method, [DiffEdit's redraw](../diffedit/README.md).
+
 ## Train one on your own sprites
 
 Install as for [training](../../docs/train-your-own.md). Your sprites are a folder of 32×32 PNGs with captions, as for a LoRA.
@@ -178,10 +199,10 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
 ## The code
 
 - [`controlnet.py`](controlnet.py): the net, and how it is joined to the model.
-- [`maps.py`](maps.py): the five kinds of map.
+- [`maps.py`](maps.py): the kinds of map.
 - [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
 - [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
-- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables.
+- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape.
 
 Test: `python -m pytest research/controlnet/test_controlnet.py`
 

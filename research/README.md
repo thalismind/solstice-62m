@@ -32,6 +32,7 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [Bayesian timestep search](bayesian-timestep-search) | Can a Gaussian process beat coordinate search for Turbo 8 at 33 proposals? | On the fitting cases, slightly lower MSE to Regular (0.106991 vs 0.107305), but higher pixel loss (−0.086748 vs −0.150616). No visual verdict. |
 | [BOSS](boss) | Can moving ten Euler steps bring them closer to a 40-step draw? | On frozen Guidance 40, endpoint MSE fell 13.1% versus uniform spacing (16 objects, four seeds). No clear visual winner |
 | [CoFlow feasibility](coflow) | Does choosing steps per prompt beat a fixed budget? | On Guidance 40 the reward chose 10 for every prompt. Splitting 16 sprites between 10 and 20 steps took .881 s vs .690 s at fixed 15 for equal row evaluations. No learned policy |
 | [DiTFastAttn](ditfastattn) | Can self-attention be shared across steps or guidance branches? | Regular Euler 8 took .649 s per 16 sprites, .531 s sharing across steps and .548 s across branches. Both changed drawings. Windows with residual sharing took .664 s |

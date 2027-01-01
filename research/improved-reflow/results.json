@@ -1,0 +1,35 @@
+{
+  "github_base": "e3e38910cae00d0bbe97e7ade341dd86e8cffa99",
+  "trainer_revision": "1db44496f652701ad0966e35137185f753c81f72",
+  "patch_sha256": "24f26d04fdb62373e13db0c48f34b80804875580e477be86ed852a091f7d9959",
+  "environment": {
+    "python": "3.12.13", "torch": "2.16.0+cpu", "numpy": "1.26.4",
+    "pillow": "13.0.0", "safetensors": "0.9.0-rc.1", "pytest": "9.2.0", "threads": 1
+  },
+  "focused_tests": {"passed": 7, "deselected": 16},
+  "distill_file": [
+    {"limit_seconds": 360, "passed": 18, "skipped": 3, "unfinished": 2, "exit": 124},
+    {"limit_seconds": 180, "selection": "release_from_a_train_model_run or onnx_export_of_a_release_teacher", "passed": 1, "skipped": 1, "unfinished": 0, "exit": 0}
+  ],
+  "toy_gate": {
+    "step": 2, "solver": "euler", "reflow_time": "u", "reflow_loss": "huber",
+    "eval_batch": 4, "eval_seed": 1234,
+    "unweighted_velocity_mse": {
+      "holdout_design": {"mean": 0.5167065858840942, "nonempty_bins": [2.482463, 0.471642, 0.058652, 0.060307]},
+      "train": {"mean": 0.4419500231742859, "nonempty_bins": [1.790496, 0.501812, 0.063203, 0.050058]}
+    }
+  },
+  "github_replay": {
+    "wrapper": {"passed": 7, "deselected": 16},
+    "direct": {"passed": 7, "deselected": 16},
+    "gate_matches_final_eval": true,
+    "unweighted_velocity_mse": {
+      "holdout_design": {"mean": 0.5167064070701599, "nonempty_bins": [2.482462, 0.471642, 0.058652, 0.060307]},
+      "train": {"mean": 0.4419499933719635, "nonempty_bins": [1.790496, 0.501812, 0.063203, 0.050058]}
+    },
+    "matching_ema_tensors": 136,
+    "picked_step": 1
+  },
+  "toy_resume": {"interrupted_after": 1, "eval_steps": [0, 1, 2], "matching_ema_tensors": 136},
+  "toy_clean_pick": {"solver": "heun", "reflow_time": "uniform", "reference_steps": 3, "prompts": 2, "seeds": 1, "picked_step": 1}
+}

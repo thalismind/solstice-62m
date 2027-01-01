@@ -1,0 +1,2 @@
+# A blank context line in the verified unified diff is one space.
+improved-reflow.patch text eol=lf whitespace=-blank-at-eol

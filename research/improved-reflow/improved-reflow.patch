@@ -1,0 +1,501 @@
+diff --git a/distill.py b/distill.py
+index 93d6e79..42cba94 100644
+--- a/distill.py
++++ b/distill.py
+@@ -38,6 +38,9 @@ uses the grid t_i = i / N. For t = t_i and d = 1 / N the teacher integrates z_t
+ 
+     v* = (z_t - z'') / d,     loss = weighted MSE |v_S - v*|^2      (the Regular model's outline weights)
+ 
++Alternatively, `round --improved-reflow` learns a whole straight path from noise to a guided teacher's generated
++RGBA endpoint. It uses continuous U-shaped times and pseudo-Huber loss; see docs/fine-tuning.md for ablations.
++
+ --init starts the student from another checkpoint instead of the teacher (a cooldown from a flat run's pick, or
+ the previous student). Two optional terms keep a few-step student clean (used for the 5-step model):
+   --palette-weight L   on the last step (t <= --palette-t-max): L x the squared distance from each of the student's
+@@ -320,7 +323,7 @@ def velocity(world, model, guided, cond, uncond, w):
+     classifier-free guidance on t <= INTERVAL (two forwards), and a self-conditioning Regular model gets the previous
+     evaluation's clean-sprite estimate, as generate.py feeds it."""
+     tok, mask, pool = cond
+-    wv = torch.full((len(tok),), float(w), device=tok.device)
++    wv = w if torch.is_tensor(w) else torch.full((len(tok),), float(w), device=tok.device)
+     sc = [None]
+     selfc = not guided and is_self_cond(model)
+ 
+@@ -549,13 +552,42 @@ def palette_loss(x_s, x_t, sel):
+     return out
+ 
+ 
++def reflow_times(b, device, distribution, g=None):
++    """rfpp/t_dist.py: draw from exp(4t) by inverse CDF, pool with the reflections, shuffle and take b."""
++    t = torch.rand(b, device=device, generator=g)
++    if distribution == "u":
++        t = torch.log1p(t * math.expm1(4)) / 4
++    # Mirror the uniform control too, keeping RNG consumption identical across ablations.
++    indices = torch.randperm(2 * b, device=device, generator=g)[:b]
++    return torch.cat((t, 1 - t))[indices] * (1 - 2e-5) + 1e-5
++
++
++def reflow_huber(squared_error):
++    """rfpp/train.py pseudo-Huber on each sprite's weighted velocity residual, then mean over sprites."""
++    d = squared_error[0].numel()
++    c = 0.00054 * d
++    s = squared_error.flatten(1).sum(1)
++    return (s / (torch.sqrt(s + c * c) + c) / d).mean()  # (sqrt(s + c²) - c) / d without cancellation
++
++
+ class Task:
+     """What a stage trains on: how t is drawn and what the target is."""
+ 
+-    def __init__(self, world, kind, teacher, n=0, solver="euler", sub=2):
++    def __init__(self, world, kind, teacher, n=0, solver="euler", sub=2, *, reflow_steps=0, reflow_time=None):
+         self.world, self.kind, self.teacher, self.n, self.solver, self.sub = world, kind, teacher, n, solver, sub
++        self.reflow_steps, self.reflow_time = reflow_steps, reflow_time
++
++    @torch.no_grad()
++    def reflow_pair(self, noise, t, w, cond):
++        """Full 1 -> 0 teacher solve from this very noise; no decoding, clipping or real sprite pixels."""
++        vel = velocity(self.world, self.teacher, True, cond, None, w)
++        endpoint = integrate(vel, noise, self.reflow_steps, self.solver)
++        tb = t[:, None, None, None]
++        return (1 - tb) * endpoint + tb * noise, noise - endpoint, endpoint
+ 
+     def draw_t(self, b, device, g=None):
++        if self.reflow_steps:
++            return reflow_times(b, device, self.reflow_time, g)
+         if self.kind == "cfg":
+             return torch.rand(b, device=device, generator=g).clamp(1e-4, 1.0)
+         return torch.randint(1, self.n + 1, (b,), device=device, generator=g).float() / self.n
+@@ -580,13 +612,19 @@ def distill_loss(task, student, world, recs, seed=1234, bs=256):
+     for s in range(0, len(recs), bs):
+         part = recs[s:s + bs]
+         ids = world.text.ids(strings[s:s + bs], world.tmpl(part))
+-        cond, uncond = world.text.get(ids), world.text.get(torch.zeros_like(ids))
+-        x0 = world.x0([r["n"] for r in part])
+-        eps = torch.randn(x0.shape, device=dev, generator=g)
++        cond = world.text.get(ids)
++        if task.reflow_steps:
++            eps = torch.randn((len(part), 4, 32, 32), device=dev, generator=g)
++        else:
++            x0 = world.x0([r["n"] for r in part])
++            eps = torch.randn(x0.shape, device=dev, generator=g)
+         t = task.draw_t(len(part), dev, g)
+         w = W_LO + (W_HI - W_LO) * torch.rand(len(part), device=dev, generator=g)
+-        zt = (1 - t[:, None, None, None]) * x0 + t[:, None, None, None] * eps
+-        tgt = task.target(zt, t, w, cond, uncond)
++        if task.reflow_steps:
++            zt, tgt, _ = task.reflow_pair(eps, t, w, cond)
++        else:
++            zt = (1 - t[:, None, None, None]) * x0 + t[:, None, None, None] * eps
++            tgt = task.target(zt, t, w, cond, world.text.get(torch.zeros_like(ids)))
+         with world.autocast():
+             v = student(zt, t, cond[2], cond[0], cond[1], w).float()
+         tot.append(((v - tgt) ** 2).flatten(1).mean(1))
+@@ -645,6 +683,13 @@ def validate_fit(a):
+             die("--student-steps must be positive")
+         if a.target_substeps < 1:
+             die("--target-substeps must be positive")
++        if a.improved_reflow:
++            if a.palette_weight or a.outline_boost:
++                die("--improved-reflow cannot be combined with --palette-weight or --outline-boost")
++            a.reflow_time = a.reflow_time or "u"
++            a.reflow_loss = a.reflow_loss or "huber"
++        elif a.reflow_time or a.reflow_loss:
++            die("--reflow-time and --reflow-loss require --improved-reflow")
+         if a.pick == "clean" and not a.clean_prompts:
+             die("--pick clean needs cleanliness evals: set --clean-prompts (e.g. 384)")
+     if not 0 <= a.p_row + a.p_short + a.p_reorder <= 1:
+@@ -666,10 +711,14 @@ def fit(a):
+     stage = "cfg" if a.cmd == "guidance" else "round"
+     if stage == "cfg" and rec and not a.bench:
+         die("guidance: --teacher is already a guidance-distilled model; give the Regular model")
+-    if stage == "round" and not a.bench:
++    reflow = stage == "round" and a.improved_reflow
++    if stage == "round" and (reflow or not a.bench):
+         if not rec:
+             die("round needs a Guidance or Turbo model as --teacher (run `guidance` on the Regular model first)")
+-        if rec["steps"] not in (0, 2 * a.student_steps) and not a.any_teacher:
++        if reflow:
++            if type(rec["steps"]) is not int or rec["steps"] < 1:
++                die("--improved-reflow needs a teacher with a positive sampling step count")
++        elif rec["steps"] not in (0, 2 * a.student_steps) and not a.any_teacher:
+             die(f"the teacher is a {rec['steps']}-step model; a {a.student_steps}-step student halves a "
+                 f"{2 * a.student_steps}-step one (pass --any-teacher with --target-substeps to distil it anyway)")
+     world, _ = open_world(a, a.teacher)
+@@ -697,7 +746,8 @@ def fit(a):
+         a.accum = auto_accum(a.batch, dev, n_param / 1e6, a.compile)
+         print(f"micro-batch {a.batch // a.accum} ({a.accum} per step of {a.batch})", flush=True)
+     n_steps = a.student_steps if stage == "round" else 0
+-    task = Task(world, stage, torch.compile(teacher) if a.compile else teacher, n_steps, a.target_solver, a.target_substeps)
++    task = Task(world, stage, torch.compile(teacher) if a.compile else teacher, n_steps, a.target_solver, a.target_substeps,
++                reflow_steps=rec["steps"] if reflow else 0, reflow_time=a.reflow_time if reflow else None)
+     out = Path(a.out)
+     parents = list(rec.get("parents", [])) + [lineage(meta, a.teacher)]
+     record = {"stage": stage, "steps": n_steps, "teacher": lineage(meta, a.teacher), "w_range": [W_LO, W_HI],
+@@ -710,11 +760,19 @@ def fit(a):
+         record |= {"init": lineage({}, a.init) if a.init else "", "palette_weight": a.palette_weight,
+                    "palette_t_max": a.palette_t_max, "outline_boost": a.outline_boost, "outline_t_max": a.outline_t_max,
+                    "pick": a.pick}
++    if reflow:
++        del record["target_substeps"]
++        # Eval batches determine the fixed noise, time reflections and guidance draws; replay them in gate and resume.
++        record |= {"reflow_steps": task.reflow_steps, "reflow_time": task.reflow_time, "reflow_loss": a.reflow_loss,
++                   "eval_batch": a.eval_batch}
+     meta_base = {"checkpoint": a.release or meta.get("checkpoint") or meta.get("run")}
+     pl = plan(a, world, n_param)
++    target = f"{a.target_solver} x{a.target_substeps if stage == 'round' else 1}"
++    if reflow:
++        target = f"Improved Reflow {a.target_solver} x{task.reflow_steps} (time={a.reflow_time}, loss={a.reflow_loss})"
+     print(f"{out.name}: {a.cmd} from {Path(a.teacher).name}; student "
+-          f"{'continuous t' if stage == 'cfg' else str(a.student_steps) + ' steps'}; target {a.target_solver} x"
+-          f"{a.target_substeps if stage == 'round' else 1}; {n_param / 1e6:.2f}M params; {len(world.train)} train sprites, "
++          f"{'continuous t' if stage == 'cfg' else str(a.student_steps) + ' steps'}; target {target}; "
++          f"{n_param / 1e6:.2f}M params; {len(world.train)} train sprites, "
+           f"{len(world.held)} held-out; {pl['steps']} steps, {pl['evals']} evals, about {pl['disk_gb']} GB of checkpoints",
+           flush=True)
+ 
+@@ -741,7 +799,9 @@ def fit(a):
+         crecs, n_designs = clean_records(held, a.clean_prompts)
+         cids = world.text.ids([D.prompt(r["row"], r["cell"]) for r in crecs], world.tmpl(crecs))
+         st_steps = a.student_steps if stage == "round" else GUIDANCE_STEPS
+-        ref_spec = a.clean_ref or f"{a.teacher}:{2 * st_steps if stage == 'round' else GUIDANCE_STEPS}"
++        default_ref = (f"{a.teacher}:{task.reflow_steps}:{task.solver}" if reflow else
++                       f"{a.teacher}:{2 * st_steps if stage == 'round' else GUIDANCE_STEPS}")
++        ref_spec = a.clean_ref or default_ref
+         ref_block = Block(world, ref_spec)
+         ref = draw_block(world, ref_block, cids, a.clean_seeds)
+         del ref_block
+@@ -761,7 +821,7 @@ def fit(a):
+     if a.dry_run:
+         print(json.dumps({"dry_run": True, "inputs": "ok", "micro_batch": a.batch // a.accum} | pl), flush=True)
+         if not a.bench:
+-            ref_s = REF_RATE.get(("cfg" if stage == "cfg" else f"round{a.target_substeps}"), None)
++            ref_s = None if reflow else REF_RATE.get("cfg" if stage == "cfg" else f"round{a.target_substeps}")
+             if ref_s:
+                 print(f"time, from the reference rate {ref_s:.2f} s/step ({REF_GPU}, batch 256): about "
+                       f"{a.steps * ref_s * a.batch / 256 / 3600:.1f} h plus evals. Add --bench 20 to time this machine.",
+@@ -778,7 +838,7 @@ def fit(a):
+         if state_path.exists() and not a.restart:
+             st = torch.load(state_path, map_location="cpu", weights_only=False)
+             if st["key"] != key:
+-                diff = sorted(k for k in key if st["key"].get(k) != key[k])
++                diff = sorted(k for k in key.keys() | st["key"].keys() if st["key"].get(k) != key.get(k))
+                 die(f"{out} holds a run with different settings ({', '.join(diff)}): use a new --out, or --restart to "
+                     f"start this one again from step 0")
+             model.load_state_dict(st["model"])
+@@ -865,44 +925,54 @@ def fit(a):
+             else:
+                 pick = torch.multinomial(tr_weight, a.batch, replacement=True, generator=g)
+             sid, flip, _ = TM.draw_captions(caps, pick, g, a.p_row, a.p_short, a.p_empty, tr_flip[pick], a.p_reorder)
+-            flip = flip.to(dev)                                   # a mirrored sprite has its mirrored caption
+-            x0 = world.pack.batch(tr_n[pick].to(dev), flip)
+-            cond, uncond = world.cache.get(sid), world.cache.get(torch.zeros_like(sid))
++            cond = world.cache.get(sid)
+             t = task.draw_t(a.batch, dev)
+             w = W_LO + (W_HI - W_LO) * torch.rand(a.batch, device=dev)
+             tb = t[:, None, None, None]
+-            zt = (1 - tb) * x0 + tb * torch.randn_like(x0)
+-            cw = D.channel_weights(x0)
++            if reflow:
++                # Draw once for the whole batch, including when retrying a step in smaller chunks.
++                noise = torch.randn((a.batch, 4, 32, 32), device=dev)
++            else:
++                x0 = world.pack.batch(tr_n[pick].to(dev), flip.to(dev))
++                uncond = world.cache.get(torch.zeros_like(sid))
++                zt = (1 - tb) * x0 + tb * torch.randn_like(x0)
++                cw = D.channel_weights(x0)
+             while True:                                           # an out-of-memory step is retried in smaller micro-batches
+                 try:
+                     opt_m.zero_grad(set_to_none=True)
+                     opt_a.zero_grad(set_to_none=True)
+                     loss, pal_log = 0.0, 0.0
+                     for p in torch.arange(a.batch, device=dev).chunk(a.accum):       # teacher and student per micro-batch
+-                        tgt = task.target(zt[p], t[p], w[p], [c[p] for c in cond], [c[p] for c in uncond])
++                        cp = [c[p] for c in cond]
++                        if reflow:
++                            zp, tgt, endpoint = task.reflow_pair(noise[p], t[p], w[p], cp)
++                            cwp = D.channel_weights(endpoint)
++                        else:
++                            zp, cwp = zt[p], cw[p]
++                            tgt = task.target(zp, t[p], w[p], cp, [c[p] for c in uncond])
+                         with world.autocast():
+-                            v = fwd(zt[p], t[p], cond[2][p], cond[0][p], cond[1][p], w[p])
+-                        v, cwp = v.float(), cw[p]
++                            v = fwd(zp, t[p], cp[2], cp[0], cp[1], w[p]).float()
+                         if stage == "round" and (a.outline_boost or a.palette_weight):
+-                            x_t = zt[p] - tb[p] * tgt             # the teacher's x0 for this step (the image at the last step)
++                            x_t = zp - tb[p] * tgt                # the teacher's x0 for this step (the image at the last step)
+                             if a.outline_boost:
+                                 on = (t[p] <= a.outline_t_max + 1e-6).float()[:, None, None, None]
+                                 cwp = cwp + a.outline_boost * on * outline_px((x_t[:, 3:4] > 0).float()) * rgb_only
+-                        l = (cwp * (v - tgt) ** 2).mean()
++                        squared = cwp * (v - tgt) ** 2
++                        micro_loss = reflow_huber(squared) if reflow and a.reflow_loss == "huber" else squared.mean()
+                         if stage == "round" and a.palette_weight:
+                             sel = t[p] <= a.palette_t_max + 1e-6
+-                            pal = palette_loss(zt[p] - tb[p] * v, x_t, sel) / t[p] ** 2      # velocity units, as the main loss
++                            pal = palette_loss(zp - tb[p] * v, x_t, sel) / t[p] ** 2         # velocity units, as the main loss
+                             pal = a.palette_weight * pal.sum() / v.numel()
+-                            l, pal_log = l + pal, pal_log + pal.detach() / a.accum
+-                        l = l / a.accum
+-                        l.backward()
+-                        loss = loss + l.detach()
++                            micro_loss, pal_log = micro_loss + pal, pal_log + pal.detach() / a.accum
++                        micro_loss = micro_loss / a.accum
++                        micro_loss.backward()
++                        loss = loss + micro_loss.detach()
+                     break
+                 except OOM:
+                     if a.accum >= a.batch or a.batch % (a.accum * 2):
+                         die(f"out of GPU memory at micro-batch {a.batch // a.accum}; lower --batch or free the GPU")
+                     a.accum *= 2
+-                    tgt = v = l = loss = None
++                    tgt = v = squared = micro_loss = loss = None
+                     torch.cuda.empty_cache()
+                     print(f"out of GPU memory: retrying the step with micro-batch {a.batch // a.accum}", flush=True)
+             if not math.isfinite(float(loss)):
+@@ -1195,13 +1265,15 @@ def gate(a):
+     if stu.rec and world.held:      # the student's own training objective against this teacher
+         rec = stu.rec
+         task = Task(world, rec["stage"], tea.model, rec["steps"] if rec["stage"] == "round" else 0,
+-                    rec.get("target_solver", "euler"), rec.get("target_substeps", 2))
++                    rec.get("target_solver", "euler"), rec.get("target_substeps", 2),
++                    reflow_steps=rec.get("reflow_steps", 0), reflow_time=rec.get("reflow_time"))
+         if rec["stage"] == "round" and not tea.guided:
+             res["distill_loss"] = None      # a round's target needs a guided teacher
+         else:
+-            res["distill_loss"] = {"holdout_design": distill_loss(task, stu.model, world, world.held),
+-                                   "train": distill_loss(task, stu.model, world, world.seen),
+-                                   "teacher_as_student_holdout": distill_loss(task, tea.model, world, world.held)
++            bs = rec.get("eval_batch", 256) if task.reflow_steps else 256
++            res["distill_loss"] = {"holdout_design": distill_loss(task, stu.model, world, world.held, bs=bs),
++                                   "train": distill_loss(task, stu.model, world, world.seen, bs=bs),
++                                   "teacher_as_student_holdout": distill_loss(task, tea.model, world, world.held, bs=bs)
+                                    if tea.guided else None}
+     res["flags"] = gate_flags(res["blocks"][0], res["blocks"][1], a.max_empty_extra, a.max_binding_drop)
+     res["ok"] = not res["flags"]
+@@ -1494,8 +1566,15 @@ def build_parser():
+         q.add_argument("--restart", action="store_true", help="ignore an existing state.pt / finished run in --out")
+         q.add_argument("--bench", type=int, default=0, help="time this many training steps, report s/step and peak memory, write nothing")
+         q.add_argument("--student-steps", type=int, default=20, help="round: the student's sampling steps N")
+-        q.add_argument("--target-solver", default="euler", choices=["euler", "heun"], help="round: the teacher's integrator over each student step")
+-        q.add_argument("--target-substeps", type=int, default=2, help="round: teacher substeps per student step")
++        q.add_argument("--target-solver", default="euler", choices=["euler", "heun"], help="round: the teacher's integrator")
++        target = q.add_mutually_exclusive_group() if cmd == "round" else q
++        # argparse <= 3.12 skips conflict checks for values identical to the default. Convert the string on omission.
++        target.add_argument("--target-substeps", type=int, default="2", help="round: teacher substeps per student step")
++        if cmd == "round":
++            target.add_argument("--improved-reflow", action="store_true",
++                                help="learn straight noise-to-teacher paths instead of step halving (full teacher sampling steps)")
++            q.add_argument("--reflow-time", choices=["u", "uniform"], help="Improved Reflow times: U-shaped (default) or uniform")
++            q.add_argument("--reflow-loss", choices=["huber", "mse"], help="Improved Reflow: pseudo-Huber (default) or MSE")
+         q.add_argument("--any-teacher", action="store_true", help="round: allow a teacher that is not a 2N-step model")
+         q.add_argument("--pick", default="loss", choices=["loss", "clean"], help="round: what best.safetensors follows")
+         q.add_argument("--palette-weight", type=float, default=0.0, help="round: weight of the off-palette loss (0 = off; the 5-step stage: 8)")
+diff --git a/docs/fine-tuning.md b/docs/fine-tuning.md
+index 2815a4e..046c959 100644
+--- a/docs/fine-tuning.md
++++ b/docs/fine-tuning.md
+@@ -529,6 +529,21 @@ All stages use batch 256, an EMA of 0.999, 200 warmup steps (100 for a cosine ru
+ 
+ `--dry-run` on a stage checks its inputs and prints its plan. `--dry-run --bench 20` also times 20 steps and reports the peak GPU memory on your card.
+ 
++### Improved Reflow (optional, experimental)
++
++Use `round --improved-reflow` to learn the whole path from noise to a Guidance or Turbo teacher's sample instead of matching one short teacher step. It does not change `chain`, the release recipes, or any optimizer or learning-rate defaults. Example (remove `--dry-run` to train):
++
++    python distill.py round --improved-reflow --teacher models/student-20-step.safetensors \
++        --student-steps 10 --data my-sprites --splits runs/my-model/splits.json \
++        --out runs/reflow-u-huber --dry-run
++
++- **Pairs.** For each caption and guidance scale `w`, the frozen teacher starts from Gaussian noise `z` at time 1 and integrates to time 0. Its raw RGBA endpoint `x` is neither clipped nor decoded. The student sees `(1-t)x + tz`, the same caption (including any caption augmentation) and `w`, and learns velocity `z - x`. The data provides prompts and splits, not target pixels. Pairs are generated online, not cached. Each train **and** evaluation example costs a full teacher solve at the teacher checkpoint's step count (`--target-solver euler`, or `heun` with Euler last). `--student-steps` sets the student's sampling count, not the training time grid. No halving constraint or `--target-substeps` applies here.
++- **Time and loss ablations.** Defaults: `--reflow-time u --reflow-loss huber`. Use `--reflow-time uniform`, `--reflow-loss mse`, or both, with a separate `--out` per run. U-shaped times come from an exponential density proportional to `exp(4t)` mixed with its reflection, rescaled to `[0.00001, 0.99999]`. The uniform control uses the same bounds. Pseudo-Huber is computed per sprite as `(sqrt(s + c²) - c) / d`, with `d = 4 × 32 × 32`, `c = 0.00054 d` and `s` the sum of weighted squared velocity errors. MSE uses `s / d`.
++- **RGBA adaptation.** Both losses use Solstice's usual channel weights from the **teacher endpoint**: down-weight transparent RGB, retain alpha and emphasize the silhouette. No RGB LPIPS, extra `--outline-boost` or `--palette-weight`. The model's existing x0-to-velocity conversion (denominator floored at 0.05) is unchanged.
++- **Picking.** Held-out and seen losses are fixed-seed, paired, **unweighted velocity MSE**, even when training with pseudo-Huber. `gate` reconstructs the recorded solve and time distribution against the supplied teacher. Compare losses only with the same teacher, solver, time distribution and evaluation batch size; ordinary rounds have different targets. Use the same prompts and noise to compare samples across ablations. No quality or speed gain is established for Solstice.
++
++Based on Lee, Lin and Fanti, [Improving the Training of Rectified Flows](https://arxiv.org/abs/2405.20320), §4, Table 1 configuration D, and the authors' [time sampler](https://github.com/sangyun884/rfpp/blob/main/t_dist.py) and [training loss](https://github.com/sangyun884/rfpp/blob/main/train.py).
++
+ ### Picking checkpoints
+ 
+ - **Every eval** scores the EMA student on the held-out designs and on the same number of training sprites: the distillation loss on fixed sprites, noise, timesteps and guidance scales. Each eval saves its checkpoint.
+diff --git a/tests/test_distill.py b/tests/test_distill.py
+index 8e479cd..e389341 100644
+--- a/tests/test_distill.py
++++ b/tests/test_distill.py
+@@ -226,6 +226,177 @@ def test_pick_rule(tmp_path):
+     assert path.name == "start.safetensors" and rec["picked_step"] == 0
+ 
+ 
++def test_reflow_times_and_loss():
++    def draw(dist):
++        return DS.reflow_times(40000, "cpu", dist, torch.Generator().manual_seed(7))
++    u, uniform = draw("u"), draw("uniform")
++    assert torch.equal(u, draw("u")) and u.min() >= 1e-5 and u.max() <= 1 - 1e-5
++    # Reference mixture: half exp(4t), half its reflection. Check mass at both ends.
++    edge = (np.expm1(0.4) + np.exp(4) - np.exp(3.6)) / (2 * np.expm1(4))
++    for times, expected in [(u, edge), (uniform, 0.1)]:
++        for mask in (times < 0.1, times > 0.9):
++            assert float(mask.float().mean()) == pytest.approx(expected, abs=0.005)
++
++    v = torch.arange(3.).reshape(3, 1, 1, 1).expand(3, 4, 32, 32).requires_grad_()
++    squared = DS.D.channel_weights(torch.zeros_like(v)) * v.square()
++    loss = DS.reflow_huber(squared)
++    d = 4 * 32 * 32
++    c = 0.00054 * d
++    expected = ((squared.sum((1, 2, 3)) + c ** 2).sqrt() - c).mean() / d
++    torch.testing.assert_close(loss, expected)
++    loss.backward()
++    assert v.grad.isfinite().all() and v.grad[0].count_nonzero() == 0 and v.grad[2].sum() > 0
++
++
++@pytest.mark.parametrize("solver,grid", [("euler", [1., .5]), ("heun", [1., .5, .5])])
++def test_reflow_pair_is_the_teacher_solve(solver, grid):
++    from contextlib import nullcontext
++    from types import SimpleNamespace
++    cond = (torch.randn(2, 3, 4), torch.ones(2, 3).bool(), torch.randn(2, 4))
++    noise = torch.randn(2, 4, 32, 32)
++    original = noise.clone()
++    w = torch.tensor([1., 5.])
++    t = torch.tensor([0.1, 0.8])
++    times = []
++
++    def teacher(x, tt, pool, tok, mask, guidance):
++        assert not torch.is_grad_enabled()
++        assert tok is cond[0] and mask is cond[1] and pool is cond[2] and guidance is w
++        if not times:
++            assert torch.equal(x, original)
++        times.append(float(tt[0]))
++        return (tt * guidance)[:, None, None, None].expand_as(x)
++
++    task = DS.Task(SimpleNamespace(autocast=nullcontext), "round", teacher, solver=solver, reflow_steps=2, reflow_time="u")
++    zt, target, endpoint = task.reflow_pair(noise, t, w, cond)
++    assert times == grid and torch.equal(noise, original)
++    expected = (w * (0.75 if solver == "euler" else 0.625))[:, None, None, None].expand_as(noise)
++    torch.testing.assert_close(endpoint, original - expected)
++    torch.testing.assert_close(target, expected)
++    torch.testing.assert_close(zt, original - (1 - t[:, None, None, None]) * expected)
++
++
++@pytest.fixture
++def reflow_args(world, tmp_path):
++    # A guided toy checkpoint, without training the ladder. Three steps to one is not a halving round.
++    teacher = tmp_path / "toy-guidance.safetensors"
++    args = ["round", "--teacher", str(teacher), "--student-steps", "1", "--improved-reflow",
++            "--steps", "2", "--eval-every", "1", "--eval-batch", "4", "--log-every", "1", *base(world), "--accum", "2"]
++    a = DS.build_parser().parse_args([*args, "--out", str(tmp_path)])
++    w, _ = DS.open_world(a, world["regular"], need_data=False)
++    guided = w.model(DS.read_ckpt(world["regular"])[0], True)
++    DS.save_model(guided, teacher, w, {"stage": "cfg", "steps": 3}, {"checkpoint": "toy-run"})
++    return args
++
++
++def test_reflow_train_eval_gate(world, tmp_path, monkeypatch, reflow_args):
++    args = reflow_args
++    out = tmp_path / "reflow"
++    calls = []
++    pair = DS.Task.reflow_pair
++
++    def trace(task, noise, t, w, cond):
++        calls.append((torch.is_grad_enabled(), noise.clone(), t.clone(), w.clone()))
++        return pair(task, noise, t, w, cond)
++
++    with monkeypatch.context() as mp:
++        mp.setattr(DS.Task, "reflow_pair", trace)
++        mp.setattr(DS.D.Pack, "batch", lambda *args: pytest.fail("real sprite pixels in a reflow pair"))
++        DS.main([*args, "--out", str(out)])
++    assert sum(train for train, *_ in calls) == 4  # two steps, two micro-batches each
++    evals = [batch for train, *batch in calls if not train]
++    assert len(evals) == 12  # two batches each of held-out and seen prompts, at 0, 1 and 2
++    for first, last in zip(evals[:4], evals[-4:]):
++        for a, b in zip(first, last):
++            assert torch.equal(a, b)
++    rows = [json.loads(line) for line in (out / "metrics.jsonl").read_text().splitlines()]
++    assert all(0 < row["loss"] < float("inf") for row in rows if row["kind"] == "train")
++    ema = out / "ema.safetensors"
++    meta = DS.read_meta(ema)
++    rec = json.loads(meta["distill"])
++    assert meta["sampling_steps"] == "1" and rec["reflow_steps"] == 3 and "target_substeps" not in rec
++    assert rec["reflow_time"] == "u" and rec["reflow_loss"] == "huber" and rec["eval_batch"] == 4
++    gate = DS.main(["gate", "--teacher", str(tmp_path / "toy-guidance.safetensors"), "--student", str(ema),
++                    "--out", str(tmp_path / "gate"),
++                    "--data", str(world["data"]), "--device", "cpu", "--seeds", "1"])
++    for split in ("holdout_design", "train"):
++        value, by_t = gate["distill_loss"][split]
++        assert value == rows[-1][f"distill/{split}"] and by_t == rows[-1][f"distill/{split}_by_t"]
++    control = tmp_path / "control"
++    DS.main([*args, "--out", str(control), "--reflow-loss", "mse"])
++    mse = [json.loads(line) for line in (control / "metrics.jsonl").read_text().splitlines()]
++    assert mse[0]["distill/holdout_design"] == rows[0]["distill/holdout_design"]  # same unweighted validation
++    assert mse[1]["loss"] != rows[1]["loss"]
++
++
++def test_reflow_resume_is_exact(reflow_args, tmp_path, monkeypatch):
++    from safetensors.torch import load_file
++    full, resumed = tmp_path / "full", tmp_path / "resumed"
++    DS.main([*reflow_args, "--out", str(full)])
++    args = [*reflow_args, "--out", str(resumed)]
++    state = resumed / "state.pt"
++    draw = TM.draw_captions
++
++    def interrupt_after_eval(*args, **kwargs):
++        if state.exists():
++            raise KeyboardInterrupt
++        return draw(*args, **kwargs)
++
++    with monkeypatch.context() as mp:
++        mp.setattr(TM, "draw_captions", interrupt_after_eval)
++        with pytest.raises(SystemExit) as exc:
++            DS.main(args)
++    assert exc.value.code == 130 and state.exists() and not (resumed / "ema.safetensors").exists()
++    assert [row["step"] for row in DS.eval_rows(resumed)] == [0, 1]
++    for option, value in [("eval-batch", "2"), ("reflow-time", "uniform"), ("reflow-loss", "mse")]:
++        with pytest.raises(SystemExit, match=f"different settings .*{option.replace('-', '_')}"):
++            DS.main([*args, f"--{option}", value])
++    DS.main(args)
++    assert not state.exists() and [row["step"] for row in DS.eval_rows(resumed)] == [0, 1, 2]
++    a, b = (load_file(path / "ema.safetensors") for path in (full, resumed))
++    assert a.keys() == b.keys() and all(torch.equal(a[k], b[k]) for k in a)
++
++
++def test_reflow_clean_pick(reflow_args, tmp_path, monkeypatch):
++    out = tmp_path / "clean"
++    draw = DS.draw_block
++    refs = []
++
++    def trace(world, block, ids, seeds):
++        assert world.held
++        refs.append((block.steps, block.sampler))
++        return draw(world, block, ids, seeds)
++
++    monkeypatch.setattr(DS, "draw_block", trace)
++    DS.main([*reflow_args, "--out", str(out), "--pick", "clean", "--clean-prompts", "2", "--clean-seeds", "1",
++             "--target-solver", "heun", "--reflow-time", "uniform"])
++    assert refs == [(3, "heun")]  # full teacher, not 2 x student steps
++    rows = DS.eval_rows(out)
++    assert all(row["clean/n"] == 2 and np.isfinite(row["clean/score"]) for row in rows)
++    best = min(rows[1:], key=lambda row: row["clean/score"])
++    assert json.loads(DS.read_meta(out / "best.safetensors")["distill"])["at_step"] == best["step"]
++    assert DS.pick_checkpoint(out, by="clean")[1]["picked_step"] == best["step"]
++
++
++def test_reflow_argument_checks(world, tmp_path):
++    args = ["--teacher", str(world["regular"]), "--out", str(tmp_path / "run"), *base(world)]
++    for option in ("--reflow-loss", "--reflow-time"):
++        with pytest.raises(SystemExit, match="require --improved-reflow"):
++            DS.main(["round", *args, option, "mse" if option == "--reflow-loss" else "uniform"])
++    for option in ("--palette-weight", "--outline-boost"):
++        with pytest.raises(SystemExit, match="cannot be combined"):
++            DS.main(["round", *args, "--improved-reflow", option, "1"])
++    with pytest.raises(SystemExit, match="needs a Guidance or Turbo"):
++        DS.main(["round", *args, "--improved-reflow", "--bench", "1"])
++    parser = DS.build_parser()
++    assert parser.parse_args(["round", *args]).target_substeps == 2
++    for cmd, extra in [("round", ["--improved-reflow", "--target-substeps", "2"]),
++                       ("round", ["--target-substeps", "2", "--improved-reflow"]), ("guidance", ["--improved-reflow"])]:
++        with pytest.raises(SystemExit) as exc:
++            parser.parse_args([cmd, *args, *extra])
++        assert exc.value.code == 2
++
++
+ def test_palette_and_outline_terms():
+     torch.manual_seed(0)
+     x_t = torch.zeros(3, 4, 32, 32)

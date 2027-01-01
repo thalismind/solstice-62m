@@ -1,0 +1,205 @@
+model,edit,kind,room,seed,verdict
+regular,sword to axe,swap,0,42,no
+regular,sword to axe,swap,0,43,partly
+regular,sword to axe,swap,3,42,no
+regular,sword to axe,swap,3,43,yes
+regular,helmet to wizard hat,swap,0,42,yes
+regular,helmet to wizard hat,swap,0,43,partly
+regular,helmet to wizard hat,swap,3,42,yes
+regular,helmet to wizard hat,swap,3,43,partly
+regular,knight: add shield,add,0,42,partly
+regular,knight: add shield,add,0,43,yes
+regular,knight: add shield,add,3,42,partly
+regular,knight: add shield,add,3,43,yes
+regular,staff to sword,swap,0,42,no
+regular,staff to sword,swap,0,43,no
+regular,staff to sword,swap,3,42,no
+regular,staff to sword,swap,3,43,no
+regular,blue robe to red robe,recolour,0,42,partly
+regular,blue robe to red robe,recolour,0,43,partly
+regular,hat to crown,swap,0,42,partly
+regular,hat to crown,swap,0,43,partly
+regular,hat to crown,swap,3,42,partly
+regular,hat to crown,swap,3,43,partly
+regular,bow to crossbow,swap,0,42,no
+regular,bow to crossbow,swap,0,43,no
+regular,bow to crossbow,swap,3,42,no
+regular,bow to crossbow,swap,3,43,no
+regular,green cloak to red cloak,recolour,0,42,partly
+regular,green cloak to red cloak,recolour,0,43,partly
+regular,add quiver,add,0,42,partly
+regular,add quiver,add,0,43,partly
+regular,add quiver,add,3,42,partly
+regular,add quiver,add,3,43,partly
+regular,tricorn to bandana,swap,0,42,no
+regular,tricorn to bandana,swap,0,43,no
+regular,tricorn to bandana,swap,3,42,no
+regular,tricorn to bandana,swap,3,43,no
+regular,cutlass to pistol,swap,0,42,partly
+regular,cutlass to pistol,swap,0,43,no
+regular,cutlass to pistol,swap,3,42,partly
+regular,cutlass to pistol,swap,3,43,no
+regular,red coat to blue coat,recolour,0,42,partly
+regular,red coat to blue coat,recolour,0,43,partly
+regular,laser gun to sword,swap,0,42,yes
+regular,laser gun to sword,swap,0,43,partly
+regular,laser gun to sword,swap,3,42,yes
+regular,laser gun to sword,swap,3,43,partly
+regular,grey to gold,recolour,0,42,partly
+regular,grey to gold,recolour,0,43,partly
+regular,add antenna,add,0,42,yes
+regular,add antenna,add,0,43,yes
+regular,add antenna,add,3,42,yes
+regular,add antenna,add,3,43,yes
+regular,katana to spear,swap,0,42,no
+regular,katana to spear,swap,0,43,partly
+regular,katana to spear,swap,3,42,no
+regular,katana to spear,swap,3,43,partly
+regular,black to red,recolour,0,42,partly
+regular,black to red,recolour,0,43,partly
+regular,add straw hat,add,0,42,yes
+regular,add straw hat,add,0,43,no
+regular,add straw hat,add,3,42,yes
+regular,add straw hat,add,3,43,no
+regular,mace to staff,swap,0,42,yes
+regular,mace to staff,swap,0,43,yes
+regular,mace to staff,swap,3,42,yes
+regular,mace to staff,swap,3,43,yes
+regular,white robe to purple robe,recolour,0,42,partly
+regular,white robe to purple robe,recolour,0,43,partly
+regular,cleric: add shield,add,0,42,no
+regular,cleric: add shield,add,0,43,yes
+regular,cleric: add shield,add,3,42,partly
+regular,cleric: add shield,add,3,43,yes
+regular,axe to spear,swap,0,42,no
+regular,axe to spear,swap,0,43,partly
+regular,axe to spear,swap,3,42,partly
+regular,axe to spear,swap,3,43,partly
+regular,horned helmet to fur hat,swap,0,42,no
+regular,horned helmet to fur hat,swap,0,43,no
+regular,horned helmet to fur hat,swap,3,42,no
+regular,horned helmet to fur hat,swap,3,43,no
+regular,red shield to blue shield,recolour,0,42,yes
+regular,red shield to blue shield,recolour,0,43,yes
+regular,tiara to flower crown,swap,0,42,yes
+regular,tiara to flower crown,swap,0,43,yes
+regular,tiara to flower crown,swap,3,42,yes
+regular,tiara to flower crown,swap,3,43,yes
+regular,pink gown to blue gown,recolour,0,42,yes
+regular,pink gown to blue gown,recolour,0,43,yes
+regular,add fan,add,0,42,no
+regular,add fan,add,0,43,partly
+regular,add fan,add,3,42,partly
+regular,add fan,add,3,43,yes
+regular,fedora to cowboy hat,swap,0,42,yes
+regular,fedora to cowboy hat,swap,0,43,yes
+regular,fedora to cowboy hat,swap,3,42,yes
+regular,fedora to cowboy hat,swap,3,43,yes
+regular,whip to torch,swap,0,42,partly
+regular,whip to torch,swap,0,43,yes
+regular,whip to torch,swap,3,42,partly
+regular,whip to torch,swap,3,43,yes
+regular,brown jacket to green jacket,recolour,0,42,partly
+regular,brown jacket to green jacket,recolour,0,43,partly
+turbo-20,sword to axe,swap,0,42,no
+turbo-20,sword to axe,swap,0,43,partly
+turbo-20,sword to axe,swap,3,42,no
+turbo-20,sword to axe,swap,3,43,yes
+turbo-20,helmet to wizard hat,swap,0,42,partly
+turbo-20,helmet to wizard hat,swap,0,43,partly
+turbo-20,helmet to wizard hat,swap,3,42,partly
+turbo-20,helmet to wizard hat,swap,3,43,partly
+turbo-20,knight: add shield,add,0,42,partly
+turbo-20,knight: add shield,add,0,43,no
+turbo-20,knight: add shield,add,3,42,yes
+turbo-20,knight: add shield,add,3,43,yes
+turbo-20,staff to sword,swap,0,42,no
+turbo-20,staff to sword,swap,0,43,no
+turbo-20,staff to sword,swap,3,42,no
+turbo-20,staff to sword,swap,3,43,no
+turbo-20,blue robe to red robe,recolour,0,42,partly
+turbo-20,blue robe to red robe,recolour,0,43,partly
+turbo-20,hat to crown,swap,0,42,partly
+turbo-20,hat to crown,swap,0,43,partly
+turbo-20,hat to crown,swap,3,42,partly
+turbo-20,hat to crown,swap,3,43,partly
+turbo-20,bow to crossbow,swap,0,42,no
+turbo-20,bow to crossbow,swap,0,43,no
+turbo-20,bow to crossbow,swap,3,42,no
+turbo-20,bow to crossbow,swap,3,43,no
+turbo-20,green cloak to red cloak,recolour,0,42,partly
+turbo-20,green cloak to red cloak,recolour,0,43,partly
+turbo-20,add quiver,add,0,42,partly
+turbo-20,add quiver,add,0,43,partly
+turbo-20,add quiver,add,3,42,partly
+turbo-20,add quiver,add,3,43,partly
+turbo-20,tricorn to bandana,swap,0,42,partly
+turbo-20,tricorn to bandana,swap,0,43,partly
+turbo-20,tricorn to bandana,swap,3,42,yes
+turbo-20,tricorn to bandana,swap,3,43,partly
+turbo-20,cutlass to pistol,swap,0,42,no
+turbo-20,cutlass to pistol,swap,0,43,partly
+turbo-20,cutlass to pistol,swap,3,42,no
+turbo-20,cutlass to pistol,swap,3,43,partly
+turbo-20,red coat to blue coat,recolour,0,42,partly
+turbo-20,red coat to blue coat,recolour,0,43,partly
+turbo-20,laser gun to sword,swap,0,42,yes
+turbo-20,laser gun to sword,swap,0,43,partly
+turbo-20,laser gun to sword,swap,3,42,yes
+turbo-20,laser gun to sword,swap,3,43,partly
+turbo-20,grey to gold,recolour,0,42,partly
+turbo-20,grey to gold,recolour,0,43,partly
+turbo-20,add antenna,add,0,42,yes
+turbo-20,add antenna,add,0,43,partly
+turbo-20,add antenna,add,3,42,yes
+turbo-20,add antenna,add,3,43,partly
+turbo-20,katana to spear,swap,0,42,no
+turbo-20,katana to spear,swap,0,43,no
+turbo-20,katana to spear,swap,3,42,no
+turbo-20,katana to spear,swap,3,43,no
+turbo-20,black to red,recolour,0,42,partly
+turbo-20,black to red,recolour,0,43,no
+turbo-20,add straw hat,add,0,42,yes
+turbo-20,add straw hat,add,0,43,yes
+turbo-20,add straw hat,add,3,42,yes
+turbo-20,add straw hat,add,3,43,yes
+turbo-20,mace to staff,swap,0,42,partly
+turbo-20,mace to staff,swap,0,43,yes
+turbo-20,mace to staff,swap,3,42,partly
+turbo-20,mace to staff,swap,3,43,yes
+turbo-20,white robe to purple robe,recolour,0,42,no
+turbo-20,white robe to purple robe,recolour,0,43,no
+turbo-20,cleric: add shield,add,0,42,partly
+turbo-20,cleric: add shield,add,0,43,yes
+turbo-20,cleric: add shield,add,3,42,yes
+turbo-20,cleric: add shield,add,3,43,yes
+turbo-20,axe to spear,swap,0,42,yes
+turbo-20,axe to spear,swap,0,43,partly
+turbo-20,axe to spear,swap,3,42,yes
+turbo-20,axe to spear,swap,3,43,yes
+turbo-20,horned helmet to fur hat,swap,0,42,no
+turbo-20,horned helmet to fur hat,swap,0,43,no
+turbo-20,horned helmet to fur hat,swap,3,42,no
+turbo-20,horned helmet to fur hat,swap,3,43,no
+turbo-20,red shield to blue shield,recolour,0,42,yes
+turbo-20,red shield to blue shield,recolour,0,43,yes
+turbo-20,tiara to flower crown,swap,0,42,yes
+turbo-20,tiara to flower crown,swap,0,43,yes
+turbo-20,tiara to flower crown,swap,3,42,yes
+turbo-20,tiara to flower crown,swap,3,43,yes
+turbo-20,pink gown to blue gown,recolour,0,42,yes
+turbo-20,pink gown to blue gown,recolour,0,43,yes
+turbo-20,add fan,add,0,42,no
+turbo-20,add fan,add,0,43,no
+turbo-20,add fan,add,3,42,partly
+turbo-20,add fan,add,3,43,no
+turbo-20,fedora to cowboy hat,swap,0,42,partly
+turbo-20,fedora to cowboy hat,swap,0,43,partly
+turbo-20,fedora to cowboy hat,swap,3,42,yes
+turbo-20,fedora to cowboy hat,swap,3,43,partly
+turbo-20,whip to torch,swap,0,42,yes
+turbo-20,whip to torch,swap,0,43,yes
+turbo-20,whip to torch,swap,3,42,partly
+turbo-20,whip to torch,swap,3,43,yes
+turbo-20,brown jacket to green jacket,recolour,0,42,partly
+turbo-20,brown jacket to green jacket,recolour,0,43,partly

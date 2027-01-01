@@ -1,0 +1,31 @@
+# The test, seeds 42 and 43: name | kind | old prompt | new prompt. For a recolour, the kind is the old colour
+sword to axe | swap | knight in steel plate armour with a visored helmet, holding a sword | knight in steel plate armour with a visored helmet, holding a battle axe
+helmet to wizard hat | swap | knight in steel plate armour with a visored helmet, holding a sword | knight in steel plate armour wearing a pointed blue wizard hat, holding a sword
+add shield | add | knight in steel plate armour with a visored helmet, holding a sword | knight in steel plate armour with a visored helmet, holding a sword and a round wooden shield
+staff to sword | swap | old wizard with a long white beard in a blue robe and a pointed blue hat, holding a wooden staff | old wizard with a long white beard in a blue robe and a pointed blue hat, holding a sword
+blue robe to red robe | blue | old wizard with a long white beard in a blue robe and a pointed blue hat, holding a wooden staff | old wizard with a long white beard in a red robe and a pointed red hat, holding a wooden staff
+hat to crown | swap | old wizard with a long white beard in a blue robe and a pointed blue hat, holding a wooden staff | old wizard with a long white beard in a blue robe wearing a golden crown, holding a wooden staff
+bow to crossbow | swap | woman archer in a green hooded cloak holding a longbow | woman archer in a green hooded cloak holding a crossbow
+green cloak to red cloak | green | woman archer in a green hooded cloak holding a longbow | woman archer in a red hooded cloak holding a longbow
+add quiver | add | woman archer in a green hooded cloak holding a longbow | woman archer in a green hooded cloak holding a longbow, with a quiver of arrows on her back
+tricorn to bandana | swap | pirate man with a black tricorn hat and a red coat, holding a cutlass | pirate man with a red bandana and a red coat, holding a cutlass
+cutlass to pistol | swap | pirate man with a black tricorn hat and a red coat, holding a cutlass | pirate man with a black tricorn hat and a red coat, holding a flintlock pistol
+red coat to blue coat | red | pirate man with a black tricorn hat and a red coat, holding a cutlass | pirate man with a black tricorn hat and a blue coat, holding a cutlass
+laser gun to sword | swap | grey robot holding a laser gun | grey robot holding a sword
+grey to gold | grey | grey robot holding a laser gun | golden robot holding a laser gun
+add antenna | add | grey robot holding a laser gun | grey robot with an antenna on its head, holding a laser gun
+katana to spear | swap | ninja in black clothes and a black mask holding a katana | ninja in black clothes and a black mask holding a spear
+black to red | black | ninja in black clothes and a black mask holding a katana | ninja in red clothes and a red mask holding a katana
+add straw hat | add | ninja in black clothes and a black mask holding a katana | ninja in black clothes and a black mask wearing a straw hat, holding a katana
+mace to staff | swap | cleric in a white robe holding a golden mace | cleric in a white robe holding a wooden staff
+white robe to purple robe | white | cleric in a white robe holding a golden mace | cleric in a purple robe holding a golden mace
+add shield | add | cleric in a white robe holding a golden mace | cleric in a white robe holding a golden mace and a round shield
+axe to spear | swap | viking warrior with a horned helmet, holding a battle axe and a round red shield | viking warrior with a horned helmet, holding a spear and a round red shield
+horned helmet to fur hat | swap | viking warrior with a horned helmet, holding a battle axe and a round red shield | viking warrior with a fur hat, holding a battle axe and a round red shield
+red shield to blue shield | red | viking warrior with a horned helmet, holding a battle axe and a round red shield | viking warrior with a horned helmet, holding a battle axe and a round blue shield
+tiara to flower crown | swap | princess, a woman in a pink ball gown with a golden tiara | princess, a woman in a pink ball gown with a flower crown
+pink gown to blue gown | pink | princess, a woman in a pink ball gown with a golden tiara | princess, a woman in a blue ball gown with a golden tiara
+add fan | add | princess, a woman in a pink ball gown with a golden tiara | princess, a woman in a pink ball gown with a golden tiara, holding a folding fan
+fedora to cowboy hat | swap | adventurer man in a brown leather jacket and a fedora hat, holding a whip | adventurer man in a brown leather jacket and a cowboy hat, holding a whip
+whip to torch | swap | adventurer man in a brown leather jacket and a fedora hat, holding a whip | adventurer man in a brown leather jacket and a fedora hat, holding a torch
+brown jacket to green jacket | brown | adventurer man in a brown leather jacket and a fedora hat, holding a whip | adventurer man in a green leather jacket and a fedora hat, holding a whip

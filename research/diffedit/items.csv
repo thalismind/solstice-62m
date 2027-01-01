@@ -1,0 +1,121 @@
+model,item,question,seed,found
+regular,knight: sword,another colour,42,1
+regular,knight: sword,another colour,43,1
+regular,knight: helmet,another colour,42,1
+regular,knight: helmet,another colour,43,1
+regular,wizard: hat,another colour,42,1
+regular,wizard: hat,another colour,43,1
+regular,wizard: staff,another colour,42,0
+regular,wizard: staff,another colour,43,0
+regular,archer woman: bow,another colour,42,1
+regular,archer woman: bow,another colour,43,1
+regular,pirate man: tricorn hat,another colour,42,0
+regular,pirate man: tricorn hat,another colour,43,0
+regular,pirate man: cutlass,another colour,42,1
+regular,pirate man: cutlass,another colour,43,1
+regular,robot: laser gun,another colour,42,1
+regular,robot: laser gun,another colour,43,0
+regular,ninja: katana,another colour,42,1
+regular,ninja: katana,another colour,43,1
+regular,cleric: mace,another colour,42,1
+regular,cleric: mace,another colour,43,1
+regular,viking: horned helmet,another colour,42,1
+regular,viking: horned helmet,another colour,43,1
+regular,viking: shield,another colour,42,1
+regular,viking: shield,another colour,43,1
+regular,princess: tiara,another colour,42,1
+regular,princess: tiara,another colour,43,1
+regular,adventurer: fedora,another colour,42,1
+regular,adventurer: fedora,another colour,43,1
+regular,adventurer: whip,another colour,42,1
+regular,adventurer: whip,another colour,43,1
+regular,knight: sword,left out,42,0
+regular,knight: sword,left out,43,0
+regular,knight: helmet,left out,42,0
+regular,knight: helmet,left out,43,1
+regular,wizard: hat,left out,42,0
+regular,wizard: hat,left out,43,0
+regular,wizard: staff,left out,42,0
+regular,wizard: staff,left out,43,0
+regular,archer woman: bow,left out,42,0
+regular,archer woman: bow,left out,43,0
+regular,pirate man: tricorn hat,left out,42,0
+regular,pirate man: tricorn hat,left out,43,0
+regular,pirate man: cutlass,left out,42,0
+regular,pirate man: cutlass,left out,43,0
+regular,robot: laser gun,left out,42,1
+regular,robot: laser gun,left out,43,0
+regular,ninja: katana,left out,42,0
+regular,ninja: katana,left out,43,1
+regular,cleric: mace,left out,42,1
+regular,cleric: mace,left out,43,1
+regular,viking: horned helmet,left out,42,0
+regular,viking: horned helmet,left out,43,0
+regular,viking: shield,left out,42,1
+regular,viking: shield,left out,43,1
+regular,princess: tiara,left out,42,1
+regular,princess: tiara,left out,43,1
+regular,adventurer: fedora,left out,42,0
+regular,adventurer: fedora,left out,43,0
+regular,adventurer: whip,left out,42,1
+regular,adventurer: whip,left out,43,1
+turbo-20,knight: sword,another colour,42,1
+turbo-20,knight: sword,another colour,43,1
+turbo-20,knight: helmet,another colour,42,1
+turbo-20,knight: helmet,another colour,43,1
+turbo-20,wizard: hat,another colour,42,1
+turbo-20,wizard: hat,another colour,43,1
+turbo-20,wizard: staff,another colour,42,0
+turbo-20,wizard: staff,another colour,43,0
+turbo-20,archer woman: bow,another colour,42,1
+turbo-20,archer woman: bow,another colour,43,1
+turbo-20,pirate man: tricorn hat,another colour,42,0
+turbo-20,pirate man: tricorn hat,another colour,43,0
+turbo-20,pirate man: cutlass,another colour,42,1
+turbo-20,pirate man: cutlass,another colour,43,1
+turbo-20,robot: laser gun,another colour,42,1
+turbo-20,robot: laser gun,another colour,43,0
+turbo-20,ninja: katana,another colour,42,1
+turbo-20,ninja: katana,another colour,43,1
+turbo-20,cleric: mace,another colour,42,1
+turbo-20,cleric: mace,another colour,43,1
+turbo-20,viking: horned helmet,another colour,42,1
+turbo-20,viking: horned helmet,another colour,43,0
+turbo-20,viking: shield,another colour,42,1
+turbo-20,viking: shield,another colour,43,1
+turbo-20,princess: tiara,another colour,42,1
+turbo-20,princess: tiara,another colour,43,1
+turbo-20,adventurer: fedora,another colour,42,1
+turbo-20,adventurer: fedora,another colour,43,1
+turbo-20,adventurer: whip,another colour,42,1
+turbo-20,adventurer: whip,another colour,43,1
+turbo-20,knight: sword,left out,42,1
+turbo-20,knight: sword,left out,43,1
+turbo-20,knight: helmet,left out,42,1
+turbo-20,knight: helmet,left out,43,1
+turbo-20,wizard: hat,left out,42,0
+turbo-20,wizard: hat,left out,43,0
+turbo-20,wizard: staff,left out,42,0
+turbo-20,wizard: staff,left out,43,0
+turbo-20,archer woman: bow,left out,42,0
+turbo-20,archer woman: bow,left out,43,0
+turbo-20,pirate man: tricorn hat,left out,42,0
+turbo-20,pirate man: tricorn hat,left out,43,0
+turbo-20,pirate man: cutlass,left out,42,0
+turbo-20,pirate man: cutlass,left out,43,0
+turbo-20,robot: laser gun,left out,42,1
+turbo-20,robot: laser gun,left out,43,0
+turbo-20,ninja: katana,left out,42,1
+turbo-20,ninja: katana,left out,43,0
+turbo-20,cleric: mace,left out,42,1
+turbo-20,cleric: mace,left out,43,1
+turbo-20,viking: horned helmet,left out,42,0
+turbo-20,viking: horned helmet,left out,43,0
+turbo-20,viking: shield,left out,42,1
+turbo-20,viking: shield,left out,43,1
+turbo-20,princess: tiara,left out,42,1
+turbo-20,princess: tiara,left out,43,1
+turbo-20,adventurer: fedora,left out,42,0
+turbo-20,adventurer: fedora,left out,43,0
+turbo-20,adventurer: whip,left out,42,1
+turbo-20,adventurer: whip,left out,43,1

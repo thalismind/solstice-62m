@@ -1,0 +1,114 @@
+{
+  "packs": [
+    {
+      "prompts": [
+        "gem",
+        "golden flask",
+        "large coin",
+        "button",
+        "harp",
+        "watering can",
+        "anchor",
+        "feather"
+      ],
+      "seed": 21
+    },
+    {
+      "prompts": [
+        "gem",
+        "golden flask",
+        "large coin",
+        "button",
+        "harp",
+        "watering can",
+        "anchor",
+        "feather"
+      ],
+      "seed": 22
+    },
+    {
+      "prompts": [
+        "gem",
+        "golden flask",
+        "large coin",
+        "button",
+        "harp",
+        "watering can",
+        "anchor",
+        "feather"
+      ],
+      "seed": 23
+    },
+    {
+      "prompts": [
+        "gem",
+        "golden flask",
+        "large coin",
+        "button",
+        "harp",
+        "watering can",
+        "anchor",
+        "feather"
+      ],
+      "seed": 24
+    },
+    {
+      "prompts": [
+        "pineapple",
+        "apple",
+        "carrot",
+        "pear",
+        "bicycle",
+        "sailboat",
+        "airplane",
+        "train engine"
+      ],
+      "seed": 21
+    },
+    {
+      "prompts": [
+        "pineapple",
+        "apple",
+        "carrot",
+        "pear",
+        "bicycle",
+        "sailboat",
+        "airplane",
+        "train engine"
+      ],
+      "seed": 22
+    },
+    {
+      "prompts": [
+        "pineapple",
+        "apple",
+        "carrot",
+        "pear",
+        "bicycle",
+        "sailboat",
+        "airplane",
+        "train engine"
+      ],
+      "seed": 23
+    },
+    {
+      "prompts": [
+        "pineapple",
+        "apple",
+        "carrot",
+        "pear",
+        "bicycle",
+        "sailboat",
+        "airplane",
+        "train engine"
+      ],
+      "seed": 24
+    }
+  ],
+  "lambdas": [
+    4,
+    8
+  ],
+  "guidance": 4,
+  "minimum": 0.01
+}

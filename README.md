@@ -133,7 +133,7 @@ Experiments on the public weights, with their code and results: [`research/`](re
 | [`generate.py`](generate.py), [`showcase.py`](showcase.py), [`tileset.py`](tileset.py), [`palette.py`](palette.py) | inference: sprites, sheets, tilesets, palette lock |
 | [`solstice_pipeline.py`](solstice_pipeline.py), [`transformer/`](transformer), [`scheduler/`](scheduler) | the diffusers pipeline |
 | [`model.py`](model.py), [`configs/`](configs) | the network, and the settings of each release |
-| [`train_lora.py`](train_lora.py), [`train_model.py`](train_model.py), [`distill.py`](distill.py), [`train_prism.py`](train_prism.py) | training: LoRAs, the base model, distillation, text encoders |
+| [`train_lora.py`](train_lora.py), [`train_model.py`](train_model.py), [`distill.py`](distill.py), [`train_prism.py`](train_prism.py), [`train_head.py`](train_head.py) | training: LoRAs, the base model, distillation, text encoders, [heads for other sizes](docs/training-heads.md) |
 | [`solstice_hub.py`](solstice_hub.py) | finds weights: a local file first, then a pinned download |
 | [`research/`](research) | one folder per project: results, code and test |
 | [`docs/`](docs/README.md), [`prompts/`](prompts) | guides, and the prompts behind the sheets |

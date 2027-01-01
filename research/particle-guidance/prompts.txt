@@ -1,0 +1,94 @@
+# Prompts of the particle guidance test. A batch is 64 sprites, seeds 100000 to 100063; a second batch, 200000 to 200063.
+# Used to choose the settings: one batch each, half of the prompts in each of two rounds
+knight in armour, front view
+pirate captain, front view
+chef, front view
+old fisherman with a grey beard, yellow raincoat and a fishing rod, front view
+woman archer in a green cloak holding a wooden bow, front view
+blacksmith with a leather apron and a hammer, front view
+dragon, side view
+slime monster, front view
+owl, front view
+grey wolf with a bushy tail, standing, side view, facing left
+green frog with orange feet, sitting, front view
+purple octopus with curled arms and big eyes, front view
+treasure chest, three-quarter view
+potion bottle, front view
+sword, pointing up-right
+brass table lantern with a glowing yellow flame, front view
+open spell book with a red cover and gold corners, front view
+round wooden shield with an iron boss and iron rim, front view
+castle, front view
+small cottage, front view
+wizard tower, front view
+stone windmill with four brown sails, front view
+market stall with a red and white striped awning, front view
+wooden log cabin with a snowy roof and a chimney, three-quarter view
+spaceship, side view
+sailing ship, side view
+racing car, side view
+yellow delivery van with a dark windscreen, side view, facing left
+black steam locomotive with red wheels and grey smoke, side view, facing right
+hot air balloon with rainbow stripes and a wicker basket, front view
+
+# Used for the results: two batches each
+wizard, front view
+farmer, front view
+astronaut, front view
+viking warrior, front view
+ninja, front view
+queen, front view
+woman baker with a white apron holding a loaf of bread, front view
+old man with a white beard, brown robe and a wooden staff, front view
+firefighter in a red helmet and yellow coat holding an axe, front view
+musician in a blue coat playing a lute, front view
+miner with a yellow helmet and a pickaxe, front view
+skeleton warrior with a rusty sword and a round shield, front view
+robot, front view
+ghost, front view
+spider, front view
+bird, side view
+fish, side view
+golem, front view
+orange cat with white paws, sitting, side view, facing right
+green turtle with a brown patterned shell, side view, facing left
+red crab with large claws, front view
+white unicorn with a pink mane, standing, side view, facing left
+brown bear standing on its hind legs, front view
+blue butterfly with black wing edges, front view
+helmet, front view
+axe, pointing up-right
+backpack, front view
+vase, front view
+crown, front view
+key, side view
+gold ring with a large red gem, front view
+wooden barrel with dark iron bands, front view
+white teapot with blue flowers, side view
+brass telescope on a wooden tripod, pointing up-right
+red mushroom with white spots and a pale stem, front view
+clay pot with a green cactus and a pink flower, front view
+temple, front view
+house, front view
+lighthouse, front view
+tent, three-quarter view
+ruined tower, front view
+shop, front view
+red barn with a white door and a grey roof, front view
+wooden treehouse in a green tree with a rope ladder, front view
+stone well with a wooden roof and a bucket, front view
+greenhouse with glass walls and green plants inside, front view
+japanese pagoda with three red roofs, front view
+stone bridge with one arch over blue water, side view
+tank, side view
+motorcycle, side view
+airplane, side view
+submarine, side view
+tractor, side view
+helicopter, side view
+white rocket with red fins and an orange flame below, pointing up
+red bicycle with black tyres and a brown seat, side view, facing right
+blue pickup truck with wooden crates in the back, side view, facing left
+wooden cart with two large wheels and a pile of hay, side view
+small rowing boat with two oars, side view
+white ambulance with a red stripe and a blue light, side view, facing left

@@ -13,7 +13,11 @@ Teaching the model or a LoRA something new.
 
 ## Distillation
 
-Making a faster student from a finished model. No projects here yet.
+Making a faster student from a finished model.
+
+| Project | Question | Result |
+|---|---|---|
+| [Improved Reflow](improved-reflow) | Can the trainer pair the teacher's starting noise with its final sprite instead of matching short steps? | Yes, in a toy CPU test. `gate` matched the run's final evaluation and all 136 EMA tensors matched after resume. Research patch only; sprite quality untested |
 
 ## Inference
 
@@ -32,5 +36,6 @@ Drawing and editing with the released weights, without any training.
 | [Autoguidance](autoguidance) | Do sprites get better if the model is steered away from a weaker copy of itself? | Not with the weak copy we tried: a few odd sprites are repaired, but the seeds look more alike (8 prompts). In the ComfyUI nodes, as Pixel Art Autoguidance, off by default |
 | [Guidance variants](guidance-variants) | Is there a better form of guidance than plain guidance at 4? APG, CFG-Zero\*, CFG++, PAG and schedules | None that we found (8 prompts). Guidance from the start of the draw gives tidier sprites that look alike. The formulas themselves change little |
 | [Self-conditioning injection](self-conditioning-injection) | What happens if your sprite replaces the model's own last guess while it draws? | The model follows its shape (8 sources). Image to image follows it more closely and stays cleaner. In `generate.py` as `--reference-image` |
+| [Optimized timestep placement](optimized-timestep-placement) | Can Turbo get closer to Regular by moving its eight sampling steps? | Yes: 2.69% lower held-out mean squared error than the best simple shift, 3.17% lower than uniform. No consistent visual improvement; keep uniform spacing |
 
 A project folder holds a README with the results and how to run it, the code, its data files and images, and a CPU test. Where part of a test isn't in the code, the page says so.

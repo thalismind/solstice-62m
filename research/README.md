@@ -2,10 +2,25 @@
 
 Experiments on Solstice 62M, one folder each, with code you can run yourself. They use the public weights and LoRAs, and the scripts in this repository. They are experiments, not features: unless a row says otherwise, `generate.py` and the ComfyUI nodes don't use them.
 
+## Training
+
+Teaching the model or a LoRA something new.
+
 | Project | Question | Result |
 |---|---|---|
 | [Semantic Residual Transfer](semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
 | [Looped LoRAs](looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
+
+## Distillation
+
+Making a faster student from a finished model. No projects here yet.
+
+## Inference
+
+Drawing and editing with the released weights, without any training.
+
+| Project | Question | Result |
+|---|---|---|
 | [Factorized Diffusion for sprite recolouring and retexturing](factorized-diffusion) | Can a finished sprite get new colours or a new material and keep its shape? | Yes: hold part of it while a prompt draws the rest. In the ComfyUI nodes, as Pixel Art Shading Guide and Pixel Art Structure Guide |
 | [Stretched position encoding for higher-resolution sampling](stretched-position-encoding) | Can the 32 px model draw 48 px sprites without training? | Yes, in one piece, with its positions stretched over the canvas (tested on 16 subjects). Patched heads repeat the subject or add parts. In the ComfyUI nodes, as Pixel Art 48 px Sampler |
 | [FlowEdit for sprites](flowedit) | Can a few changed words edit a finished sprite and leave the rest alone? | Yes for swaps and recolours, with a third to a half of the pixel changes of RF-Inversion (tested on five edits). Added parts come out small. In the ComfyUI nodes, as mode `flowedit` of Pixel Art Edit |

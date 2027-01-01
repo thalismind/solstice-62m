@@ -1,0 +1,6 @@
+# The edits of the test, one per line: the prompt of the source sprite | the prompt of the edit
+knight in blue steel plate armour with a visored helmet, holding a sword | knight in blue steel plate armour with a visored helmet, holding a sword, wearing a red cape
+knight in blue steel plate armour with a visored helmet, holding a sword | knight in blue steel plate armour with a visored helmet, holding an axe
+red dragon with orange-yellow wings spread and a long tail | red dragon with orange-yellow wings spread and a long tail, wearing a gold crown
+woman with brown hair in a white top and blue jeans, walking | woman with blonde hair in a white top and blue jeans, walking
+round red potion bottle with a cork and a white cross | round blue potion bottle with a cork and a white cross

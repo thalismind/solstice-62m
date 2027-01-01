@@ -1,8 +1,8 @@
 """The test behind README.md: a source sprite is redrawn in eight materials after its map, by the fixed guide and by nets.
 
-    python research/controlnet/evaluate.py table                      # README.md's tables, from our scores (CPU, seconds)
-    python research/controlnet/evaluate.py score --kind edge          # score our drawings again (Turbo: 1 of the 4 seeds)
-    python research/controlnet/evaluate.py draw --control my-edge-1.safetensors my-edge-2.safetensors --strength 0.6 \\
+    python research/controlnet/evaluate_controlnet.py table                      # README.md's tables, from our scores (CPU, seconds)
+    python research/controlnet/evaluate_controlnet.py score --kind edge          # score our drawings again (Turbo: 1 of the 4 seeds)
+    python research/controlnet/evaluate_controlnet.py draw --control my-edge-1.safetensors my-edge-2.safetensors --strength 0.6 \\
         --out my-test/turbo                                           # the same test for your own nets; then score, then table
 
 `score` needs `transformers` and downloads SigLIP. A folder of drawings has one PNG per method: a row per subject, and in it

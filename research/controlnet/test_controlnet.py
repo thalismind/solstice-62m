@@ -310,7 +310,7 @@ def test_draw(tmp_path, monkeypatch):
 
 
 def test_published_scores_give_the_published_tables():
-    import evaluate as E
+    import evaluate_controlnet as E
     found = E.tables(dict(np.load(E.HERE / "scores.npz")))
     assert {k: v["verdict"] for k, v in found.items()} == {
         (model, kind): "not better" if kind == "scribble" else "follows the map better, no clear cost"
@@ -320,7 +320,7 @@ def test_published_scores_give_the_published_tables():
 
 
 def test_drawings_and_sheets_keep_their_order(tmp_path):
-    import evaluate as E
+    import evaluate_controlnet as E
     x = np.random.default_rng(0).integers(0, 255, (len(E.REQUESTS), 2, 32, 32, 4), dtype=np.uint8)
     E.save_sheet(tmp_path / "a.png", x)
     assert (E.load_sheet(tmp_path / "a.png") == x).all()
@@ -330,7 +330,7 @@ def test_drawings_and_sheets_keep_their_order(tmp_path):
 
 
 def test_map_scores():
-    import evaluate as E
+    import evaluate_controlnet as E
     line = torch.zeros(1, 1, 32, 32)
     line[..., 10, 5:20] = 1
     moved = torch.roll(line, 1, 2)
@@ -343,7 +343,7 @@ def test_map_scores():
 
 
 def test_the_rule():
-    import evaluate as E
+    import evaluate_controlnet as E
     up, flat, down = (0.1, 0.05, 0.15), (0.0, -0.05, 0.05), (-0.1, -0.15, -0.05)
     assert E.verdict([up, up], [up, up]) == "better than the guide"
     assert E.verdict([up, up], [up, flat]) == "follows the map better, no clear cost"

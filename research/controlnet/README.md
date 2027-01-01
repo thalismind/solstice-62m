@@ -87,15 +87,15 @@ By automatic checks. The rule was fixed before the test: a net is *better* only 
 
 ```sh
 # the tables above, with every interval, from our scores (seconds, on a CPU)
-python research/controlnet/evaluate.py table
+python research/controlnet/evaluate_controlnet.py table
 
 # score our drawings again: first Turbo, then Regular
-python research/controlnet/evaluate.py score --kind edge
-python research/controlnet/evaluate.py score --kind edge --drawings research/controlnet/drawings/regular
+python research/controlnet/evaluate_controlnet.py score --kind edge
+python research/controlnet/evaluate_controlnet.py score --kind edge --drawings research/controlnet/drawings/regular
 
 # run the same test on nets you trained
-python research/controlnet/evaluate.py draw --control runs/edge/control.safetensors --strength 0.6 --out my-test/turbo
-python research/controlnet/evaluate.py score --kind edge --drawings my-test/turbo --out my-test.npz
+python research/controlnet/evaluate_controlnet.py draw --control runs/edge/control.safetensors --strength 0.6 --out my-test/turbo
+python research/controlnet/evaluate_controlnet.py score --kind edge --drawings my-test/turbo --out my-test.npz
 ```
 
 [`scores.npz`](scores.npz) has every score behind the tables. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
@@ -134,7 +134,7 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
 - [`maps.py`](maps.py): the five kinds of map.
 - [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
 - [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
-- [`evaluate.py`](evaluate.py): the test, its scores and the tables.
+- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables.
 
 Test: `python -m pytest research/controlnet/test_controlnet.py`
 

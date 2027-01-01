@@ -44,8 +44,35 @@ The run folder gets a head every `--save-every` steps, in two versions: `head_<s
 | `--shift` | 1 for 64 px, 0.5 for 16 px | below 1, training spends more time on fine detail |
 | `--text-encoder` | `t5gemma` | the one text encoder to train on |
 | `--text-cache` | off | a folder that keeps the encoded captions for the next run |
+| `--live-text` | off | encodes each batch's captions during training, for sets with very many captions |
+| `--save-state`, `--resume` | off | keep a `state.pt`, and go on from it |
+| `--compile`, `--fused-adam`, `--tf32` and others | off | speed options for NVIDIA GPUs, see below |
 
 `python train_head.py train --help` lists the rest.
+
+### Very many captions
+
+By default, every caption is encoded once before training and stays in RAM, about 0.3 MB each: 100,000 different captions need about 30 GB. Captions that mention left or right count twice. If a set has too many for your RAM, add `--live-text`. The text encoder then stays loaded and encodes only the captions of the current batch. Each step takes longer, and the encoder needs GPU memory during training (4.9 GB for `t5gemma`; `--text-encoder t5gemma-fp8` and `prism-60m` need less). It cannot be combined with `--text-cache`.
+
+### Stop and go on
+
+With `--save-state`, the run folder also keeps `state.pt`, rewritten at every save. To finish a stopped run, give the same command again with `--resume runs/my-head64/state.pt` (and without `--init-head`). To train longer, also give a larger `--steps`: it is the new total. The cosine is then stretched to the new end, so the learning rate goes up again at that point. To go on at a constant rate instead, set `--lr` to the rate you want and `--floor 1`.
+
+### Speed options
+
+The last three also work on the CPU, the others only on NVIDIA GPUs. All are off by default. `--compile`, `--fast-bf16`, `--triton-train`, `--share-kv`, `--trim-prompt`, `--sparse-sc` and `--prefetch-sc` do the same as in [LoRA training](lora-blackwell.md), with the same limits. They speed up the frozen model inside the head.
+
+| Option | What it does |
+|---|---|
+| `--compile reduce-overhead` | compiles the training step. `max-autotune-no-cudagraphs` is the other mode to try; it does not combine with `--triton-train` or `--sparse-sc` |
+| `--fast-bf16` | converts the frozen weights once instead of at every use |
+| `--triton-train all` | fused kernels for the frozen model's blocks; needs Triton |
+| `--fused-adam`, `--tf32` | PyTorch's own faster AdamW and matrix products |
+| `--share-kv` | reads the caption once for blocks that run several times |
+| `--trim-prompt` | drops text positions that no caption of the set uses |
+| `--sparse-sc --prefetch-sc` | runs the first of the two passes only for the pictures that need it |
+
+Before training, one small batch runs with these options off and on, and the run stops if loss or gradient differ too much (`--no-check-optimizations` skips this). The check runs uncompiled. Time a few hundred steps on your own card and set before a long run. The LoRA options `--fuse-ab` and `--ab-*` have nothing to work on in a head, and `--compile blocks`, `--train-graph` and `--fast-prompt` are not available here.
 
 ## Look at it
 

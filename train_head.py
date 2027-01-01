@@ -31,9 +31,18 @@ those repositories' sampling scripts load them, and --init-head continues from a
 16 px training (--size 16) has so far been tested only on the CPU with a toy model, not in a full run. The published
 16 px head came from a separate script.
 
-There is no resume of a stopped run. Dependencies: the same as train_lora.py.
+Captions are encoded once, before training, and stay in RAM (about 0.3 MB each). --live-text is for sets with too many
+captions for that: the text encoder stays loaded and encodes each batch's captions as they are needed.
+
+Speed options: train_lora.py's for the frozen model (--fast-bf16, --triton-train, --share-kv, --trim-prompt, --sparse-sc,
+--prefetch-sc; docs/lora-blackwell.md), --compile, --fused-adam and --tf32. All are off by default.
+
+--save-state keeps what a run needs to go on (state.pt, rewritten at every save); --resume goes on from it.
+
+Dependencies: the same as train_lora.py.
 """
 import argparse
+import copy
 import json
 import math
 import os as _os
@@ -124,6 +133,10 @@ def trunk_features(T, x, add, cond, tokens, mask):
     b = x.shape[0]
     tok = T.text_norm(tokens)
     ctx_o, ctx_i = T.text_proj_outer(tok), T.text_proj_inner(tok)
+    kv = {}   # --share-kv, as in SolsticeGenerator.forward: looped blocks see the same caption on every pass
+    if getattr(T, "share_kv", False):
+        kv = {blk: blk.cross_attn.project_kv(ctx) for blocks, ctx, loops in (
+            (T.bottleneck, ctx_i, T.core_loops), (T.outer_decoder, ctx_o, T.dec_loops)) if loops > 1 for blk in blocks}
     h = T.stem_conv(x) + add
     for blk in T.stem_blocks:
         h = blk(h, cond)
@@ -136,13 +149,13 @@ def trunk_features(T, x, add, cond, tokens, mask):
     for loop in range(T.core_loops):
         c = cond if T.loop_emb is None else cond + T.loop_emb.weight[loop]
         for blk in T.bottleneck:
-            q = blk(q, c, T.rope_8, ctx_i, mask, None)
+            q = blk(q, c, T.rope_8, ctx_i, mask, None, kv=kv.get(blk))
     h = T.up_16(q.transpose(1, 2).reshape(b, T.core_dim, 8, 8))
     q = T.fuse_16(torch.cat([h, skip_16], 1)).flatten(2).transpose(1, 2)
     for loop in range(T.dec_loops):
         c = cond if T.dec_loop_emb is None else cond + T.dec_loop_emb.weight[loop]
         for blk in T.outer_decoder:
-            q = blk(q, c, T.rope_16, ctx_o, mask, None)
+            q = blk(q, c, T.rope_16, ctx_o, mask, None, kv=kv.get(blk))
     h = T.up_32(q.transpose(1, 2).reshape(b, T.outer_dim, 16, 16))
     h = T.fuse_32(torch.cat([h, skip_32], 1))
     if len(T.pix_blocks):
@@ -279,6 +292,61 @@ def read_pairs(folder, size):
     return targets, sprites, texts, keys, flips
 
 
+def to_x0(pics, device, chunk=16384):
+    """TL.to_x0 a part at a time: its working copies are several times the result, too much at once for a large set."""
+    out = torch.empty((len(pics), 4, *pics.shape[1:3]), device=device)
+    for i in range(0, len(pics), chunk):
+        out[i:i + chunk] = TL.to_x0(pics[i:i + chunk], device)
+    return out
+
+
+class LiveTexts(TL.Texts):
+    """--live-text: what TL.Texts gives for a batch, encoded when it is asked for. Only the captions' token numbers are
+    kept (about 0.3 KB each), and the encoder stays loaded, next to the model or on --text-device."""
+
+    def __init__(self, captions, device):
+        self.strings = [""] + sorted(set(captions) - {""})
+        self.where = {s: i for i, s in enumerate(self.strings)}
+        self.device, self.width = device, 64
+        self.on = torch.device(TL.TEXT_DEVICE) if TL.TEXT_DEVICE else device
+        name = TL.ENCODERS[0][0]
+        try:
+            self.enc = G.TextEncoder(name, self.on, TL.TEXT_DTYPE)
+        except Exception as e:  # noqa: BLE001
+            raise SystemExit(TL.encoder_error(name, e))
+        words, masks = [], []
+        for i in range(0, len(self.strings), 8192):
+            b = self.enc.tokenizer(self.strings[i:i + 8192], padding="max_length", max_length=64, truncation=True,
+                                   return_tensors="pt")
+            words.append(b.input_ids.int())
+            masks.append(b.attention_mask.bool())
+        self.words = torch.cat(words)
+        self.sets = [(None, torch.cat(masks), None)]   # (the masks where TL.Texts has them; no encodings)
+        print(f"text encoder {Path(name).name}: {len(self.strings)} captions, encoded during training", flush=True)
+
+    def trimmed(self, width):
+        """The same captions and encoder, `width` positions wide. No caption may be longer."""
+        if self.sets[0][1][:, width:].any():
+            raise SystemExit(f"--trim-prompt: some captions do not fit in {width} tokens")
+        cut = copy.copy(self)
+        cut.width = width
+        return cut
+
+    @torch.no_grad()   # (not inference_mode: training saves these tensors for its backward pass)
+    def get(self, ids, enc=None):
+        """(tokens, mask, pool) of a batch on the device, rounded as in TL.Texts.encode. The encoder runs at the length
+        of the batch's longest caption (in steps of 8 tokens); the positions after it are padding, which is zero."""
+        mask = self.sets[0][1][ids]
+        n = min(64, -(-max(1, int(mask.sum(1).max())) // 8) * 8)
+        words, mask = TL.to_device(self.words[ids, :n].long(), self.on), TL.to_device(mask, self.on)
+        out = self.enc.encoder(input_ids=words, attention_mask=mask[:, :n].long())
+        hidden = (out.tokens if self.enc.prism else out.last_hidden_state).float()
+        tok = F.pad(torch.where(mask[:, :n, None], hidden, 0.0).half().float(), (0, 0, 0, 64 - n))
+        pool = out.pool.float() if self.enc.prism else tok.sum(1) / mask.sum(1).clamp(min=1)[:, None]
+        cut = (tok[:, :self.width].contiguous(), mask[:, :self.width].contiguous(), pool)
+        return tuple(TL.to_device(x, self.device) for x in cut)
+
+
 # --- training ---------------------------------------------------------------------------------------
 def anchored(model, a32, until):
     """`model` with the 2x2 averages of its x0 estimate replaced by the 32x32 sprite a32, for rows with t >= until."""
@@ -311,16 +379,67 @@ def head_meta(model, a, step, decay):
     return SM.module_metadata(meta, "head", title=f"Solstice {model.size} px head")
 
 
+def autocast_args(device):
+    return {"device_type": "cuda", "dtype": torch.bfloat16, "enabled": device.type == "cuda" and TL.PRECISION == "bf16"}
+
+
 def autocast(device):
-    return torch.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda" and TL.PRECISION == "bf16")
+    return torch.autocast(**autocast_args(device))
+
+
+OPTIMIZATIONS = ("fast_bf16", "trim_prompt", "share_kv", "sparse_sc", "prefetch_sc")
+
+
+def check_optimizations(a, device):
+    """The optimizations of train_lora.py that a head can use (docs/lora-blackwell.md), with the same limits. Returns
+    (the Triton fusions, the names of everything that is on)."""
+    fusions = TL.triton_fusions(a)
+    if (fusions or a.sparse_sc) and a.compile not in ("off", "reduce-overhead"):
+        raise SystemExit("--triton-train and --sparse-sc require --compile off or --compile reduce-overhead")
+    if a.prefetch_sc and not a.sparse_sc:
+        raise SystemExit("--prefetch-sc requires --sparse-sc")
+    if a.sparse_sc and a.compile != "off" and not TL.sc_bucket_sizes(a.batch):
+        raise SystemExit("compiled --sparse-sc requires --batch 3 or larger")
+    if fusions and device.type != "cuda":
+        raise SystemExit("--triton-train requires CUDA")
+    if a.fast_bf16 and (device.type != "cuda" or TL.PRECISION != "bf16"):
+        raise SystemExit("--fast-bf16 requires CUDA and --precision bf16")
+    return fusions, [k for k in OPTIMIZATIONS if getattr(a, k)] + [f"triton_{k}" for k in fusions]
+
+
+def carry(pool, extra):
+    """The pooled captions with a head's own 32x32 input per picture (the 16 px z, the 64 px anchor) behind them, so
+    that TL._compact_sc picks the rows of both."""
+    return pool if extra is None else torch.cat([pool, extra.flatten(1)], 1)
+
+
+def carried(model, size, until):
+    """`model` for inputs made by carry()."""
+    def fn(x, t, packed, tokens, mask, sc=None, lora_prompt=None):   # (TL._compact_sc passes lora_prompt; unused)
+        n = getattr(model, "_orig_mod", model).trunk.pool_dim
+        if packed.shape[1] == n:
+            return model(x, t, packed, tokens, mask, sc=sc)
+        pool, extra = packed[:, :n].contiguous(), packed[:, n:].reshape(len(x), 4, 32, 32).contiguous()
+        if size == 16:
+            return model(x, t, pool, tokens, mask, sc=sc, z=extra)
+        return anchored(model, extra, until)(x, t, pool, tokens, mask, sc=sc)
+    return fn
 
 
 def train(a):
     for k in ("steps", "batch", "eval_every", "save_every"):
         if getattr(a, k) < 1:
             raise SystemExit(f"--{k.replace('_', '-')}: at least 1")
+    if a.live_text and a.text_cache:
+        raise SystemExit("--live-text keeps no encoded captions: leave out --text-cache")
+    if a.resume and a.init_head:
+        raise SystemExit("give --resume or --init-head, not both")
     a.shift = SHIFTS[a.size] if a.shift is None else a.shift
     device = G.resolve_device(a.device)
+    if a.tf32 and device.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+    fusions, enabled = check_optimizations(a, device)
+    print(f"training: compile={a.compile} optimizations={','.join(enabled) or 'off'}", flush=True)
     torch.manual_seed(a.seed)
     targets, sprites, texts, keys, flips = read_pairs(a.data, a.size)
     keep, held = TL.split_val(keys, a)
@@ -331,22 +450,38 @@ def train(a):
         state, size, a.width, a.blocks = read_head(a.init_head, a.size)
         if size != a.size:
             raise SystemExit(f"--init-head {a.init_head} is a {size} px head, not {a.size} px (--size)")
+    start, old = 0, None
+    if a.resume:
+        old = torch.load(a.resume, map_location="cpu", weights_only=True)
+        start, same = old["step"], {k: getattr(a, k) for k in ("size", "batch", "ema", "ema2")}
+        if old["run"] != same:
+            raise SystemExit(f"--resume: that run had {old['run']}, this one has {same}")
+        if a.steps <= start:
+            raise SystemExit(f"--resume: that run is at step {start}; --steps is the new end and must be above it")
+        a.width, a.blocks = old["width"], old["blocks"]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "args.json").write_text(json.dumps({k: v for k, v in vars(a).items() if k != "fn"}, indent=1))
     caps = [TL.template(t) for t in texts]
     caps_m = [TL.template(TL.mirror_text(t)) if f else c for t, f, c in zip(texts, flips, caps)]
-    text = TL.Texts(caps + caps_m, device)
+    text = (LiveTexts if a.live_text else TL.Texts)(caps + caps_m, device)
     sid, sid_m, flip_ok = text.ids(caps), text.ids(caps_m), torch.tensor(flips)
+    train_text = text   # the captions as training reads them; validation reads `text`
+    if a.trim_prompt:
+        train_text = text.trimmed(TL.trim_width(*(s[1] for s in text.sets)))
+        if not a.live_text:   # (live captions: trimmed() itself checks the lengths)
+            TL.check_trim(text, train_text, torch.cat([sid, sid_m, torch.zeros(1, dtype=sid.dtype)]))
+        print(f"training prompt width: {TL.trim_width(*(s[1] for s in text.sets))} of {text.sets[0][1].shape[1]}", flush=True)
     model = HEADS[a.size](check_trunk(TL.load_teacher(device)), a.width, a.blocks).to(device)
     if state:
         load_head(model, state, a.init_head)
     names, params = zip(*model.head_items())
     print(f"{len(keep)} pairs to train on, {len(held)} held out; {a.size} px head, "
           f"{sum(p.numel() for p in params) / 1e6:.2f}M parameters", flush=True)
-    X, X32 = TL.to_x0(targets, device), None if sprites is None else TL.to_x0(sprites, device)
+    X, X32 = to_x0(targets, device), None if sprites is None else to_x0(sprites, device)
     anchor = a.size == 64 and not a.no_anchor
-    opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd, betas=(0.9, 0.99))
+    opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd, betas=(0.9, 0.99),
+                            **({"fused": True} if a.fused_adam else {}))
     emas = {a.ema: [p.detach().clone() for p in params]}
     if a.ema2:
         emas[a.ema2] = [p.detach().clone() for p in params]
@@ -402,7 +537,16 @@ def train(a):
             if not tag and step == a.steps:
                 SM.save_safetensors(tensors, out / "head.safetensors", meta)
 
-    log = open(out / "log.jsonl", "w")
+    def save_state(step):
+        path = out / "state.pt"
+        part = path.with_name("state.pt.part")
+        torch.save({"step": step, "run": {k: getattr(a, k) for k in ("size", "batch", "ema", "ema2")}, "width": a.width,
+                    "blocks": a.blocks, "params": [p.detach() for p in params], "emas": list(emas.values()),
+                    "opt": opt.state_dict(), "gen": gen.get_state(), "rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None}, part)
+        part.replace(path)
+
+    log = open(out / "log.jsonl", "a" if a.resume else "w")
 
     def evaluate(step, t0):
         rec = {"step": step, **with_weights(emas[a.ema], validate)}
@@ -413,15 +557,91 @@ def train(a):
         log.write(json.dumps(rec) + "\n")
         log.flush()
 
-    run_model = model if a.compile == "off" else torch.compile(model, mode=None if a.compile == "default" else a.compile)
+    buckets = TL.sc_bucket_sizes(a.batch) if a.sparse_sc and a.compile != "off" else ()
+    if a.fast_bf16:
+        print(f"precast {TL.precast_frozen(model):,} frozen linear/conv values for BF16 autocast", flush=True)
+    model.trunk.share_kv = bool(a.share_kv)
+    if fusions:
+        from lora_triton import install
+        install(model.trunk, fusions)
+        if a.compile != "off":
+            import triton_cache
+            triton_cache.install()   # shorter compile, same kernels
+    options = {**({"fullgraph": True} if fusions else {}), **({"dynamic": False} if buckets else {})}
+    run_model = model if a.compile == "off" else torch.compile(
+        model, mode=None if a.compile == "default" else a.compile, **options)
+
+    def validated(step):
+        """evaluate() on the plain blocks, as train_lora.py does, then the kernels on again."""
+        if fusions:
+            install(model.trunk, "off")
+        evaluate(step, t0)
+        if fusions:
+            install(model.trunk, fusions)
+
+    def same_as_plain():
+        """Loss and gradient of one small batch with the optimizations off and on, uncompiled; stops if they differ."""
+        idx = rows[TL.check_rows(text, sid[rows], min(a.batch, 8))]
+        g = torch.Generator().manual_seed(1234)   # its own draws: the run's random numbers do not move
+        x0 = X[idx.to(device)]
+        eps, t = torch.randn(x0.shape, generator=g).to(device), torch.linspace(0.15, 0.85, len(idx), device=device)
+        extra = (block_noise(x0.shape, generator=g).to(device) if a.size == 16 else X32[idx.to(device)] if anchor else None)
+        ids = sid[idx].clone()
+        if len(ids) > 1:
+            ids[-1] = 0   # one dropped caption, as in training
+        use, tt = torch.arange(len(idx), device=device) % 2 == 0, t[:, None, None, None]
+        xt, fn = (1 - tt) * x0 + tt * eps, carried(model, a.size, a.anchor_until)
+
+        def one(on):
+            model.trunk.share_kv = "share_kv" in on
+            if fusions:
+                install(model.trunk, tuple(k for k in fusions if f"triton_{k}" in on) or "off")
+            tok, mask, pool = (train_text if "trim_prompt" in on else text).get(ids)
+            inputs = (xt, t, carry(pool, extra), tok, mask)
+            few = TL.sc_bucket_sizes(len(idx)) if buckets else ()
+            if "sparse_sc" in on:
+                sc = TL._compact_sc(fn, inputs, None, use, None, None, autocast_args(device), few)
+            else:
+                with torch.no_grad(), autocast(device):
+                    v0 = fn(*inputs, sc=torch.zeros_like(xt))
+                sc = torch.where(use[:, None, None, None], (xt - tt * v0.float()).clamp(-1, 1), 0.0)
+            with autocast(device):
+                v = fn(*inputs, sc=sc)
+            loss = (TL.loss_weights(x0) * (v.float() - (eps - x0)) ** 2).mean()
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            return loss.detach(), torch.cat([(torch.zeros_like(p) if p.grad is None else p.grad).flatten() for p in params])
+        try:
+            names = tuple(k for k in enabled if k not in ("fast_bf16", "prefetch_sc"))
+            if names:
+                print(f"optimizations match plain training on {len(ids)} rows of this data: {TL.compare_batch(one, names)}",
+                      flush=True)
+        finally:
+            opt.zero_grad(set_to_none=True)
+            model.trunk.share_kv = bool(a.share_kv)
+            if fusions:
+                install(model.trunk, fusions)
     gen = torch.Generator().manual_seed(a.seed)   # pairs, mirroring, caption dropout; t and noise use the device's own
     rows = torch.as_tensor(keep)
+    if old:
+        with torch.no_grad():
+            for mine, theirs in zip([params, *emas.values()], [old["params"], *old["emas"]]):
+                for p, q in zip(mine, theirs):
+                    p.copy_(q)
+        opt.load_state_dict(old["opt"])
+        gen.set_state(old["gen"])
+        torch.set_rng_state(old["rng"])
+        if device.type == "cuda" and old["cuda_rng"] is not None:
+            torch.cuda.set_rng_state(old["cuda_rng"], device)
+        print(f"going on from step {start}", flush=True)
     model.train()
+    if enabled and a.check_optimizations:
+        same_as_plain()
     t0 = t_log = time.time()
-    if len(held):
-        evaluate(0, t0)
-    total = 0.0
-    for step in range(1, a.steps + 1):
+    if len(held) and not old:
+        validated(0)
+    total, ahead = 0.0, []
+    for step in range(start + 1, a.steps + 1):
         for g in opt.param_groups:
             g["lr"] = lr_at(step, a)
         pick = rows[torch.randint(len(rows), (a.batch,), generator=gen)]
@@ -430,19 +650,32 @@ def train(a):
         ids = torch.where(torch.rand(a.batch, generator=gen) < a.p_empty, torch.zeros_like(ids), ids)
         on_dev, f = pick.to(device), flip.to(device)[:, None, None, None]
         x0 = torch.where(f, X[on_dev].flip(-1), X[on_dev])
-        tok, mask, pool = text.get(ids)
-        t = TL.shift_t(torch.sigmoid(torch.randn(a.batch, device=device)), a.shift).clamp(1e-4, 1 - 1e-4)
-        eps = torch.randn_like(x0)
+        tok, mask, pool = train_text.get(ids)
+        use_sc = sc_rows = None
+        if a.prefetch_sc:
+            if not ahead:   # (a window ends where the state is saved, so a resumed run draws the same numbers)
+                ahead = list(TL.sc_draws(x0, a.shift, min(50, a.steps - step + 1, a.save_every - (step - 1) % a.save_every)))
+            t, eps, use_sc, sc_rows = ahead.pop(0)
+        else:
+            t = TL.shift_t(torch.sigmoid(torch.randn(a.batch, device=device)), a.shift).clamp(1e-4, 1 - 1e-4)
+            eps = torch.randn_like(x0)
         z = block_noise(x0.shape, device) if a.size == 16 else None
         tt = t[:, None, None, None]
         xt = (1 - tt) * x0 + tt * eps
-        fn = anchored(run_model, torch.where(f, X32[on_dev].flip(-1), X32[on_dev]), a.anchor_until) if anchor else run_model
+        a32 = torch.where(f, X32[on_dev].flip(-1), X32[on_dev]) if anchor else None
+        fn = anchored(run_model, a32, a.anchor_until) if anchor else run_model
         extra = {} if z is None else {"z": z}
         zero = {} if a.size == 64 else {"sc": torch.zeros_like(xt)}
-        with torch.no_grad(), autocast(device):   # self-conditioning on half the batch
-            v0 = fn(xt, t, pool, tok, mask, **zero, **extra)
-        est = (xt - tt * v0.float()).clamp(-1, 1)
-        sc = torch.where((torch.rand(a.batch, device=device) < 0.5)[:, None, None, None], est, torch.zeros_like(est))
+        if a.sparse_sc:   # self-conditioning on half the batch: only those rows, or
+            use_sc = torch.rand(a.batch, device=device) < 0.5 if use_sc is None else use_sc
+            sc = TL._compact_sc(carried(run_model, a.size, a.anchor_until),
+                                (xt, t, carry(pool, z if a.size == 16 else a32), tok, mask), None, use_sc, None, None,
+                                autocast_args(device), buckets, sc_rows)
+        else:             # every row, and half of them used
+            with torch.no_grad(), autocast(device):
+                v0 = fn(xt, t, pool, tok, mask, **zero, **extra)
+            est = (xt - tt * v0.float()).clamp(-1, 1)
+            sc = torch.where((torch.rand(a.batch, device=device) < 0.5)[:, None, None, None], est, torch.zeros_like(est))
         with autocast(device):
             v = fn(xt, t, pool, tok, mask, sc=sc, **extra)
         loss = (TL.loss_weights(x0) * (v.float() - (eps - x0)) ** 2).mean()
@@ -464,9 +697,11 @@ def train(a):
                   flush=True)
             total, t_log = 0.0, now
         if len(held) and (step % a.eval_every == 0 or step == a.steps):
-            evaluate(step, t0)
+            validated(step)
         if (step % a.save_every == 0 and step >= a.save_from) or step == a.steps:
             save(step)
+            if a.save_state:
+                save_state(step)
     log.close()
     print(f"done: {out / 'head.safetensors'}", flush=True)
     return out / "head.safetensors"
@@ -582,13 +817,35 @@ def main(argv=None):
     t.add_argument("--shift", type=float, default=None, help="flow shift of the training t, below 1 = less noise, more "
                    "texture [64 px: 1, 16 px: 0.5]")
     t.add_argument("--no-anchor", action="store_true", help="64 px: train without the anchor")
-    t.add_argument("--compile", choices=("off", "default", "reduce-overhead"), default="off", help="torch.compile for the "
-                   "training step: a few minutes of warm-up, then faster steps")
+    t.add_argument("--compile", choices=("off", "default", "reduce-overhead", "max-autotune-no-cudagraphs"),
+                   default="off", help="torch.compile for the training step: a few minutes of warm-up, then faster steps")
+    t.add_argument("--fused-adam", action="store_true", help="AdamW's fused kernel: a little faster on a GPU")
+    t.add_argument("--tf32", action="store_true", help="NVIDIA GPUs: faster, slightly less exact fp32 matrix products")
+    flag = argparse.BooleanOptionalAction   # the same names as in train_lora.py, see docs/lora-blackwell.md
+    t.add_argument("--fast-bf16", action=flag, help="precast the frozen model's linear and conv weights for CUDA BF16")
+    t.add_argument("--trim-prompt", action=flag, help="skip trailing text positions that no caption of the set uses")
+    t.add_argument("--share-kv", action=flag, help="project caption K/V once per looped block and forward")
+    t.add_argument("--sparse-sc", action=flag, help="self-conditioning estimate only for the rows that use it")
+    t.add_argument("--prefetch-sc", action=flag, help="pick those rows for 50 steps at once (needs --sparse-sc)")
+    t.add_argument("--triton-train", choices=("off", "qk", "norm", "gate", "all"), default="off",
+                   help="fused kernels for the frozen model's blocks (CUDA and Triton)")
+    for name in TL.TRITON_FUSIONS:
+        t.add_argument(f"--triton-{name}", action=flag, default=None, help=f"override the {name} fusion in --triton-train")
+    t.add_argument("--check-optimizations", action=flag, default=True, help="before training, compare these optimizations "
+                   "with plain training on one small batch and stop if they disagree")
     t.add_argument("--log-every", type=int, default=100)
     t.add_argument("--eval-every", type=int, default=250, help="steps between validation losses [250]")
     t.add_argument("--save-every", type=int, default=500, help="steps between saved heads [500]")
     t.add_argument("--save-from", type=int, default=0, help="first step to save at")
     t.add_argument("--text-cache", default="", help="folder that keeps the encoded captions for the next run")
+    t.add_argument("--live-text", action="store_true", help="encode each batch's captions during training instead of all "
+                   "of them before it, for sets with very many captions: saves about 0.3 MB of RAM per caption, costs "
+                   "time per step and GPU memory for the encoder")
+    t.add_argument("--save-state", action="store_true", help="keep state.pt in the run folder, rewritten at every save: "
+                   "weights, both EMAs, optimizer and random state, for --resume")
+    t.add_argument("--resume", default="", metavar="STATE.PT", help="go on from a --save-state file to --steps, the new "
+                   "total. The learning rate is the one these options give at each step, so a larger --steps raises it "
+                   "again; the same --steps finishes a stopped run as it would have ended")
     s = sub.add_parser("sheet", help="draw pairs with a head: sprite, head, picture from the set")
     s.add_argument("--head", required=True, help="a head file from train, or a published one")
     s.add_argument("--size", type=int, choices=SIZES, default=None, help="only for a head file that does not record it")

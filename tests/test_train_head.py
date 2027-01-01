@@ -6,6 +6,7 @@ fresh head, the anchor, short runs, the saved file, the pair folder and the shee
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -20,8 +21,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 import solstice_metadata as SM  # noqa: E402
 import train_head as H  # noqa: E402
 import train_lora as T  # noqa: E402
-from test_train_lora_slider import FakeTexts, toy_inputs, toy_model  # noqa: E402
+from test_train_lora_slider import TOY, FakeTexts, toy_inputs, toy_model  # noqa: E402
 
+REAL_TEXTS = T.Texts
 SIZES = pytest.mark.parametrize("size", [64, 16])
 
 
@@ -123,6 +125,13 @@ def test_anchor_holds_the_averages_above_until():
     torch.testing.assert_close(x0[1], free[1], rtol=0, atol=1e-5)
 
 
+@pytest.mark.parametrize("chunk", [1, 3, 7, 100])
+def test_sprites_convert_the_same_in_parts(chunk):
+    pics = np.random.default_rng(0).integers(0, 256, (7, 16, 16, 4), np.uint8)
+    a, b = T.to_x0(pics, torch.device("cpu")), H.to_x0(pics, torch.device("cpu"), chunk)
+    assert torch.equal(a, b) and a.dtype == b.dtype and b.is_contiguous()
+
+
 # --- runs -------------------------------------------------------------------------------------------
 @SIZES
 def test_a_run_learns_and_saves_only_the_head(run, tmp_path, size):
@@ -173,6 +182,151 @@ def test_the_frozen_model_stays_as_it_is(run, monkeypatch):
 def test_one_text_encoder(run):
     with pytest.raises(SystemExit, match="one text encoder"):
         run("a", 64, "--text-encoder", "mixed")
+
+
+class ToyEncoder:
+    """Stands in for generate.TextEncoder: a small attention layer over the caption's letters, padding masked."""
+
+    class Batch(dict):
+        __getattr__ = dict.__getitem__
+
+        def to(self, device):
+            return self
+
+    def __init__(self, name, device, dtype=None):
+        self.prism = name.startswith("prism")
+        g = torch.Generator().manual_seed(7)
+        self.emb = torch.randn(128, 16, generator=g)
+        self.out = torch.randn(16, TOY["constructor"]["text_dim"], generator=g)
+
+    def tokenizer(self, strings, padding=None, max_length=64, truncation=True, return_tensors=None):
+        if not padding:
+            return self.Batch(input_ids=[[1, *s.encode("ascii")] for s in strings])
+        ids = torch.zeros(len(strings), max_length, dtype=torch.long)
+        for i, s in enumerate(strings):
+            row = torch.tensor([1, *s.encode("ascii")][:max_length])
+            ids[i, :len(row)] = row
+        return self.Batch(input_ids=ids, attention_mask=(ids > 0).long())
+
+    def encoder(self, input_ids, attention_mask):
+        x = self.emb[input_ids]
+        x = F.scaled_dot_product_attention(x, x, x, attn_mask=attention_mask.bool()[:, None]) + x
+        tokens = x @ self.out
+        return SimpleNamespace(tokens=tokens, last_hidden_state=tokens, pool=tokens[:, 0] * 2)
+
+
+@pytest.mark.parametrize("encoder", ["t5gemma", "prism-60m"])
+def test_live_text_gives_the_cached_features(monkeypatch, encoder):
+    monkeypatch.setattr(T.G, "TextEncoder", ToyEncoder)
+    monkeypatch.setattr(T, "ENCODERS", [(encoder, 1.0)])
+    for k in ("TEXT_DEVICE", "TEXT_DTYPE", "TEXT_CACHE"):
+        monkeypatch.setattr(T, k, None)
+    caps = [f"square {i}, facing {'left' * (i % 20)}" for i in range(70)]   # (some are longer than 64 tokens)
+    cached, live = (c(caps, torch.device("cpu")) for c in (T.Texts, H.LiveTexts))
+    for some in ([caps[20], caps[1]], [caps[3], caps[69], caps[3], ""], [""]):
+        ids = live.ids(some)
+        assert torch.equal(ids, cached.ids(some))
+        for a, b in zip(cached.get(ids), live.get(ids)):
+            assert a.dtype == b.dtype and not b.is_inference()
+            torch.testing.assert_close(b, a, rtol=1e-3, atol=1e-3)
+
+
+@SIZES
+def test_live_text_trains_like_cached_text(run, monkeypatch, size):
+    monkeypatch.setattr(T, "Texts", REAL_TEXTS)
+    monkeypatch.setattr(T.G, "TextEncoder", ToyEncoder)
+    a, b = run("a", size), run("b", size, "--live-text")
+    for x, y in zip(evals(a), evals(b)):
+        assert x["val"] == pytest.approx(y["val"], rel=1e-3) and x["ema2"]["val"] == pytest.approx(y["ema2"]["val"], rel=1e-3)
+    (a, meta_a), (b, meta_b) = (saved(d / "head.safetensors") for d in (a, b))
+    assert meta_a["text_encoders"] == meta_b["text_encoders"]
+    for k in a:
+        torch.testing.assert_close(b[k], a[k], rtol=1e-3, atol=1e-3)
+
+
+@SIZES
+def test_resume_ends_where_the_whole_run_does(run, size):
+    whole = run("a", size, "--steps", "12", "--floor", "1")   # (--floor 1: the same rate for both lengths)
+    half = run("b", size, "--steps", "6", "--floor", "1", "--save-state")
+    assert not (whole / "state.pt").exists()
+    rest = run("b", size, "--steps", "12", "--floor", "1", "--resume", str(half / "state.pt"), "--width", "99")
+    assert [r["step"] for r in evals(rest)] == [0, 3, 6, 9, 12] and evals(rest)[-1]["val"] == pytest.approx(
+        evals(whole)[-1]["val"], rel=1e-3)
+    for name in ("head.safetensors", "head_ema2_000012.safetensors"):
+        a, b = saved(whole / name)[0], saved(rest / name)[0]
+        for k in a:
+            torch.testing.assert_close(b[k], a[k], rtol=1e-3, atol=1e-3)
+
+
+def test_options_that_do_not_fit(run, tmp_path):
+    with pytest.raises(SystemExit, match="leave out --text-cache"):
+        run("a", 64, "--live-text", "--text-cache", str(tmp_path / "cache"))
+    state = str(run("b", 64, "--save-state") / "state.pt")
+    for extra, message in ((["--init-head", "x"], "not both"), (["--steps", "6"], "must be above"),
+                           (["--steps", "9", "--batch", "2"], "that run had")):
+        with pytest.raises(SystemExit, match=message):
+            run("c", 64, "--resume", state, *extra)
+
+
+def test_speed_options(run):
+    a, b = (saved(run(n, 16, *x) / "head.safetensors")[0] for n, x in (("a", []), ("b", ["--fused-adam", "--tf32"])))
+    for k in a:
+        torch.testing.assert_close(b[k], a[k], rtol=1e-3, atol=1e-3)
+
+
+@SIZES
+@pytest.mark.parametrize("live", [(), ("--live-text",)])
+def test_optimizations_train_like_plain(run, monkeypatch, capsys, size, live):
+    monkeypatch.setattr(T, "Texts", REAL_TEXTS)
+    monkeypatch.setattr(T.G, "TextEncoder", ToyEncoder)
+    a, b = run("a", size), run("b", size, "--share-kv", "--trim-prompt", "--sparse-sc", *live)
+    said = capsys.readouterr().out
+    assert "training prompt width: 44 of 64" in said and "optimizations match plain training" in said
+    a, b = (saved(d / "head.safetensors")[0] for d in (a, b))
+    for k in a:
+        torch.testing.assert_close(b[k], a[k], rtol=1e-3, atol=1e-3)
+
+
+def test_no_anchor_with_picked_rows(run):
+    a, b = (saved(run(n, 64, "--no-anchor", *x) / "head.safetensors")[0] for n, x in (("a", []), ("b", ["--sparse-sc"])))
+    for k in a:
+        torch.testing.assert_close(b[k], a[k], rtol=1e-3, atol=1e-3)
+
+
+def test_prefetched_rows_resume_alike(run):
+    extra = ("--floor", "1", "--sparse-sc", "--prefetch-sc")
+    whole = run("a", 16, "--steps", "9", *extra)
+    half = run("b", 16, "--steps", "6", "--save-state", *extra)
+    rest = run("b", 16, "--steps", "9", "--resume", str(half / "state.pt"), *extra)
+    a, b = (saved(d / "head.safetensors")[0] for d in (whole, rest))
+    for k in a:
+        torch.testing.assert_close(b[k], a[k], rtol=1e-3, atol=1e-3)
+
+
+def test_a_wrong_optimization_stops_the_run(run, monkeypatch):
+    plain = T._compact_sc
+    monkeypatch.setattr(T, "_compact_sc", lambda *a, **k: plain(*a, **k) + 1)
+    with pytest.raises(SystemExit, match="does not match plain training"):
+        run("a", 16, "--sparse-sc")
+
+
+def test_optimizations_that_do_not_fit(run):
+    for extra, message in ((["--prefetch-sc"], "requires --sparse-sc"), (["--triton-train", "all"], "requires CUDA"),
+                           (["--fast-bf16"], "requires CUDA"), (["--sparse-sc", "--compile", "default"], "reduce-overhead"),
+                           (["--triton-qk", "--compile", "max-autotune-no-cudagraphs"], "reduce-overhead")):
+        with pytest.raises(SystemExit, match=message):
+            run("a", 16, *extra)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+@SIZES
+def test_gpu_optimizations(run, size):
+    pytest.importorskip("triton")
+    gpu = ("--device", "cuda", "--fused-adam")
+    a = evals(run("a", size, *gpu))
+    b = evals(run("b", size, *gpu, "--fast-bf16", "--triton-train", "all", "--share-kv", "--sparse-sc", "--prefetch-sc",
+                  "--compile", "reduce-overhead"))
+    assert a[0]["val"] == pytest.approx(b[0]["val"], rel=0.01) and b[-1]["val"] < b[0]["val"]
 
 
 def test_learning_rate():

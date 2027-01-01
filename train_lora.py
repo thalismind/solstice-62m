@@ -1897,7 +1897,7 @@ class Texts:
     encoder) and move to `device` a batch at a time. --text-device and --text-encoder-dtype (TEXT_DEVICE, TEXT_DTYPE)
     choose where and how the encoders run for that one pass."""
 
-    def __init__(self, captions, device, encoders=None):
+    def __init__(self, captions, device, encoders=None, *, bench=None):
         self.strings = [""] + sorted(set(captions) - {""})
         self.where = {s: i for i, s in enumerate(self.strings)}
         self.device = device
@@ -1905,7 +1905,7 @@ class Texts:
         names = list(encoders or [ENCODERS[0][0]])
         if len(names) > 1:
             self.check(names)
-        self.sets = [self.cached(n, TEXT_DTYPE if len(names) == 1 or n == "t5gemma" else None) for n in names]
+        self.sets = [bench.conditioning(self.strings)] if bench else [self.cached(n, TEXT_DTYPE if len(names) == 1 or n == "t5gemma" else None) for n in names]
 
     @staticmethod
     def check(names):
@@ -2046,13 +2046,14 @@ def sc_indices(masks):
     return active.nonzero(as_tuple=True)[1].split(counts)
 
 
-def sc_draws(x0, flow_shift, count):
+def sc_draws(x0, flow_shift, count, generator=None):
     """Preserve the ordinary trainer's per-step draw order and tensor layouts."""
     draws = []
     for _ in range(count):
-        t = shift_t(torch.sigmoid(torch.randn(len(x0), device=x0.device)), flow_shift).clamp(1e-4, 1 - 1e-4)
-        eps = torch.randn_like(x0)
-        use = torch.rand(len(x0), device=x0.device) < 0.5
+        t = shift_t(torch.sigmoid(torch.randn(len(x0), device=x0.device, generator=generator)), flow_shift).clamp(1e-4, 1 - 1e-4)
+        eps = (torch.randn_like(x0) if generator is None else
+               torch.randn(x0.shape, device=x0.device, dtype=x0.dtype, generator=generator))
+        use = torch.rand(len(x0), device=x0.device, generator=generator) < 0.5
         draws.append((t, eps, use))
     rows = sc_indices([d[2] for d in draws])
     return ((*d, r) for d, r in zip(draws, rows))
@@ -2403,6 +2404,7 @@ def triton_fusions(a):
 
 
 def train(a):
+    bench = getattr(a, "bench", None)
     fuse_ab = getattr(a, "fuse_ab", False)
     triton_mode = triton_fusions(a)
     train_graph = getattr(a, "train_graph", False)
@@ -2546,7 +2548,7 @@ def train(a):
     for texts_n in forms.values():   # a wording that mentions writing keeps its sprite from being mirrored, as captions do
         flip_ok[:n_set] = [f and not _NO_FLIP.search(c) for f, c in zip(flip_ok, texts_n)]
     text = Texts(caps + caps_m + sum(form_caps + form_caps_m, []) + v_caps + [c for v in extra.values() for c in v],
-                 device, [n for n, _ in ENCODERS])
+                 device, [n for n, _ in ENCODERS], **({"bench": bench} if bench else {}))
     train_src = text   # the captions as the training rows read them; validation and scoring read `text`
     if a.trim_prompt:
         full = text.sets[0][1].shape[1]
@@ -2582,7 +2584,7 @@ def train(a):
         drawn = [sid, sid_m] + ([sid_mix.flatten(), sid_mix_m.flatten()] if mix else [])
         check_trim(text, train_src, torch.cat(drawn + [torch.zeros(1, dtype=sid.dtype)]))
     flip_ok = torch.tensor([bool(f) for f in flip_ok])   # --flip 0 gives 0s, and torch.where needs a bool mask
-    x0_all = to_x0(images, device)
+    x0_all = to_x0(images, "cpu" if bench else device).to(device)
     if pairs:
         # the doodles, row for row with x0_all (zeros on the prior rows, which never read them)
         x0_dd = torch.cat([to_x0(d_images, device), torch.zeros_like(x0_all[n_set:])])
@@ -2897,10 +2899,10 @@ def train(a):
                    or f.startswith("triton_")]
         try:
             if checked:
-                print(f"optimizations match plain training on {len(c_ids)} rows of this data: "
-                      f"{compare_batch(check_run, tuple(checked))}", flush=True)
-        except torch.OutOfMemoryError:
-            print("WARNING: not enough GPU memory to check the optimizations against plain training", flush=True)
+                from lora_benchmark import checked_optimizations
+                summary = checked_optimizations(bench, compare_batch, check_run, checked)
+                if summary is not None:
+                    print(f"optimizations match plain training on {len(c_ids)} rows of this data: {summary}", flush=True)
         finally:   # back to exactly the state training starts from
             opt.zero_grad(set_to_none=True)
             model.share_kv = bool(a.share_kv)
@@ -2932,11 +2934,17 @@ def train(a):
     clip_with_norm = getattr(torch.nn.utils, "clip_grads_with_norm_", None)
     half, t_half, t_last = start + (a.steps - start) // 2, None, None
     use_sc = sc_rows = None
+    if bench:
+        bench.check(x0_all, sid, width, plan, adapters)
+        torch.cuda.synchronize()
+        first_start = time.perf_counter()
     for step in range(start + 1, last_step + 1):
         if step in (half + 1, a.steps) and device.type == "cuda":
             torch.cuda.synchronize()   # the loop no longer waits for the GPU each step: wait here, for the two clock reads
         if step == half + 1:
             t_half = time.time()
+            if bench:
+                steady_start = time.perf_counter()
         if step == a.steps:
             t_last = time.time()   # before the last step and its evaluation
         for gr in opt.param_groups:
@@ -2999,7 +3007,10 @@ def train(a):
             # rectified flow, as the teacher was trained: x_t = (1 - t) x0 + t eps, target velocity eps - x0
             if a.prefetch_sc:
                 if (step - start - 1) % 50 == 0:
-                    draws = sc_draws(x0, a.flow_shift, min(50, last_step - step + 1))
+                    if bench:
+                        draws = bench.window(sc_draws(x0, a.flow_shift, 50, bench.rng))
+                    else:
+                        draws = sc_draws(x0, a.flow_shift, min(50, last_step - step + 1))
                 t, eps, use_sc, sc_rows = next(draws)
             else:
                 t = shift_t(torch.sigmoid(torch.randn(a.batch, device=device)), a.flow_shift).clamp(1e-4, 1 - 1e-4)
@@ -3031,6 +3042,8 @@ def train(a):
                 loss = loss + a.consistency * consistency_loss(xt, t, v, cons_a[sp_pick], cons_b[sp_pick])
             opt.zero_grad(set_to_none=True)
             loss.backward()
+        if bench and bench.probe:
+            bench.snapshot(adapters, step, True)
         # pre-clip gradient norms of all A and all B parameters, averaged over the logging interval
         if clip_with_norm is not None:   # each tensor's norm once, for the log and the clip alike (the same values)
             norms = torch._foreach_norm([p.grad for p in params])   # params order: A, B, A, B, ...
@@ -3042,6 +3055,17 @@ def train(a):
             gn_b = gn_b + torch.linalg.vector_norm(torch.stack(torch._foreach_norm([p.grad for p in b_params])))
             torch.nn.utils.clip_grad_norm_(params, 1.0)
         opt.step()
+        if bench and bench.probe:
+            bench.probe_step(step, loss, opt, params, adapters, block_step)
+            if step == 2:
+                log.close()
+                return
+        if bench and step in (1, last_step):
+            torch.cuda.synchronize()
+            if step == 1:
+                bench.first = time.perf_counter() - first_start
+            else:
+                bench.steady = time.perf_counter() - steady_start
         losses.append(loss.detach())   # read every 50 steps: no wait for the GPU in between
         if step % 50 == 0 or (a.log_step_losses and step == a.steps):
             values = torch.stack(losses).tolist()
@@ -3093,6 +3117,8 @@ def train(a):
         plain(True)
         score(step)
     save_lora(adapters, out / "lora.safetensors", meta, SAVE_DTYPE)
+    if bench:
+        bench.finish(opt, params, optimizations, block_step)
     if evals:
         best = min(evals[1:] or evals, key=lambda r: r["val"])
         (out / "val_best.json").write_text(json.dumps({"best": best, "curve": evals}, indent=1))
@@ -3458,6 +3484,8 @@ def main(argv=None):
                    "weights)")
     t.add_argument("--numbered-save-dtype", choices=("fp32", "bf16"), default="fp32", help="tensor dtype of the numbered "
                    "lora_NNNNNN.safetensors saves (default fp32, the files --init-lora continues from)")
+    import lora_benchmark
+    lora_benchmark.arguments(t)
     add_optimization_args(t)
     t.add_argument("--log-step-losses", action="store_true",
                    help="include individual losses in each log interval for paired training comparisons")
@@ -3564,6 +3592,8 @@ def main(argv=None):
                     "mirrored)")
     fs.add_argument("--name", default="", help="new ss_output_name")
     a = p.parse_args(argv)
+    if a.cmd == "train" and lora_benchmark.dispatch(a, _sys.modules.get(__name__)):
+        return
     if a.cmd == "flip-slider":
         return flip_slider(a)
     if a.cmd == "shared":

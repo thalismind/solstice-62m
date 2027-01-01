@@ -1,0 +1,257 @@
+arm,prompt,seed,area,blank,border,isolated,colours
+euler,gem,101,304,0,0,0,255
+euler,golden flask,101,293,0,0,1,234
+euler,large coin,101,434,0,0,0,308
+euler,button,101,295,0,0,0,225
+euler,harp,101,329,0,0,0,228
+euler,watering can,101,276,0,0,0,217
+euler,anchor,101,238,0,0,0,173
+euler,feather,101,316,0,0,0,262
+heun,gem,101,306,0,0,0,254
+heun,golden flask,101,293,0,0,1,241
+heun,large coin,101,434,0,0,0,316
+heun,button,101,295,0,0,0,216
+heun,harp,101,328,0,0,0,237
+heun,watering can,101,283,0,0,0,223
+heun,anchor,101,237,0,0,0,169
+heun,feather,101,314,0,0,0,254
+late,gem,101,306,0,0,0,244
+late,golden flask,101,293,0,0,1,239
+late,large coin,101,434,0,0,0,346
+late,button,101,295,0,0,0,211
+late,harp,101,328,0,0,0,219
+late,watering can,101,274,0,0,0,221
+late,anchor,101,239,0,0,0,170
+late,feather,101,316,0,0,0,258
+mid,gem,101,303,0,0,0,241
+mid,golden flask,101,293,0,0,2,235
+mid,large coin,101,435,0,0,0,340
+mid,button,101,295,0,0,0,223
+mid,harp,101,324,0,0,0,224
+mid,watering can,101,276,0,0,0,228
+mid,anchor,101,239,0,0,0,170
+mid,feather,101,315,0,0,0,268
+euler,gem,102,353,0,0,0,302
+euler,golden flask,102,350,0,0,0,265
+euler,large coin,102,436,0,0,0,286
+euler,button,102,394,0,0,0,298
+euler,harp,102,359,0,0,0,246
+euler,watering can,102,287,0,0,0,211
+euler,anchor,102,315,0,0,0,224
+euler,feather,102,271,0,0,0,234
+heun,gem,102,355,0,0,0,316
+heun,golden flask,102,346,0,0,0,271
+heun,large coin,102,436,0,0,0,287
+heun,button,102,394,0,0,0,300
+heun,harp,102,344,0,0,0,238
+heun,watering can,102,272,0,0,0,200
+heun,anchor,102,319,0,0,0,231
+heun,feather,102,270,0,0,0,235
+late,gem,102,355,0,0,0,296
+late,golden flask,102,350,0,0,0,261
+late,large coin,102,436,0,0,0,256
+late,button,102,393,0,0,0,303
+late,harp,102,354,0,0,0,245
+late,watering can,102,282,0,0,0,215
+late,anchor,102,314,0,0,0,215
+late,feather,102,270,0,0,0,231
+mid,gem,102,353,0,0,0,287
+mid,golden flask,102,349,0,0,0,263
+mid,large coin,102,436,0,0,0,310
+mid,button,102,389,0,0,0,283
+mid,harp,102,357,0,0,0,239
+mid,watering can,102,277,0,0,0,222
+mid,anchor,102,316,0,0,0,228
+mid,feather,102,264,0,0,0,225
+euler,gem,103,304,0,0,0,258
+euler,golden flask,103,527,0,0,0,389
+euler,large coin,103,616,0,0,0,423
+euler,button,103,458,0,0,0,378
+euler,harp,103,386,0,0,0,288
+euler,watering can,103,331,0,0,3,234
+euler,anchor,103,293,0,0,0,183
+euler,feather,103,340,0,0,0,288
+heun,gem,103,319,0,0,0,284
+heun,golden flask,103,534,0,0,0,409
+heun,large coin,103,616,0,0,0,439
+heun,button,103,458,0,0,0,392
+heun,harp,103,379,0,0,0,289
+heun,watering can,103,348,0,0,0,255
+heun,anchor,103,306,0,0,2,205
+heun,feather,103,340,0,0,0,296
+late,gem,103,305,0,0,0,260
+late,golden flask,103,522,0,0,0,404
+late,large coin,103,612,0,0,0,454
+late,button,103,458,0,0,0,359
+late,harp,103,350,0,0,0,257
+late,watering can,103,348,0,0,2,268
+late,anchor,103,312,0,0,3,205
+late,feather,103,332,0,0,0,290
+mid,gem,103,304,0,0,0,261
+mid,golden flask,103,524,0,0,0,384
+mid,large coin,103,612,0,0,0,464
+mid,button,103,458,0,0,0,347
+mid,harp,103,336,0,0,0,226
+mid,watering can,103,341,0,0,0,258
+mid,anchor,103,299,0,0,3,184
+mid,feather,103,340,0,0,0,297
+euler,gem,104,347,0,0,0,300
+euler,golden flask,104,354,0,0,0,275
+euler,large coin,104,626,0,0,0,488
+euler,button,104,386,0,0,0,281
+euler,harp,104,377,0,0,0,297
+euler,watering can,104,383,0,0,0,284
+euler,anchor,104,284,0,0,0,187
+euler,feather,104,293,0,0,0,245
+heun,gem,104,350,0,0,0,301
+heun,golden flask,104,354,0,0,0,280
+heun,large coin,104,630,0,0,0,507
+heun,button,104,390,0,0,0,282
+heun,harp,104,374,0,0,0,303
+heun,watering can,104,394,0,0,0,300
+heun,anchor,104,269,0,0,0,171
+heun,feather,104,293,0,0,0,252
+late,gem,104,342,0,0,0,296
+late,golden flask,104,354,0,0,0,280
+late,large coin,104,626,0,0,0,482
+late,button,104,396,0,0,0,309
+late,harp,104,372,0,0,0,295
+late,watering can,104,387,0,0,0,302
+late,anchor,104,271,0,0,0,172
+late,feather,104,290,0,0,0,258
+mid,gem,104,347,0,0,0,307
+mid,golden flask,104,354,0,0,0,279
+mid,large coin,104,625,0,0,0,486
+mid,button,104,395,0,0,0,320
+mid,harp,104,376,0,0,0,297
+mid,watering can,104,388,0,0,0,306
+mid,anchor,104,271,0,0,0,171
+mid,feather,104,293,0,0,0,253
+euler,pineapple,101,300,0,0,0,234
+euler,apple,101,320,0,0,0,259
+euler,carrot,101,301,0,0,0,222
+euler,pear,101,277,0,0,0,201
+euler,bicycle,101,400,0,0,0,316
+euler,sailboat,101,254,0,0,0,177
+euler,airplane,101,288,0,0,0,225
+euler,train engine,101,480,0,0,0,337
+heun,pineapple,101,300,0,0,0,238
+heun,apple,101,320,0,0,0,264
+heun,carrot,101,301,0,0,0,236
+heun,pear,101,277,0,0,0,214
+heun,bicycle,101,388,0,0,0,299
+heun,sailboat,101,250,0,0,0,178
+heun,airplane,101,278,0,0,0,224
+heun,train engine,101,473,0,0,0,340
+late,pineapple,101,300,0,0,0,248
+late,apple,101,321,0,0,0,258
+late,carrot,101,301,0,0,0,223
+late,pear,101,277,0,0,0,198
+late,bicycle,101,377,0,0,0,296
+late,sailboat,101,250,0,0,0,169
+late,airplane,101,281,0,0,0,226
+late,train engine,101,458,0,0,0,330
+mid,pineapple,101,301,0,0,0,255
+mid,apple,101,324,0,0,0,265
+mid,carrot,101,296,0,0,0,234
+mid,pear,101,275,0,0,0,209
+mid,bicycle,101,383,0,0,0,291
+mid,sailboat,101,254,0,0,0,174
+mid,airplane,101,278,0,0,0,218
+mid,train engine,101,454,0,0,0,312
+euler,pineapple,102,392,0,0,0,327
+euler,apple,102,399,0,0,0,302
+euler,carrot,102,305,0,0,0,236
+euler,pear,102,295,0,0,0,212
+euler,bicycle,102,369,0,0,0,256
+euler,sailboat,102,341,0,0,0,240
+euler,airplane,102,366,0,0,0,276
+euler,train engine,102,453,0,0,0,307
+heun,pineapple,102,389,0,0,0,332
+heun,apple,102,405,0,0,0,316
+heun,carrot,102,304,0,0,0,232
+heun,pear,102,295,0,0,0,220
+heun,bicycle,102,370,0,0,0,257
+heun,sailboat,102,341,0,0,0,234
+heun,airplane,102,369,0,0,0,276
+heun,train engine,102,453,0,0,0,327
+late,pineapple,102,391,0,0,0,319
+late,apple,102,400,0,0,0,310
+late,carrot,102,306,0,0,0,233
+late,pear,102,296,0,0,0,224
+late,bicycle,102,373,0,0,0,284
+late,sailboat,102,339,0,0,0,242
+late,airplane,102,367,0,0,0,272
+late,train engine,102,461,0,0,0,290
+mid,pineapple,102,390,0,0,0,318
+mid,apple,102,398,0,0,0,312
+mid,carrot,102,309,0,0,0,245
+mid,pear,102,292,0,0,0,220
+mid,bicycle,102,377,0,0,0,295
+mid,sailboat,102,339,0,0,0,248
+mid,airplane,102,372,0,0,0,280
+mid,train engine,102,459,0,0,0,300
+euler,pineapple,103,584,0,0,0,455
+euler,apple,103,359,0,0,0,261
+euler,carrot,103,409,0,0,0,324
+euler,pear,103,371,0,0,0,294
+euler,bicycle,103,393,0,0,0,314
+euler,sailboat,103,436,0,0,0,275
+euler,airplane,103,370,0,0,0,283
+euler,train engine,103,549,0,0,0,314
+heun,pineapple,103,594,0,0,0,457
+heun,apple,103,365,0,0,0,272
+heun,carrot,103,412,0,0,0,341
+heun,pear,103,373,0,0,0,300
+heun,bicycle,103,416,0,0,0,330
+heun,sailboat,103,436,0,0,0,291
+heun,airplane,103,371,0,0,0,305
+heun,train engine,103,548,0,0,0,361
+late,pineapple,103,564,0,0,0,440
+late,apple,103,369,0,0,0,278
+late,carrot,103,412,0,0,0,337
+late,pear,103,372,0,0,0,284
+late,bicycle,103,415,0,0,0,322
+late,sailboat,103,436,0,0,0,273
+late,airplane,103,377,0,0,0,282
+late,train engine,103,549,0,0,0,353
+mid,pineapple,103,568,0,0,0,430
+mid,apple,103,371,0,0,0,279
+mid,carrot,103,412,0,0,0,338
+mid,pear,103,380,0,0,0,303
+mid,bicycle,103,412,0,0,0,321
+mid,sailboat,103,434,0,0,0,270
+mid,airplane,103,373,0,0,0,277
+mid,train engine,103,551,0,0,0,367
+euler,pineapple,104,398,0,0,0,330
+euler,apple,104,391,0,0,0,327
+euler,carrot,104,319,0,0,0,232
+euler,pear,104,310,0,0,0,250
+euler,bicycle,104,361,0,0,0,270
+euler,sailboat,104,401,0,0,0,264
+euler,airplane,104,415,0,0,0,296
+euler,train engine,104,624,0,0,0,400
+heun,pineapple,104,398,0,0,0,340
+heun,apple,104,389,0,0,0,308
+heun,carrot,104,314,0,0,0,234
+heun,pear,104,312,0,0,0,264
+heun,bicycle,104,357,0,0,0,268
+heun,sailboat,104,388,0,0,0,248
+heun,airplane,104,415,0,0,0,324
+heun,train engine,104,627,0,0,0,453
+late,pineapple,104,403,0,0,0,345
+late,apple,104,391,0,0,0,308
+late,carrot,104,309,0,0,0,240
+late,pear,104,310,0,0,0,244
+late,bicycle,104,357,0,0,0,272
+late,sailboat,104,423,0,0,0,274
+late,airplane,104,414,0,0,0,283
+late,train engine,104,625,0,0,0,448
+mid,pineapple,104,402,0,0,0,344
+mid,apple,104,383,0,0,0,266
+mid,carrot,104,302,0,0,0,228
+mid,pear,104,315,0,0,0,239
+mid,bicycle,104,358,0,0,0,273
+mid,sailboat,104,419,0,0,0,275
+mid,airplane,104,415,0,0,0,302
+mid,train engine,104,624,0,0,0,437

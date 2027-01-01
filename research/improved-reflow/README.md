@@ -6,6 +6,8 @@ Can the distillation trainer pair the teacher's starting noise with its final sp
 
 **Yes, in a toy CPU test.** The trainer built the expected pairs. Within the run, `gate` reproduced the final evaluation exactly. After an interruption, the student finished with the same moving-average weights as in uninterrupted training. We didn't test sprite quality. This is an experimental [patch](improved-reflow.patch) for [distill.py](../../distill.py), not an option in the stock trainer, `generate.py` or the ComfyUI nodes.
 
+**Supplement:** [Paired evaluation from saved arrays](paired-evaluation.md) checks batch matching, blind sheet replay and ballot decoding on CPU fixtures.
+
 ## Background
 
 An ordinary Solstice distillation round starts between a training sprite and fresh noise. It asks the teacher how far to move over **one student step**. Reflow asks a different question: where would this very noise end up after **all the teacher's steps**? The straight line between the two supplies the target. The teacher needn't have followed that line.

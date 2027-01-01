@@ -67,3 +67,33 @@ def test_failed_draw_restores_model(toy):
     assert model.core_loops == 3
     assert not model._forward_pre_hooks
     assert all(not b._forward_hooks for b in [*model.bottleneck, *model.outer_decoder])
+
+
+def test_placement_batch(toy):
+    import temporal_loop_placement as placement
+
+    backend, conditions = toy
+    seeds = placement.seeds(1)[:2]
+    assert seeds == [33 << 16, 34 << 16]
+    y, trace = depth.measured_draw(backend, conditions, depth.WINDOWS['Q4'], seeds)
+    assert y.shape == (2, 4, 32, 32)
+    assert [c for _, c, _ in trace] == [3] * 15 + [2] * 5
+    assert not torch.equal(y[0], y[1])
+    assert backend.model.core_loops == 3
+
+
+def test_placement_metrics_and_pairs():
+    import numpy as np
+    import temporal_loop_placement as placement
+
+    image = np.array([[[0, 0, 0, 255], [0, 0, 0, 0]]], dtype=np.uint8)
+    base = np.array([[[255, 0, 0, 255], [255, 255, 255, 255]]], dtype=np.uint8)
+    x = np.array([2., 0.])
+    r = placement.metrics(x, image, np.zeros(2), base)
+    assert (r['alpha_xor_px'], r['common_rgb_mae'], r['endpoint_mse']) == (1, 85., 2.)
+    assert placement.metrics(x, image, x, np.zeros_like(base))['common_rgb_mae'] is None
+    placement.report(HERE / 'placement.csv')  # checks prompt/seed keys despite the reversed second block
+    with (HERE / 'placement.csv').open() as f:
+        rows = list(csv.DictReader(f))
+    assert [sum(r['alpha_xor_px'] == '0' for r in rows if r['quarter'] == q)
+            for q in ('Q1', 'Q2', 'Q3', 'Q4')] == [3, 10, 43, 63]

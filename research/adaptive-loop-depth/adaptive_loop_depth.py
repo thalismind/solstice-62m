@@ -19,18 +19,19 @@ STEPS = 20
 WINDOWS = {"full": None, "Q1": (.75, 1.), "Q2": (.5, .75), "Q3": (.25, .5), "Q4": (0., .25)}
 
 
-def draw(backend, conditions):
-    return G.sample(backend, *conditions, steps=STEPS, guidance=4., seed=SEED, sampler="euler")
+def draw(backend, conditions, seeds=None):
+    return G.sample(backend, *conditions, steps=STEPS, guidance=4., seed=SEED, sampler="euler",
+                    batch=len(seeds) if seeds is not None else 1, seeds=seeds)
 
 
-def measured_draw(backend, conditions, window):
+def measured_draw(backend, conditions, window, seeds=None):
     """Use a dedicated eager model: the pre-hook sets its loop bound for this forward only."""
     model = backend.model
     full = model.core_loops
     calls = []
 
     def begin(module, args):
-        t = args[1].item()  # batch one, actual time seen by the model
+        t = args[1][0].item()  # one time for the whole batch
         skip = window is not None and window[0] < t <= window[1]
         module.core_loops = full - int(skip)
         calls.append((t, []))
@@ -43,7 +44,7 @@ def measured_draw(backend, conditions, window):
         hooks.enter_context(model.register_forward_pre_hook(begin))
         for block in [*model.bottleneck, *model.outer_decoder]:
             hooks.enter_context(block.register_forward_hook(record))
-        output = draw(backend, conditions)
+        output = draw(backend, conditions, seeds)
 
     # Check complete passes in order, not just the requested loop bounds.
     core, decoder = list(model.bottleneck), list(model.outer_decoder)

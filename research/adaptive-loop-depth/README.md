@@ -2,9 +2,9 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can Turbo do less work inside the model without dropping any of its 20 sampling steps? **Yes. Skipping the last pass through the core for one quarter of the draw cut the count from 60 to 55.** The model still ran 20 times and the decoder still made 40 passes. With no skip, the result matched the ordinary sampler bit for bit.
+Where can Turbo skip five passes through its core while changing the sprite least? **In the last five sampling steps.** Across 64 paired draws, skipping there changed just one pixel of transparency in total. Skipping in the first five steps changed 3,782. Colours still changed even when the outline held.
 
-**Stage: Inference.** We changed how often the core runs during sampling, not the weights. These are counts, not timings. We don't know whether this makes a draw faster or what it costs in sprite quality.
+**Stage: Inference.** Each schedule cuts the core from 60 passes to 55 without dropping any of the 20 model calls or 40 decoder passes. We measured work and agreement with full depth, not speed or visual quality.
 
 ## Background
 
@@ -16,7 +16,7 @@ There are two kinds of repetition here. Euler calls the model once per step. Ins
 
 We varied the depth with the **noise level**, not with the subject or the model's answer. Inside the chosen window the model takes the first two core passes, with their usual embeddings, then goes straight to the decoder. Outside it the model takes all three. The decoder always takes both passes. Each window is a separate draw, not another cut on top of the previous one.
 
-## Results
+## Checking the pass counts on CPU
 
 Solstice 62M 1.0 Turbo 20-step, Prism 60M, guidance 4, uniform Euler, 32×32 RGBA, batch 1. **One subject, one seed** for every row: `a red potion bottle`, seed 42. We encoded the prompt once and restarted from the same noise each time. The student takes guidance as an input, so there's no second call for an empty prompt.
 
@@ -39,9 +39,24 @@ The model sees `t` go from 1 down to 0.05. The last step lands at zero without a
 - **Counts:** we recorded the time at each model call and the order in which the core and decoder blocks actually ran. We counted complete passes and checked the 20 calls against the five-call ranges above. All four windows matched. [Every call and its counts](passes.csv).
 - **Default:** we also ran [the ordinary sampler](../../generate.py) without hooks and compared the bytes of its entire floating-point output with the instrumented full-depth draw, before converting to pixels. They matched. This check does **not** say the four shorter draws match the default.
 
-## Limits
+## Temporal loop placement on GPU
 
-These are exact execution counts for one input, not estimated success rates, so confidence intervals don't apply. Five fewer passes through the core don't remove the work of the encoder or decoder. We didn't measure latency, test a GPU or judge sprite quality. The counts can't tell us which quarter, if any, is worth skipping.
+We compared each quarter with full depth on [32 development prompts](placement_prompts.csv), **two seeds per prompt**. Same Turbo 20, guidance 4 and Euler grid as above, now in packs of 32 on an RTX 3090 (PyTorch 2.15.0, CUDA 13.2, eager bf16 autocast, Prism 60M fp32). Each comparison started with the exact noise, conditioning and full-depth reference from the first independent draw of [the noise search](../output-guided-noise-search), not a best-of selection. We ran Q1 to Q4 for the first pack and reversed the order for the second. Hooks counted entries into the first block of each stack: all eight solves matched the per-call counts above.
+
+| Reduced depth at | Mean alpha changes (px) | Unchanged masks out of 64 (95% interval) | RGB MAE | Raw MSE |
+|---|---:|---:|---:|---:|
+| Q1, steps 1–5 | 59.094 | 3 (0–7) | 21.4245 | .12422141 |
+| Q2, steps 6–10 | 13.547 | 10 (3–18) | 8.9187 | .03162024 |
+| Q3, steps 11–15 | .719 | 43 (35–51) | 1.7511 | .00172248 |
+| **Q4, steps 16–20** | **.016** | **63 (61–64)** | **.7931** | **.00008024** |
+
+[All 256 comparisons](placement.csv). Each error is a mean over sprites, lower is closer. We counted pixels that switched between transparent and opaque out of 1,024. RGB is the mean absolute channel difference on pixels opaque in both sprites (0–255); every pair had some overlap. MSE compares all four raw output channels before clipping, including transparent regions. The intervals show how the unchanged counts vary when resampling prompts (10,000 percentile bootstrap samples, seed 42, keeping both draws together), not uncertainty on a new population.
+
+![Fishing rod, bicycle and moss. Each row goes from full depth through Q1, Q2, Q3 and Q4.](placement.png)
+
+*Full depth, Q1, Q2, Q3, Q4 at 5×. Seeds from top: 262144, 3014656, 1245184. The fishing rod's bobber moves to the other side in Q1. The second bicycle draw has the only Q4 mask change: one extra opaque pixel. On the moss shown here Q4 kept the mask but had higher RGB and raw error than Q3.*
+
+Q4 had the lowest mean error on all three measures in both packs and in each of the eight prompt families. It wasn't always closest: the first flamingo also had higher RGB error in Q4 than Q3. Early changes have more steps in which to spread. We didn't judge prompt following or preference, and these reused development prompts can't establish generalization. Fewer core passes leave the encoder and decoder work intact; cached references and instrumented runs don't give a latency comparison.
 
 ## How to run
 
@@ -51,12 +66,20 @@ From the repository root after [installing](../../README.md#install):
 python research/adaptive-loop-depth/adaptive_loop_depth.py --out runs/adaptive-loop-depth
 ```
 
-The script uses the public weights, downloaded on first use. We used Python 3.14.3, PyTorch 2.15.0 and Transformers 5.24.1, eager CPU, four PyTorch threads and float32. No LoRA, reference image or palette changes. The script prints the totals and the parity result, writes `passes.csv` and `quarters.png`, and fails on a trace or parity mismatch. Parity is a comparison within one run, not a promise of identical pixels across systems.
+This CPU check uses the public weights, downloaded on first use. We used Python 3.14.3, PyTorch 2.15.0 and Transformers 5.24.1, eager CPU, four PyTorch threads and float32. No LoRA, reference image or palette changes. The script prints the totals and the parity result, writes `passes.csv` and `quarters.png`, and fails on a trace or parity mismatch. Parity is a comparison within one run, not a promise of identical pixels across systems.
+
+For the placement comparison, the first command just summarizes the saved data. The second redraws **including the references** on CUDA. For zero-based pack `b` and prompt index `i` the seed is `(32*b + i + 1) << 16`.
+
+```sh
+python research/adaptive-loop-depth/temporal_loop_placement.py
+python research/adaptive-loop-depth/temporal_loop_placement.py --out runs/placement
+```
 
 ## The code
 
 - [`adaptive_loop_depth.py`](adaptive_loop_depth.py) supplies the window and counting hooks. It temporarily changes the core loop bound on a dedicated model and restores it when the draw ends. Don't share that model with concurrent draws. The sampler and model files are unchanged.
-- [`test_adaptive_loop_depth.py`](test_adaptive_loop_depth.py) checks the windows, the recorded trace, default parity and cleanup after an interrupted call on a small CPU model. No downloads. With the [test dependencies](../../requirements-dev.txt) installed:
+- [`temporal_loop_placement.py`](temporal_loop_placement.py) uses the same hooks for whole batches. The measured GPU run passed a per-call loop bound directly; this reproduction sets the same bound with the hook above and checks every block, not just stack entries. It saves `placement.csv` and `placement.png`.
+- [`test_adaptive_loop_depth.py`](test_adaptive_loop_depth.py) checks the windows, the recorded trace, default parity and cleanup after an interrupted call on a small CPU model, plus batch handling, placement metrics and recorded pairings. No downloads. With the [test dependencies](../../requirements-dev.txt) installed:
 
 ```sh
 python -m pytest research/adaptive-loop-depth/test_adaptive_loop_depth.py -q

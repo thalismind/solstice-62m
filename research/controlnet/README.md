@@ -204,6 +204,19 @@ We gave 14 characters a new hat or a new item in the hand: 224 requests, 4 seeds
 - **Put the kept pixels back.** Without that, the net alone keeps only about 78% of them. All our tools do it.
 - The strength was chosen on 8 other characters. 0.6 to 1.2 were nearly equal there; higher ones joined more smoothly.
 
+**On Regular there is no clear gain.** The same 224 requests, one seed, strength 0.6:
+
+| Method | Success | Join, lower is smoother |
+|---|---:|---:|
+| Net, first training (published) | 94.2% | 47.9 |
+| Net, second training | 93.8% | 48.2 |
+| Free method | 91.1% | 49.1 |
+| The kept pixels put back at every step, no net | 93.8% | 50.1 |
+| The prompt alone, a whole new sprite | 93.8% | - |
+| The source sprite, at the same place | - | 43.5 |
+
+Against the free method: success +3.1 points (0.0 to +6.7) and +2.7 (0.0 to +5.8), join -1.2 (-3.7 to +1.1) and -0.9 (-2.9 to +1.1). Putting the kept pixels back without a net did about as well.
+
 The test is `evaluate_inputs.py`.
 
 ## Palette

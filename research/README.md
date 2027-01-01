@@ -29,6 +29,8 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [Output-guided noise search](output-guided-noise-search) | With eight draws, does exploring near the best starting noise beat independent draws? | No clear gain on 32 development prompts drawn twice: +0.047 score units (95% family bootstrap −0.069 to +0.150). No preference test |
+| [Causal alpha-cache diagnostics](causal-alpha-cache-diagnostics) | Does the last estimated outline locate the next opacity changes? | On dense Guidance 40 traces, marking 34.93% of 16×16 tokens caught 98.21% of flips versus 36.47% expected at random. No caching or speed test |
 | [Factorized Diffusion for sprite recolouring and retexturing](factorized-diffusion) | Can a finished sprite get new colours or a new material and keep its shape? | Yes: hold part of it while a prompt draws the rest. In the ComfyUI nodes, as Pixel Art Shading Guide and Pixel Art Structure Guide |
 | [Stretched position encoding for higher-resolution sampling](stretched-position-encoding) | Can the 32 px model draw 48 px sprites without training? | Yes, in one piece, with its positions stretched over the canvas (tested on 16 subjects). Patched heads repeat the subject or add parts. In the ComfyUI nodes, as Pixel Art 48 px Sampler |
 | [FlowEdit for sprites](flowedit) | Can a few changed words edit a finished sprite and leave the rest alone? | Yes for swaps and recolours, with a third to a half of the pixel changes of RF-Inversion (tested on five edits). Added parts come out small. In the ComfyUI nodes, as mode `flowedit` of Pixel Art Edit |

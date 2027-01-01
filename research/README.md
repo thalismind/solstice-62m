@@ -10,6 +10,7 @@ Teaching the model or a LoRA something new.
 |---|---|---|
 | [Semantic Residual Transfer](semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background |
 | [Looped LoRAs](looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
+| [Finding wrong captions by loss](finding-wrong-captions-by-loss) | Can the model itself tell which captions in a training set are wrong? | A caption from another picture, nearly always, before any training. One wrong detail, only some of the time; more with a LoRA trained on the style. Tested on sprites the model drew itself. In the trainer as `--score-images` |
 
 ## Distillation
 

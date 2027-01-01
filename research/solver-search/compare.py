@@ -24,16 +24,18 @@ def interval(lower, n):
 
 def summarize(grid, a, b, seeds, groups):
     delta = {(p, s): row[a] - row[b] for (p, s), row in grid.items()}
-    prompts = [fmean(delta[p, s] for s in seeds) for p in range(1, 33)]
+    prompt_ids = range(1, len(grid) // len(seeds) + 1)
+    size = len(prompt_ids) // len(groups)
+    prompts = [fmean(delta[p, s] for s in seeds) for p in prompt_ids]
     result = dict(mean_delta=fmean(delta.values()), median_pair_delta=median(delta.values()))
     for key, values in [('pairs', delta.values()), ('prompts', prompts)]:
         result[key + '_lower'] = sum(x < 0 for x in values)
         result[key + '_equal'] = sum(x == 0 for x in values)
         result[key + '_higher'] = sum(x > 0 for x in values)
     for i, seed in enumerate(seeds, 1):
-        result[f'seed_{i}_mean'] = fmean(delta[p, seed] for p in range(1, 33))
+        result[f'seed_{i}_mean'] = fmean(delta[p, seed] for p in prompt_ids)
     for i, group in enumerate(groups):
-        result[group + '_mean'] = fmean(prompts[4*i:4*i+4])
+        result[group + '_mean'] = fmean(prompts[size*i:size*(i+1)])
     return result
 
 

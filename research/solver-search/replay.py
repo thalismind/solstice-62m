@@ -1,6 +1,7 @@
-"""Replay the published Regular fits on calibration and validation. Run in the prepared copy."""
+"""Replay the published Regular fits on development or fresh inputs. Run in the prepared copy."""
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -115,13 +116,16 @@ def solve(backend, conditions, seed, spec, budget):
     return raw
 
 
-def replay(out, split, budget, arms, backend, encoder, prompts):
+def replay(out, split, budget, arms, backend, encoder, prompts, seeds, targets):
     grid = {}
     target = ('heun', uniform(30), None)
     for start in range(0, len(prompts), 8):
         conditions = encoder.encode_many(prompts[start:start + 8])
-        for seed in SEEDS[split]:
+        for seed in seeds:
             ref = solve(backend, conditions, seed, target, 103)
+            if split == 'fresh':
+                digest = hashlib.sha256(ref.contiguous().view(torch.uint8).cpu().numpy().tobytes()).digest()
+                require(targets.setdefault((start, seed), digest) == digest, 'Heun target changed between budgets')
             equality = {}
             for arm, spec in arms.items():
                 raw = solve(backend, conditions, seed, spec, budget)
@@ -133,7 +137,7 @@ def replay(out, split, budget, arms, backend, encoder, prompts):
                 mse = (raw - ref).square().flatten(1).mean(1)
                 for i, value in enumerate(mse.tolist(), start + 1):
                     grid.setdefault((i, seed), {})[arm] = value
-                if split == 'validation':
+                if split != 'calibration':
                     directory = out / split / str(budget) / arm / str(seed)
                     directory.mkdir(parents=True, exist_ok=True)
                     for i, image in enumerate(G.to_images(raw), start + 1):
@@ -148,8 +152,15 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def run(out, teacher, device):
+def run(out, teacher, device, *, fresh=False):
     prompts, groups = development()
+    seeds = SEEDS
+    if fresh:
+        rows = G.read_prompts(DATA / 'fresh/prompts.txt')
+        draws = list(map(int, G.read_prompts(DATA / 'fresh/seeds.txt')))
+        require(len(rows) == len(set(rows)) == 64 and len(draws) == len(set(draws)) == 4, 'fresh inputs')
+        prompts, seeds = {'fresh': rows}, {'fresh': draws}
+    targets = {}
     backend = G.make_backend(teacher, device)
     require(isinstance(backend, G.TorchBackend) and backend.device == device and not backend.guided
             and backend.self_cond and backend.sampler == 'heun' and backend.steps == 30 and backend.core_loops == 3
@@ -160,20 +171,27 @@ def run(out, teacher, device):
     scores, pairs = [], []
     for budget in BUDGETS:
         arms = controls(budget, backend, teacher)
-        for split in SEEDS:
-            grid = replay(out, split, budget, arms, backend, encoder, prompts[split])
+        for split, draws in seeds.items():
+            grid = replay(out, split, budget, arms, backend, encoder, prompts[split], draws, targets)
             for (p, seed), values in grid.items():
-                scores.append(dict(budget=budget, split=split, prompt=p, group=(p-1)//4+1, seed=seed, **values))
+                if fresh:
+                    scores.append(dict(budget=budget, prompt=p, group=(p-1)//8+1, seed=seed, **values))
+                else:
+                    scores.append(dict(budget=budget, split=split, prompt=p, group=(p-1)//4+1, seed=seed, **values))
+            if fresh:
+                continue  # fresh.py computes the stratified intervals from mse.csv.
             for a, b in contrasts(arms):
                 stats = summarize(grid, a, b, SEEDS[split], groups)
                 pairs.append(dict(budget=budget, split=split, A=a, B=b, **stats))
     write_csv(out / 'mse.csv', scores)
-    write_csv(out / 'paired.csv', pairs)
+    if not fresh:
+        write_csv(out / 'paired.csv', pairs)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--output', type=Path, required=True, help='new directory for CSVs and validation PNGs')
+    parser.add_argument('--output', type=Path, required=True, help='new directory for CSVs and PNGs')
+    parser.add_argument('--fresh', action='store_true', help='only the 64 post-development prompts')
     args = parser.parse_args(argv)
     require(torch.cuda.is_available(), 'published DSS fits require CUDA noise')
     require(os.environ.get('CUBLAS_WORKSPACE_CONFIG') == ':4096:8', 'set CUBLAS_WORKSPACE_CONFIG=:4096:8')
@@ -183,7 +201,7 @@ def main(argv=None):
     teacher = solstice_hub.checkpoint(TEACHER)
     require(G.file_sha256(teacher, cache=None) == json.loads((DATA / '19/grid.json').read_bytes())['checkpoint_sha256'],
             'wrong Regular checkpoint')
-    run(args.output, teacher, torch.device('cuda'))
+    run(args.output, teacher, torch.device('cuda'), fresh=args.fresh)
 
 
 if __name__ == '__main__':

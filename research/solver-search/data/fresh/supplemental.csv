@@ -1,0 +1,13 @@
+budget,panel,A,B,axis,wins,ties,losses,unjudged
+19,Y,bns_fitted,euler,prompt_binding,25,27,10,2
+19,Y,bns_fitted,euler,silhouette,26,29,9,0
+19,Y,bns_fitted,euler,alpha_edges,12,44,4,4
+19,Y,bns_fitted,euler,palette,4,57,3,0
+19,Y,bns_fitted,euler,diversity,2,60,2,0
+19,Y,bns_fitted,euler,overall,30,23,11,0
+15,X,bns_fitted,euler,prompt_binding,41,13,8,2
+15,X,bns_fitted,euler,silhouette,43,12,9,0
+15,X,bns_fitted,euler,alpha_edges,18,39,2,5
+15,X,bns_fitted,euler,palette,6,57,1,0
+15,X,bns_fitted,euler,diversity,5,54,5,0
+15,X,bns_fitted,euler,overall,43,11,10,0

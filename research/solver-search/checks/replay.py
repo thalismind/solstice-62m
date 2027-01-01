@@ -10,6 +10,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import compare
+import fresh
 import replay as R
 from test_solver_roundtrip import Field, Encoder
 
@@ -20,7 +21,26 @@ def test_replay_inputs_are_fixed(tmp_path):
     assert not (tmp_path / 'out').exists()
 
 
-def test_development_replay(tmp_path, monkeypatch):
+def test_fresh_comparison():
+    means, paired = fresh.endpoints()
+    regular, supplemental = fresh.visual()
+    assert len(means) == 30 and len(paired) == 132
+    assert len(regular) == 792 and len(supplemental) == 12
+    assert fresh.declared() == R.contrasts([r['arm'] for r in means if r['budget'] == 19])
+    same = [r for r in paired if (r['A'], r['B']) == ('bns_fitted', 'fitted')]
+    assert [(r['prompts_lower'], r['pairs_lower']) for r in same] == [(63, 221), (55, 190)]
+    assert same[0]['equipment'] < 0 < same[1]['equipment']
+    for a, b, table, expected in [
+        ('bns_fitted', 'fitted', regular, [(6, 49, 9), (2, 54, 8)]),
+        ('fitted', 'euler', regular, [(31, 23, 10), (47, 9, 8)]),
+        ('bns_fitted', 'euler', supplemental, [(30, 23, 11), (43, 11, 10)]),
+    ]:
+        assert [(r['wins'], r['ties'], r['losses']) for r in table
+                if (r['A'], r['B'], r['axis']) == (a, b, 'overall')] == expected
+
+
+@pytest.mark.parametrize('use_fresh', [False, True])
+def test_replay(tmp_path, monkeypatch, use_fresh):
     backend = R.G.TorchBackend.__new__(R.G.TorchBackend)
     backend.device = torch.device('cpu')
     backend.engine = None
@@ -50,7 +70,14 @@ def test_development_replay(tmp_path, monkeypatch):
 
     out = tmp_path / 'out'
     out.mkdir()
-    R.run(out, teacher, backend.device)
+    R.run(out, teacher, backend.device, fresh=use_fresh)
+    if use_fresh:
+        assert len(backend.model.calls) == 22912
+        assert len(list((out / 'fresh').rglob('*.png'))) == 7680
+        assert not (out / 'validation').exists() and not (out / 'paired.csv').exists()
+        means, paired = fresh.endpoints(out)
+        assert len(means) == 30 and len(paired) == 132
+        return
     means, contrasts = compare.compare(out)
     assert len(means) == 4 and len(contrasts) == 4 * 66
     assert len(list((out / 'validation').rglob('*.png'))) == 2 * 15 * 128

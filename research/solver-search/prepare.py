@@ -17,7 +17,8 @@ def prepare(dest):
     # keeping its imports separate from generate.py in the main repository's test process.
     sources = (HERE / 'sources.sha256').read_text().splitlines()
     development = (HERE / 'development.sha256').read_text().splitlines()
-    for line in sources + development:
+    fresh = (HERE / 'fresh.sha256').read_text().splitlines()
+    for line in sources + development + fresh:
         digest, name = line.split()
         source = ROOT / name
         data = source.read_bytes()

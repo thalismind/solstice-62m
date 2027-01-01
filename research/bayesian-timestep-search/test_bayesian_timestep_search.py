@@ -4,6 +4,7 @@ import sys
 import numpy as np
 import pytest
 
+pytest.importorskip('scipy')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bayesian_timestep_search as b
 

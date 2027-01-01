@@ -160,7 +160,7 @@ Each velocity costs one conditional forward, plus one unconditional forward for 
 
 For example, the 10-interval FireFlow grid includes the guided midpoint 0.75. **Heun 30 costs 59 + 44 = 103**: 29 interior times twice, of which 22 need CFG, plus the initial call. It's a target, not a matched competitor. Neither Turbo nor a two-leg inversion is a control. Equal counts need not mean equal latency.
 
-Both branches share the previous self-conditioning estimate. Update it once per velocity to `clamp(x − t·v, −1, 1)` after guidance, **not** after a solver correction. Keep the [model's](../../model.py) velocity denominator `max(t, 0.05)`. Reset history for each draw.
+Both branches share the previous self-conditioning estimate. Update it once per velocity to `clamp(x − t·v, −1, 1)` after guidance, **not** after a solver correction. Keep the [model's](ebcec17/model.py.src) velocity denominator `max(t, 0.05)`. Reset history for each draw.
 
 ## How it works
 
@@ -196,25 +196,30 @@ The fresh run used the controls, contrast order and traced solve from [the devel
 
 ### Reproduce the same-grid comparison with the released generator
 
-The [released CLI](../../docs/usage.md#bns-and-fitted-schedules) uses the same BNS times and coefficients in [regular_sampling.json](../../regular_sampling.json) as the saved [19-call](data/19) and [15-call](data/15) fits. For visual comparison, this example reproduces the prompt order, pack size and seed of the bowling-ball and kangaroo rows at 19 calls. Use 9 steps for 15 calls, and seeds 22, 23 and 24 separately for the other draws. Rounding can depend on the device and software.
+The [released CLI](../../docs/usage.md#bns-and-fitted-schedules) uses the same BNS times and coefficients in [regular_sampling.json](ebcec17/regular_sampling.json.src) as the saved [19-call](data/19) and [15-call](data/15) fits. For visual comparison, this example reproduces the prompt order, pack size and seed of the bowling-ball and kangaroo rows at 19 calls. Use 9 steps for 15 calls, and seeds 22, 23 and 24 separately for the other draws. Rounding can depend on the device and software.
+
+From the repository root, use `--released` to keep the pinned generator's original CLI instead of applying the replay patch. Drawing requires the model and encoder described below.
 
 ```sh
+p=research/solver-search
+scratch=$(mktemp -d)
+python "$p/prepare.py" --released "$scratch/released"
 for sampler in euler bns; do
-  python generate.py pytorch/d62-1224/teacher.safetensors --text-encoder prism-60m \
+  python "$scratch/released/generate.py" pytorch/d62-1224/teacher.safetensors --text-encoder prism-60m \
     --sampler "$sampler" --scheduler fitted --steps 11 --guidance 4 --seed 21 \
-    --prompts-file "$p/data/validation.txt" --batch 1 --pack 8 --output "runs/$sampler-11-21"
+    --prompts-file "$scratch/released/data/validation.txt" --batch 1 --pack 8 --output "runs/$sampler-11-21"
 done
 ```
 
 ### Replay all 15 labels from the saved fits
 
-Use Git, Python 3.11+ and the [development dependencies](../../requirements-dev.txt). From the repository root, prepare a fresh copy. The checks and preparation need neither weights nor a GPU:
+Use Git, Python 3.11+ and the [development dependencies](../../requirements-dev.txt). From the repository root, prepare a fresh copy. The checks and preparation run offline without weights, a GPU or Git history, including in a shallow checkout:
 
 ```sh
 p=research/solver-search
 sha256sum -c "$p/sources.sha256" "$p/development.sha256" "$p/fresh.sha256"
 CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
-  python -m pytest -q -s "$p/test_solver_search.py"
+  python -m pytest -q -s --confcutdir="$p" "$p/test_solver_search.py"
 scratch=$(mktemp -d)
 python "$p/prepare.py" "$scratch/solver"
 python "$scratch/solver/replay.py" --help
@@ -224,9 +229,11 @@ python "$scratch/solver/replay.py" --help
 
 - [Fresh artifacts](fresh.sha256): prompts, seeds, per-sprite errors, decoded judgments and summary tables.
 - [Development artifacts](development.sha256): the prompts, group and seed files, original grids and fits for [19](data/19) and [15](data/15) calls, and saved error tables. The JSON records retain the checkpoint and prompt digests, fit settings and diagnostics. The fitted BNS records also identify the exact grid bytes.
-- [Replay sources](sources.sha256): files from GitHub base `ebcec17` and the public research code here. The [patch](solver.patch) applies only to the copy of `generate.py`, adding explicit grids, rows and the extra controls in place of the shipped profile interface. These hashes describe the public implementation, **not** the original fitting environment. Unrelated optional guidance and depth controls are omitted. Run the research scripts only in the prepared copy.
+- [Replay sources](sources.sha256): the public research code here and a [snapshot](ebcec17) from GitHub base [ebcec17](https://github.com/thalismind/solstice-62m/tree/ebcec17c99a2f646c899fdc45df5f13c4f17c0da). Each snapshot file keeps its original path and bytes with a `.src` suffix so Python and pytest won't import it. Preparation verifies the bytes, strips that suffix in the new directory and never reads the checkout's current generator, model, configs, profiles, checkpoint helper or test helper.
 
-For model replay, use a CUDA device with bf16 support and CUDA-enabled PyTorch. The fitted DSS schedules specify CUDA noise. As in the released generator, [the checkpoint helper](../../solstice_hub.py) resolves `pytorch/d62-1224/teacher.safetensors` locally or from the pinned public revision. Prism 60M loads its own model code at the revision above. First use downloads missing files; with both cached, set `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` for offline use.
+By default the [patch](solver.patch) applies only to the verified copy of [generate.py](ebcec17/generate.py.src), adding explicit grids, rows and the extra controls in place of the shipped profile interface. These hashes describe the public implementation, **not** the original fitting environment. Unrelated optional guidance and depth controls are omitted. Run the research scripts only in the prepared copy.
+
+For model replay, use a CUDA device with bf16 support and CUDA-enabled PyTorch. The fitted DSS schedules specify CUDA noise. As in the released generator, [the checkpoint helper](ebcec17/solstice_hub.py.src) resolves `pytorch/d62-1224/teacher.safetensors` locally or from the pinned public revision. Prism 60M loads its own model code at the revision above. First use downloads missing files; with both cached, set `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` for offline use.
 
 Choose the fresh or development replay. Each needs a new output directory. Neither uses measured errors or visual decisions to sample.
 

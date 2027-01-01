@@ -6,11 +6,11 @@ from pathlib import Path
 import subprocess
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+SNAPSHOT = HERE / 'ebcec17'
 SAMPLER_SHA256 = '8a3a3ce85ad5de54c71fecad0fc60adeca9562e7e455e771989171aa319ef320'
 
 
-def prepare(dest):
+def prepare(dest, *, released=False):
     dest = dest.resolve()
     dest.mkdir(mode=0o700)
     # Paths are repository-relative. Only the test copy uses pytest's discovery names,
@@ -20,20 +20,26 @@ def prepare(dest):
     fresh = (HERE / 'fresh.sha256').read_text().splitlines()
     for line in sources + development + fresh:
         digest, name = line.split()
-        source = ROOT / name
+        source = HERE / Path(name).relative_to('research/solver-search')
         data = source.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f'changed file: {name}')
         if source == HERE / 'solver.patch':
             patch = data
             continue
-        if source.parent == HERE / 'checks':
+        if source.is_relative_to(SNAPSHOT):
+            # The snapshot is inert until its digest has been checked in this process.
+            target = dest / source.relative_to(SNAPSHOT).with_suffix('')
+        elif source.parent == HERE / 'checks':
             target = dest / 'tests' / ('test_' + source.name)
         else:
-            target = dest / source.relative_to(HERE if source.is_relative_to(HERE) else ROOT)
+            target = dest / source.relative_to(HERE)
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open('xb') as file:
             file.write(data)
+
+    if released:
+        return
 
     # Do not discover an enclosing checkout, even if the caller chose a directory in runs/.
     env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(dest.parent))
@@ -49,4 +55,6 @@ def prepare(dest):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
-    prepare(parser.parse_args().destination)
+    parser.add_argument('--released', action='store_true', help='keep the original CLI for the same-grid comparison')
+    args = parser.parse_args()
+    prepare(args.destination, released=args.released)

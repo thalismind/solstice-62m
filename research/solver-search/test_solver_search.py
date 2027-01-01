@@ -1,33 +1,65 @@
 """Run the solver-search checks in a fresh process, never against the installed sampler."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
+import pytest
 
-def test_solver_search(tmp_path):
-    tree = tmp_path / 'tree'
+PAGE = Path(__file__).resolve().parent
+
+
+@pytest.fixture(scope='module')
+def tree(tmp_path_factory):
+    dest = tmp_path_factory.mktemp('solver') / 'tree'
+    subprocess.run([sys.executable, PAGE / 'prepare.py', dest], check=True)
+    return dest
+
+
+def test_snapshot_is_self_contained(tmp_path):
+    # No Git history, and none of the checkout's shared files are usable.
+    page = shutil.copytree(PAGE, tmp_path / 'research/solver-search')
+    snapshot = page / 'ebcec17'
+    released = tmp_path / 'released'
+    for source in snapshot.rglob('*.src'):
+        shared = tmp_path / source.relative_to(snapshot).with_suffix('')
+        shared.parent.mkdir(parents=True, exist_ok=True)
+        shared.write_bytes(b'not the pinned file')
+    subprocess.run([sys.executable, page / 'prepare.py', '--released', released], check=True)
+    for source in snapshot.rglob('*.src'):
+        assert (released / source.relative_to(snapshot).with_suffix('')).read_bytes() == source.read_bytes()
+
+    for name in ('generate.py.src', 'model.py.src'):
+        source = snapshot / name
+        original = source.read_bytes()
+        source.write_bytes(original + b'# drift\n')
+        result = subprocess.run([sys.executable, page / 'prepare.py', tmp_path / name], capture_output=True, text=True)
+        assert result.returncode != 0
+        assert f'changed file: research/solver-search/ebcec17/{name}' in result.stderr
+        source.write_bytes(original)
+
+
+def test_solver_search(tree, tmp_path):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES='', HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
                HF_HOME=str(tmp_path / 'hub'), XDG_CACHE_HOME=str(tmp_path / 'cache'), TMPDIR=str(tmp_path),
                OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONDONTWRITEBYTECODE='1')
     for key in ('PYTHONPATH', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS'):
         env.pop(key, None)
-    subprocess.run([sys.executable, Path(__file__).with_name('prepare.py'), tree], env=env, check=True)
     subprocess.run([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--confcutdir=.',
-                    *sorted(Path('tests') / f'test_{p.name}' for p in Path(__file__).with_name('checks').glob('*.py'))],
+                    *sorted(Path('tests') / f'test_{p.name}' for p in (PAGE / 'checks').glob('*.py'))],
                    cwd=tree, env=env, check=True)
 
 
-def test_development_comparison():
+def test_development_comparison(tree):
     import hashlib
     import json
     import runpy
 
-    page = Path(__file__).resolve().parent
-    data = page / 'data'
-    profiles = json.loads((page.parents[1] / 'regular_sampling.json').read_text())
-    means, contrasts = runpy.run_path(str(page / 'compare.py'))['compare']()
+    data = tree / 'data'
+    profiles = json.loads((tree / 'regular_sampling.json').read_text())
+    means, contrasts = runpy.run_path(str(tree / 'compare.py'))['compare']()
     for budget, steps, lower, pairs in [(19, 11, 30, 103), (15, 9, 28, 97)]:
         directory = data / str(budget)
         for split in ('calibration', 'validation'):

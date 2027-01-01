@@ -14,6 +14,8 @@ We used previously generated sprites and measured how the losses responded to sy
 
 **Supplement:** [Gradient normalization and local ramps](prior-gradients.md) tests transparent padding and one-pixel peak erasures on 35 public priors, with exact PNG hashes and a CPU replay.
 
+**Supplement:** [Unsigned profiles across traced seams](seam-profiles.md) tests how gradients respond to changes in band spacing and endings on the same 35 public priors. These profiles differ from the signed rays below.
+
 ## Background
 
 Solstice learns red, green, blue and alpha (RGBA) pixels. In step distillation, an optional penalty measures how far a pixel is from the nearest colour in the teacher's sprite. Swapping two shades already in that palette costs nothing under that penalty alone. The ordinary pixel loss still sees the swap.

@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-A LoRA learns some of its training images worse than others. Does showing those more often help? **Short answer: no, not in this test.** Showing the images with the highest loss more often made the weakest group of a character LoRA about 3% *worse* on sprites it hadn't seen. Ranking them by the loss for their level of detail changed nothing.
+A LoRA learns some of its training images worse than others. Does showing those more often help? **Short answer: no, not in this test.** Showing the images with the highest loss more often made the weakest group of a character LoRA about 3% *worse* at the last save, on sprites it hadn't seen. Ranking them by the loss for their level of detail changed nothing.
 
 ![Held-out loss during training, for the weak group and for all other sprites](results/loss.png)
 
@@ -62,6 +62,7 @@ Change against even passes, mean of both seeds, with 95% bootstrap intervals ove
 | Loss for its detail | -1.1% (-2.6 to +0.3) | -0.3% (-1.1 to +0.6) | -1.2% (-1.9 to -0.5) | -0.5% (-1.3 to +0.2) |
 
 - **Highest loss did aim at the weak group.** Those portraits were shown 1.4 times as often as with even passes. Every held-out one ended up worse than with even passes, averaged over the two seeds.
+- **The gap isn't steady.** In the chart, highest loss is worse at steps 4,000 and 5,000, but not at 4,500. What holds is that it never gave the weak group a gain our rule would count.
 - **It looks like memorising.** On the *training* portraits of the weak group the loss fell further than with even passes, 59% below the base model against 55%. On the held-out ones it rose.
 - **The weak group didn't need more training.** In every run, even passes included, its held-out loss was lowest at step 500 or 1,000 and rose from there.
 - **Loss for its detail barely aimed at it:** 1.15 times as often as with even passes.
@@ -90,8 +91,9 @@ Our rule also had a limit on drift, the change to prompts without the character.
 - One character, one weak group, and a small number of held-out sprites in it.
 - One range (1 to 3), one length, and one scoring interval. A gentler range or a shorter run may do something else.
 - The intervals cover the choice of held-out sprites, not the choice of training seeds. There are only two of those.
+- A few captions in the set named the wrong view, which we found after the runs. None was in the weak group, and every arm had the same ones, but the numbers for everything else are slightly affected. The trainer's caption check found only one of those in the training part.
 - T5Gemma in fp8 gives slightly different numbers depending on which captions are encoded together. In a check on two runs that moved every loss by about 0.1%, and the difference between the arms hardly at all.
-- Our training set isn't published, so you can't repeat these exact numbers. The code runs on any set of your own.
+- The numbers are for one training set, which isn't part of this page. The code runs on any set of your own.
 
 ## How to run
 

@@ -1,6 +1,6 @@
 """The test behind README.md: a source sprite is redrawn in eight materials after its map, by the fixed guide and by nets.
 
-    python research/controlnet/evaluate_controlnet.py table                      # README.md's tables, from our scores (CPU, seconds)
+    python research/controlnet/evaluate_controlnet.py table                      # README.md's tables, strict and tolerant, from our scores (CPU)
     python research/controlnet/evaluate_controlnet.py score --kind edge          # score our drawings again (Turbo: 1 of the 4 seeds)
     python research/controlnet/evaluate_controlnet.py draw --control my-edge-1.safetensors my-edge-2.safetensors --strength 0.6 \\
         --out my-test/turbo                                           # the same test for your own nets; then score, then table
@@ -73,6 +73,12 @@ def lines_shared(asked, drawn, reach):
     recall = total(asked * near(drawn)) / total(asked).clamp(min=1)
     precision = total(drawn * near(asked)) / total(drawn).clamp(min=1)
     return 2 * recall * precision / (recall + precision).clamp(min=1e-6)
+
+
+def outline_score(asked, drawn):
+    """F1 of the two outlines, with 1 pixel of tolerance. The tolerant success rule asks for more than 0.9."""
+    ring = lambda rgba: M.outline(M.shape(to_sprites(rgba, "cpu")))
+    return lines_shared(ring(asked), ring(drawn), 1).numpy()
 
 
 def borders(regions):
@@ -190,16 +196,23 @@ def score(a):
         if name.rsplit("-", 1)[0] in KINDS and not name.startswith(a.kind):
             continue
         x = sheet.reshape(-1, 32, 32, 4)
-        follows, right = [], []
+        follows, near, right, right_near = [], [], [], []
         for i in range(0, len(x), 64):
             j = slice(i, i + 64)
-            follows.append(mapper.score(asked[j], mapper(x[j])[1]).cpu().numpy())
+            found = mapper(x[j])[1]
+            follows.append(mapper.score(asked[j], found).cpu().numpy())
+            if a.kind == "edge":   # the other kinds have their tolerance already
+                near.append(lines_shared(asked[j], found, 1).cpu().numpy())
             s, m = judge(x[j], subject[j], material[j])
             one, two = flat[j][..., 3] > 127, x[j][..., 3] > 127
             overlap = (one & two).sum((1, 2)) / np.maximum((one | two).sum((1, 2)), 1)
             right.append(s & m & (overlap > 0.9))
+            right_near.append(s & m & (outline_score(flat[j], x[j]) > 0.9))
         out[f"{a.drawings.name}/{a.kind}/{name}/map"] = np.concatenate(follows).reshape(-1, seeds).astype(np.float32)
         out[f"{a.drawings.name}/{a.kind}/{name}/success"] = np.concatenate(right).reshape(-1, seeds)
+        out[f"{a.drawings.name}/{a.kind}/{name}/success_tolerant"] = np.concatenate(right_near).reshape(-1, seeds)
+        if near:
+            out[f"{a.drawings.name}/{a.kind}/{name}/map_tolerant"] = np.concatenate(near).reshape(-1, seeds).astype(np.float32)
     if a.out.exists():
         out = {**np.load(a.out), **out}
     np.savez_compressed(a.out, **out)
@@ -223,9 +236,16 @@ def verdict(follows, success):
     return "not better"
 
 
-def tables(scores):
-    """{(model, kind): {method: {map, success, map_gain, success_gain}, "verdict": text}}"""
+def tables(scores, tolerant=False):
+    """{(model, kind): {method: {map, success, map_gain, success_gain}, "verdict": text}}
+
+    tolerant: outlines and edge lines may be a pixel off. Added after the strict results were known."""
     found = {}
+    strict = {k: v for k, v in scores.items() if not k.endswith("_tolerant")}
+    if tolerant:   # only an edge net's map score changes: the other maps have their tolerance already
+        scores = {k: scores[k + "_tolerant"] if k.endswith("/success") or "/edge/" in k else v for k, v in strict.items()}
+    else:
+        scores = strict
     for key in scores:
         model, kind, method, what = key.split("/")
         value = np.asarray(scores[key], float)
@@ -240,7 +260,13 @@ def tables(scores):
 
 
 def print_tables(scores):
-    for (model, kind), methods in tables(scores).items():
+    for tolerant in (False, True):
+        print("\n=== one pixel of tolerance ===" if tolerant else "\n=== strict ===")
+        print_table(tables(scores, tolerant))
+
+
+def print_table(found):
+    for (model, kind), methods in found.items():
         print(f"\n{kind} on {model}: {methods.pop('verdict')}\n{'':18s}{'follows the map':26s}{'success, %':26s}{'map minus guide':28s}success minus guide, points")
         for name, v in methods.items():
             show = lambda what, digits, by: "{:.{d}f} ({:.{d}f} to {:.{d}f})".format(*(by * q for q in v[what]), d=digits) if what in v else ""

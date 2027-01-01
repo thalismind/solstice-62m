@@ -319,6 +319,34 @@ def test_published_scores_give_the_published_tables():
     assert round(found["regular", "depth"]["depth-1"]["map_gain"][0], 3) == 0.034
 
 
+def test_one_pixel_of_tolerance_changes_only_the_scribble_verdict():
+    import evaluate_controlnet as E
+    scores = dict(np.load(E.HERE / "scores.npz"))
+    strict, found = E.tables(scores), E.tables(scores, tolerant=True)
+    assert {v["verdict"] for v in found.values()} == {"follows the map better, no clear cost"}
+    assert {k for k in found if found[k]["verdict"] != strict[k]["verdict"]} == {("turbo", "scribble"), ("regular", "scribble")}
+    assert round(100 * found["turbo", "scribble"]["scribble-1"]["success"][0], 1) == 77.1
+    assert round(found["turbo", "edge"]["guide"]["map"][0], 2) == 0.95
+    assert found["turbo", "depth"]["guide"]["map"] == strict["turbo", "depth"]["guide"]["map"]
+    with pytest.raises(KeyError):   # never the strict score under a tolerant heading
+        E.tables({k: v for k, v in scores.items() if not k.endswith("_tolerant")}, tolerant=True)
+
+
+def test_outline_score_allows_one_pixel():
+    import evaluate_controlnet as E
+
+    def box(top, left, size=16):
+        x = np.zeros((1, 32, 32, 4), np.uint8)
+        x[:, top:top + size, left:left + size] = 255
+        return x
+    assert E.outline_score(box(8, 8), box(8, 8)).item() == 1
+    assert E.outline_score(box(8, 8), box(9, 9)).item() == 1             # diagonally, too
+    assert E.outline_score(box(8, 8), box(7, 7, 18)).item() == 1
+    assert E.outline_score(box(8, 8), box(10, 10)).item() < 0.9
+    assert E.outline_score(box(8, 8), box(8, 8, 8)).item() < 0.9         # part of it is missing
+    assert E.outline_score(box(8, 8), np.zeros((1, 32, 32, 4), np.uint8)).item() == 0
+
+
 def test_drawings_and_sheets_keep_their_order(tmp_path):
     import evaluate_controlnet as E
     x = np.random.default_rng(0).integers(0, 255, (len(E.REQUESTS), 2, 32, 32, 4), dtype=np.uint8)

@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small, and scribble does worse than the free guide. Pose is trained but not tested yet.
+Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide if the outline must match exactly, and about as well if it may be a pixel off. Pose is trained but not tested yet.
 
 It isn't in `generate.py` or the ComfyUI nodes. This folder has the code to train one on your own sprites, and our test with its scores. **Our trained nets aren't published.**
 
@@ -70,13 +70,32 @@ Differences from the guide on Turbo, with 95% intervals over the subjects:
 - **Edge** keeps inner lines, such as pockets and sails, which the guide never sees. A better map score was expected.
 - **Depth:** more than half of the gain needs no training. The guide with the sprite's edge colours kept scores 0.86 on Turbo and 0.89 on Regular.
 - **Segmentation's gain is very small**, 0.02 at most. Much of what is scored is the outline, which the guide already holds.
-- **Scribble** fails on the outline: on Turbo only 85% and 83% of its drawings overlap the source by more than 0.9, against 100% for the guide. **Its maps are about a pixel loose by design, and our success rule asks for an exact outline.** So this says it is no replacement for the guide, not that it can't follow a rough drawing. Hand-drawn scribbles weren't tested.
+- **Scribble** fails on the outline: on Turbo only 85% and 83% of its drawings overlap the source by more than 0.9, against 100% for the guide. **Its maps are about a pixel loose by design, and our success rule asks for a close outline.** With [one pixel of tolerance](#with-one-pixel-of-tolerance) that loss is gone. Hand-drawn scribbles weren't tested.
 
 **Strength** was chosen on other subjects, from 0.6, 0.8, 1.0 and 1.2. More strength made the edge net follow its lines more closely (0.78 at 0.6, 0.89 at 1.2) and the prompt less (success 77%, then 67%). On those subjects the guide's success was 85%, clearly above the edge net's at every strength, so its cost may not be zero everywhere. 0.6 was the lowest strength tried, and lower might be better.
 
+### With one pixel of tolerance
+
+At 32×32, a line that is one pixel off often looks just as good. So we scored the same drawings again and let the outline and the edge lines be a pixel off. **We added this after we knew the strict results above**, but fixed the definition and the cut-off before computing it.
+
+| Success (right material, right subject, outline) | Guide | Net, strict | Net, tolerant | Tolerant: net minus guide, in points | Verdict, tolerant |
+|---|---:|---:|---:|---:|---|
+| Edge, Turbo | 77.0% | 76.3%, 76.8% | 76.3%, 76.7% | -0.7 (-3.0 to +2.0), -0.3 (-2.6 to +2.2) | follows better, no clear cost |
+| Depth, Turbo | 77.0% | 79.1%, 78.7% | 79.0%, 78.7% | +2.0 (-0.3 to +4.8), +1.7 (-0.2 to +3.7) | follows better, no clear cost |
+| Segmentation, Turbo | 77.0% | 79.0%, 78.0% | 79.0%, 77.9% | +2.0 (-0.6 to +4.7), +0.9 (-1.8 to +3.9) | follows slightly better, no clear cost |
+| **Scribble, Turbo** | 77.0% | 67.6%, 65.4% | **77.1%, 75.7%** | +0.1 (-2.6 to +2.9), -1.3 (-3.8 to +1.1) | **follows slightly better, no clear cost** |
+| **Scribble, Regular** | 82.1% | 70.1%, 67.9% | **81.7%, 80.8%** | -0.4 (-4.9 to +4.0), -1.3 (-5.4 to +2.7) | **follows slightly better, no clear cost** |
+
+The guide scores the same either way. On Regular, nothing changes for the success of edge, depth and segmentation.
+
+- **Only scribble's verdict changes**, on both models. Its strict failures were mostly outlines about a pixel off.
+- **The outline score** is the F1 of the two outlines. A pixel counts if the other outline has one within a pixel, diagonals included. It must be above 0.9, as in the strict rule.
+- **It isn't easy to pass:** another subject's source passes 0.4% of the time on Turbo and 0.3% on Regular. The plain prompt's whole success rises from 3.9% to 16.4% on Turbo, and from 6.2% to 16.1% on Regular.
+- **For edge lines, the strict score tells more.** With a pixel of tolerance the guide, which never sees the inner lines, already scores 0.95, and the edge nets 0.97 on Turbo and 0.96 on Regular. The lead is still clear, +0.014 and +0.015 on Turbo and +0.010 and +0.012 on Regular, but about a tenth of the strict one.
+
 ### How it was judged
 
-By automatic checks. The rule was fixed before the test: a net is *better* only if both scores are clearly higher in both trainings, and *follows better at no clear cost* if the map score is clearly higher and success isn't clearly lower.
+By automatic checks. These are the strict ones; the section above says what the tolerant ones change. The rule was fixed before the test: a net is *better* only if both scores are clearly higher in both trainings, and *follows better at no clear cost* if the map score is clearly higher and success isn't clearly lower.
 
 - **Follows the map:** edge lines on the same pixel, scribble lines and segmentation borders within 1 pixel (F1), or the correlation between the two depth maps.
 - **Success:** the [retexture check](../factorized-diffusion/README.md#success-criteria): SigLIP picks the right material of 8 and the right subject of 28, and the outlines overlap by more than 0.9.
@@ -98,7 +117,7 @@ python research/controlnet/evaluate_controlnet.py draw --control runs/edge/contr
 python research/controlnet/evaluate_controlnet.py score --kind edge --drawings my-test/turbo --out my-test.npz
 ```
 
-[`scores.npz`](scores.npz) has every score behind the tables. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
+[`scores.npz`](scores.npz) has every score behind the tables, strict and tolerant. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
 
 The source sprites, the plain prompt and the guide can be redrawn from the public weights. Without our nets, their drawings can be scored again but not redrawn. A redraw isn't identical to the last bit: in ours, under 0.4% of the pixels changed by more than 8 of 255 levels.
 

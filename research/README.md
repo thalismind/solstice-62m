@@ -21,6 +21,7 @@ Making a faster student from a finished model.
 
 | Project | Question | Result |
 |---|---|---|
+| [Matched Reflow records](matched-reflow-records) | Can we recover matched noise and endpoints without selecting among alternatives? | In a CPU fixture, eight records shared four starts. Adding four unlabeled pairs left the records byte-identical. No training or preference test |
 | [Improved Reflow](improved-reflow) | Can the trainer pair the teacher's starting noise with its final sprite instead of matching short steps? | Yes, in a toy CPU test. `gate` matched the run's final evaluation and all 136 EMA tensors matched after resume. Research patch only; sprite quality untested |
 
 ## Inference

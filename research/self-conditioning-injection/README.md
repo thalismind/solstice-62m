@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-The Regular model looks at its own last guess while it draws. What if that guess is replaced by a sprite of yours? **Short answer: the model follows its shape.** With a fitting prompt you get close variations of the sprite. With an unrelated prompt it keeps the sprite's shape but takes the prompt's colours, and at full strength some sprites come out dark and damaged. Image to image follows the sprite more closely and stays cleaner.
+The Regular model looks at its own last guess while it draws. What if that guess is replaced by a sprite of yours? **Short answer: the model follows its shape.** With a fitting prompt you get close variations of the sprite. With an unrelated prompt it keeps the sprite's shape but takes the prompt's colours, and at full strength some sprites come out dark and damaged. Image to image came a little closer to the sprite on average, and its sprites looked cleaner.
 
 **You can use it** in `generate.py`, as `--reference-image`. That replaces the whole guess down to a noise level you choose. It works best for [line art](../../docs/usage.md), together with image to image. Mixing in only a part, as here, isn't an option there.
 
@@ -30,13 +30,13 @@ Regular, 30 steps, guidance 4, Prism 60M text encoder. 8 sources with 4 seeds ea
 
 | Setting | The source's own prompt | "blue slime" |
 |---|---|---|
-| No source | 0.80 (0.74 to 0.86) | 0.66 (0.62 to 0.70) |
+| No source | 0.80 (0.74 to 0.85) | 0.66 (0.62 to 0.70) |
 | 60%, 8 steps | 0.90 (0.88 to 0.92) | 0.67 (0.61 to 0.71) |
 | 100%, 15 steps | 0.96 (0.94 to 0.98) | 0.88 (0.86 to 0.91) |
 | 100%, all 30 steps | 0.96 (0.95 to 0.98) | 0.90 (0.87 to 0.92) |
 | Image to image, strength 0.7 | 0.98 (0.96 to 0.99) | 0.91 (0.88 to 0.94) |
 
-In brackets: 95% bootstrap intervals over the 8 sources.
+In brackets: 95% bootstrap intervals over the 8 sources, for each row alone. We didn't test the differences between rows. The last three rows are close, so their order could change with other sources.
 
 We also measured how much of the outline is dark, as a sign of broken outlines. With the sources' own prompts it is about 99% or more in every row. With "blue slime" it goes from 100% without a source to 97% (95 to 98) at 100% for all steps.
 
@@ -45,8 +45,8 @@ We also measured how much of the outline is dark, as a sign of broken outlines. 
 - **With a fitting prompt** the sprite acts as a hint for shape and pose. Without it, three of the four ducks face the other way and one knight punches; with 60% for 8 steps, all of them stand and face like the source. Details still vary.
 - **60% for 8 steps is weak** when the prompt doesn't fit. The slimes stay slimes, with a few odd additions: some get wheels.
 - **100% with another prompt** is shape from the sprite and colour from the prompt: a blue dragon, a blue or partly green duck. It is not reliable. At 30 steps some knights, chests and houses turn almost black, and stray pixels appear around a few sprites.
-- **All 30 steps** adds nothing over 15, and makes the sprites darker, with the fitting prompt too.
-- **Image to image** is the better choice for most uses. It is closest to the source, with clean outlines.
+- **All 30 steps** gives about the same overlap as 15 and, by eye, darker sprites, with the fitting prompt too.
+- **Image to image** is what we would try first. It had the highest average overlap with both prompts, though only 0.01 to 0.02 above all 30 steps, and clean outlines.
 
 ## How it was judged
 

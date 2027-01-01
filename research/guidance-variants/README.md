@@ -54,7 +54,7 @@ Regular, 30 steps, Prism 60M text encoder. 8 prompts and 8 seeds: 64 sprites for
 | 1, rising to 6 in the middle, noise 0 to 1 | 117 | 8.3% | 35.0 | -1.6 (-4.8 to +1.1) | 0.143 | **-0.023** (-0.048 to -0.005) |
 
 - **Canvas changed** is the share of pixels that became opaque or clear, or moved by more than 48 in colour (RGB distance, 0 to 255 per channel), against the same seed with the default.
-- **Colours** is the number of distinct colours in a sprite, after rounding each channel to 16 levels. Extra ones are mostly noise and soft shading.
+- **Colours** is the number of distinct colours among the pixels of a sprite that are not fully clear, after rounding each channel to 16 levels. Extra ones are mostly noise and soft shading.
 - **Variety** is how little the outlines of two seeds overlap: 1 minus the shared area over the joint area, averaged over every pair of seeds. 0 means identical outlines. It doesn't see colour.
 - In brackets: 95% bootstrap intervals over the 8 prompts. Bold: the interval leaves out 0, before rounding. With this many rows, one or two could do that by chance.
 - We also measured how strong the colours are (OKLab chroma). Most rows stay within 2% of the default. Falling weights lower it by 9%, mostly because of the white cats and dominoes, with an interval that just includes 0.

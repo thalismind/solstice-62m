@@ -62,7 +62,7 @@ Rank correlation between each kind of likeness and behaviour, over all pairs of 
 - **Trigger words** mostly tell you the category. Inside a category we find no clear link.
 - **Weights** keep a small link inside categories.
 - **Characters** are the exception: similar weights do go with similar behaviour. That is 15 LoRAs.
-- **The category alone** explains 26% of the variance in behaviour (in ranks). Trigger words alone explain 10%, weights 3%. The comparison favours the category a little, because it has 21 averages to fit.
+- **The category alone** explains 26% of the variance in behaviour (in ranks). Trigger words alone explain 10%, weights 3% (the squares of 0.31 and 0.18 in the table). The comparison favours the category a little, because it has 21 averages to fit.
 
 **Side effects.** A LoRA also changes sprites a little when its trigger isn't in the prompt. There, weights predict well: the correlation is 0.82. We didn't compute a p for that one.
 
@@ -93,9 +93,9 @@ We merged 70 random pairs at strength 1 with both triggers in the prompt, and fi
 | Trigger words | -0.14 (p = 0.24) |
 | Weights | 0.06 (p = 0.66) |
 
-The more two LoRAs do the same thing, the less is left of one of them. Weights don't warn you.
+In these 70 pairs, less was left of the weaker LoRA when the two did similar things. How similar their weights are showed no clear link with it, but 70 pairs can't rule out a small or medium one.
 
-**Use one LoRA that fills the background at a time.** Three pairs we picked because both do that, outside the 70:
+**LoRAs that fill the background can crowd each other out.** We picked three pairs, outside the 70, because both LoRAs do that. In all three, little is left of one of them. Three hand-picked pairs don't make a rule, though:
 
 | Pair | Left of the first | Left of the second |
 |---|---:|---:|
@@ -107,7 +107,7 @@ Pairs with different jobs can stack well: of Watercolour + City, one of the 70, 
 
 ## How it was judged
 
-All numbers come from scripts. The p-values are from shuffling the LoRAs 9,999 times (a [Mantel test](https://en.wikipedia.org/wiki/Mantel_test)), within categories where the table says so. We ran many tests and didn't correct for that, so treat a p of 0.01 to 0.05 as a hint. What the pairs have in common was judged by eye, by an AI assistant (Claude Opus 5.6) that could see the names.
+All numbers come from scripts. The p-values of the likeness tables are from shuffling the LoRAs 9,999 times (a [Mantel test](https://en.wikipedia.org/wiki/Mantel_test)), within categories where the table says so. Those of the stacking table are from shuffling the 70 pairs instead. That ignores that some LoRAs are in several pairs, so they may be too small. The interval for the 0.52 isn't printed by `stack.py`: it is the middle 95% of the averages of 10,000 random redraws of the 70 pairs (NumPy's default generator, seed 0). We ran many tests and didn't correct for that, so treat a p of 0.01 to 0.05 as a hint. What the pairs have in common was judged by eye, by an AI assistant (Claude Opus 5.6) that could see the names.
 
 ## Limits
 

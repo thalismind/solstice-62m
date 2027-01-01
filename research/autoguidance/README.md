@@ -44,12 +44,12 @@ Regular, 30 steps, guidance 4, Prism 60M text encoder. 8 prompts and 8 seeds: 64
 | + 1, only at noise 0.4 to 1 | 140 | 9.6% | 0.135 | -0.031 (-0.054 to -0.013) |
 | + 1, only at noise 0 to 0.75 | 147 | 1.9% | 0.164 | -0.002 (-0.004 to 0.000) |
 
-- **Variety** is how little the outlines of two seeds overlap: 1 minus the shared area over the joint area, averaged over every pair of seeds. 0 means identical outlines.
+- **Variety** is how little the outlines of two seeds overlap: 1 minus the shared area over the joint area, averaged over every pair of seeds. 0 means identical outlines. (The script would count two empty sprites as fully different. There are none here.)
 - **Canvas changed** is the share of pixels that became opaque or clear, or moved by more than 48 in colour (RGB distance, 0 to 255 per channel), against the same seed with ordinary guidance.
 - In brackets: 95% bootstrap intervals over the 8 prompts. The number of colours and their strength didn't clearly change in any row: every interval includes 0.
 - A weak run is shorter than a full one, so the extra time is less than the extra runs suggest.
 
-**It acts at high noise.** Limited to noise level 0.75 and below it does almost nothing, and above 0.4 it does everything. That is where the sprite's layout is decided, and where the Regular model has no guidance of its own.
+**It acts at high noise.** Limited to noise level 0.75 and below it does almost nothing. Limited to 0.4 and above it does nearly everything. So most of the effect comes from above 0.75, where the sprite's layout is decided and the Regular model has no guidance of its own. Between 0.4 and 0.75, ordinary guidance is on as well.
 
 ### Hands
 
@@ -98,7 +98,7 @@ python research/autoguidance/compare_autoguidance.py "open hand, front view, fiv
 
 - [`autoguidance.py`](autoguidance.py): the weak model and the guidance. `generate.py`'s sampler is unchanged.
 - [`compare_autoguidance.py`](compare_autoguidance.py): the settings, the measurements and the sheet.
-- [`results`](results): every sprite and every number on this page: the sheet of the [8 prompts](results/probes.png) and of the [32 hands](results/hands.png), each with a `.json`.
+- [`results`](results): every sprite on this page and the numbers the script measured: the sheet of the [8 prompts](results/probes.png) and of the [32 hands](results/hands.png), each with a `.json`. The hand counts and their p-value were made from the hands sheet and are only on this page.
 - [`prompts.txt`](prompts.txt): the 8 prompts. The seeds are 0 to 7.
 
 Test: `python -m pytest research/autoguidance/test_autoguidance.py`

@@ -58,7 +58,7 @@ Every other method, in PICO-8:
 | Full from 0.5 | 11.7% | 2.5 points (1.4 to 3.5) | 0.1% | 19.7% |
 | Full from 0.5, in x | 13.1% | 1.2 points (-0.6 to 3.0) | 0.2% | 33.2% |
 | Full from 0.75, in x | 15.5% | -1.2 points (-3.5 to 0.7) | 3.4% | 58.6% |
-| Slow from 1, in x | 13.2% | 1.1 points (-0.5 to 2.7) | 4.0% | 47.2% |
+| Slow from 1, in x | 13.2% | 1.1 points (-0.5 to 2.7) | 4.1% | 47.2% |
 
 In brackets: 95% bootstrap intervals over the 16 subjects. "Became opaque or clear" is the share of the canvas; "different colour" is the share of pixels that are opaque in both.
 
@@ -67,7 +67,7 @@ In brackets: 95% bootstrap intervals over the 16 subjects. "Became opaque or cle
 ## What worked
 
 - **The slow, late pull.** It keeps the drawing and removes some of the specks. Don't expect a different sprite: the gain is a few pixels in each.
-- **Six colours per sprite** is the strongest cleaner for large palettes. Small things pay for it: a knight's plume loses its red in NES, and a wizard's white beard turns orange in PICO-8.
+- **Six colours per sprite** cleans large palettes the most without losing the subject. Four colours leave fewer specks still, but cost too much (see below). Small things pay for it: a knight's plume loses its red in NES, and a wizard's white beard turns orange in PICO-8.
 
 ## What didn't
 
@@ -77,7 +77,7 @@ In brackets: 95% bootstrap intervals over the 16 subjects. "Became opaque or cle
 - **Four colours.** Flatter still, but faces and hair go: in Endesga 32 the red-haired woman gets green skin in one sprite and black and cream hair in the other.
 - **Dithering** adds specks at this size, with every palette.
 - **Black outlines** change little where the palette has a black. In Endesga 32, whose darkest colour is a navy, they replace it: 41% of the pixels differ from snap, and black isn't in that palette.
-- **The weak guide without a snap** leaves 190 to 300 colours in a sprite. It is for a lean towards a palette, not for using one.
+- **The weak guide without a snap** leaves about 300 colours in a sprite at strength 0.3 and about 190 at 0.6, on average. It is for a lean towards a palette, not for using one.
 
 **The palette decides the colour words.** PICO-8 has no dark red. The red apple and the red dragon come out brown, whether snapped or locked, and a purple wizard turns maroon when snapped and navy when locked. No method here fixes that.
 
@@ -120,7 +120,7 @@ Test: `python -m pytest research/palette-guidance/test_palette_guidance.py`
 
 ## Sources
 
-- **Used:** the OKLab colour space, from Björn Ottosson, [A perceptual color space for image processing](https://bottosson.github.io/posts/oklab/); [ordered dithering](https://en.wikipedia.org/wiki/Ordered_dithering) with a 4×4 Bayer matrix; the palettes [PICO-8](https://lospec.com/palette-list/pico-8) (Lexaloffle), [Endesga 32](https://lospec.com/palette-list/endesga-32) (ENDESGA) and [NES](https://lospec.com/palette-list/nintendo-entertainment-system).
+- **Used:** the OKLab colour space, from Björn Ottosson, [A perceptual color space for image processing](https://bottosson.github.io/posts/oklab/); [ordered dithering](https://en.wikipedia.org/wiki/Ordered_dithering) with a 4×4 Bayer matrix; the palettes [PICO-8](https://lospec.com/palette-list/pico-8) (Lexaloffle), [Endesga 32](https://lospec.com/palette-list/endesga-32) (ENDESGA), [NES](https://lospec.com/palette-list/nintendo-entertainment-system) and [Game Boy](https://lospec.com/palette-list/original-gameboy).
 - **Related.** Published by others, though our code didn't start from them:
   - Pixel art with a fixed palette: Binninger and Sorkine-Hornung, [SD-πXL](https://arxiv.org/abs/2410.06236).
   - Colours steered while drawing: Lobashev, Larchenko and Guskov, [Color Conditional Generation with Sliced Wasserstein Guidance](https://arxiv.org/abs/2503.19034).

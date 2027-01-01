@@ -1,0 +1,157 @@
+{
+  "coverage": {
+    "expected": 1000,
+    "score_lines": 1000,
+    "unique_expected_rows": 1000,
+    "issues": {},
+    "complete": true
+  },
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "abs_tol": 1e-12
+  },
+  "sources": {
+    "priors": {
+      "coverage": {
+        "expected": 1000,
+        "row_errors": 0,
+        "loaded": 1000,
+        "eligible": 926,
+        "baseline_mismatch": 74,
+        "unmatched": 74
+      },
+      "null_edits": {},
+      "missing_cases": {},
+      "score_errors": {},
+      "max_abs_baseline_gap": 2.9103830456733704e-10,
+      "control_losses": {
+        "identity": {
+          "valid": 1000,
+          "baseline_nonzero": 0,
+          "graph_nonzero": 0,
+          "vector_nonzero": 0,
+          "joint_nonzero": 0,
+          "graph_only_nonzero": 0,
+          "vector_only_nonzero": 0,
+          "baseline_only": 0
+        },
+        "hidden_rgb": {
+          "valid": 1000,
+          "baseline_nonzero": 1000,
+          "graph_nonzero": 1000,
+          "vector_nonzero": 1000,
+          "joint_nonzero": 1000,
+          "graph_only_nonzero": 0,
+          "vector_only_nonzero": 0,
+          "baseline_only": 1000
+        },
+        "contour": {
+          "valid": 1000,
+          "baseline_nonzero": 1000,
+          "graph_nonzero": 1000,
+          "vector_nonzero": 1000,
+          "joint_nonzero": 1000,
+          "graph_only_nonzero": 0,
+          "vector_only_nonzero": 1000,
+          "baseline_only": 0
+        },
+        "fleck": {
+          "valid": 1000,
+          "baseline_nonzero": 1000,
+          "graph_nonzero": 1000,
+          "vector_nonzero": 1000,
+          "joint_nonzero": 1000,
+          "graph_only_nonzero": 0,
+          "vector_only_nonzero": 0,
+          "baseline_only": 1000
+        }
+      },
+      "observed": 32,
+      "swap_minus_tint": {
+        "n": 926,
+        "loss": {
+          "baseline": {
+            "median_delta": 0.0,
+            "higher": 0.0,
+            "tied": 1.0,
+            "lower": 0.0
+          },
+          "graph": {
+            "median_delta": 8.877660002326593e-05,
+            "higher": 0.9622030237580994,
+            "tied": 0.0,
+            "lower": 0.03779697624190065
+          },
+          "vector": {
+            "median_delta": 0.00012838828843086958,
+            "higher": 0.7192224622030238,
+            "tied": 0.0,
+            "lower": 0.28077753779697623
+          },
+          "joint": {
+            "median_delta": 0.00013807343930238858,
+            "higher": 0.896328293736501,
+            "tied": 0.0,
+            "lower": 0.10367170626349892
+          },
+          "graph_only": {
+            "median_delta": 8.877660070538695e-05,
+            "higher": 0.9622030237580994,
+            "tied": 0.0,
+            "lower": 0.03779697624190065
+          },
+          "vector_only": {
+            "median_delta": 0.00012838827387895435,
+            "higher": 0.7192224622030238,
+            "tied": 0.0,
+            "lower": 0.28077753779697623
+          },
+          "half_sum": {
+            "median_delta": 0.00013807345146688021,
+            "higher": 0.896328293736501,
+            "tied": 0.0,
+            "lower": 0.10367170626349892
+          }
+        },
+        "grad_norm": {
+          "baseline": {
+            "median_delta": -2.7715388569049537e-05,
+            "higher": 0.19870410367170627,
+            "tied": 0.0,
+            "lower": 0.8012958963282938
+          },
+          "graph": {
+            "median_delta": 0.000249936681939289,
+            "higher": 0.8185745140388769,
+            "tied": 0.0,
+            "lower": 0.18142548596112312
+          },
+          "vector": {
+            "median_delta": 0.00037532049464061856,
+            "higher": 0.6090712742980562,
+            "tied": 0.0,
+            "lower": 0.39092872570194387
+          },
+          "joint": {
+            "median_delta": 0.0004067741974722594,
+            "higher": 0.712742980561555,
+            "tied": 0.0,
+            "lower": 0.28725701943844495
+          },
+          "graph_only": {
+            "median_delta": 0.00019908581452909857,
+            "higher": 0.714902807775378,
+            "tied": 0.0,
+            "lower": 0.28509719222462204
+          },
+          "vector_only": {
+            "median_delta": 0.00030689468258060515,
+            "higher": 0.5993520518358532,
+            "tied": 0.0,
+            "lower": 0.4006479481641469
+          }
+        }
+      }
+    }
+  }
+}

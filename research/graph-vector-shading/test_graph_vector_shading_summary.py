@@ -1,4 +1,5 @@
-"""Tiny invented JSONL only; no files, harness imports or image operations."""
+"""Replay the published prior scores and exercise edge cases with invented JSONL."""
+import csv
 import json
 import sys
 import unittest
@@ -30,6 +31,31 @@ def report(manifest, results):
 
 
 class SummaryTest(unittest.TestCase):
+    def test_recorded_prior_results(self):
+        root = Path(__file__).resolve().parent
+        with (root / 'manifest.jsonl').open() as manifest, (root / 'scores.jsonl').open() as results:
+            replay = summarize(manifest, results)
+        self.assertEqual(replay, json.loads((root / 'summary.json').read_text()))
+        priors = replay['sources']['priors']
+        self.assertEqual(priors['coverage'], dict(expected=1000, loaded=1000, row_errors=0,
+                                                  eligible=926, baseline_mismatch=74, unmatched=74))
+        self.assertFalse(priors['null_edits'] or priors['missing_cases'] or priors['score_errors'])
+        paired = priors['swap_minus_tint']
+        n = paired['n']
+        self.assertEqual(n, priors['coverage']['eligible'])
+        expected = {(field, term): result for field in ('loss', 'grad_norm')
+                    for term, result in paired[field].items()}
+        with (root / 'measurements.csv').open() as table:
+            for row in csv.DictReader(table):
+                with self.subTest(measure=row['measure'], term=row['term']):
+                    result = expected.pop((row['measure'], row['term']))
+                    self.assertEqual(int(row['n']), n)
+                    self.assertEqual(row['median_swap_minus_tint'], f"{result['median_delta']:.5g}")
+                    for key in ('higher', 'tied', 'lower'):
+                        self.assertEqual(int(row[key + '_count']) / n, result[key])
+                        self.assertEqual(row[key + '_pct'], f'{100 * result[key]:.1f}')
+        self.assertFalse(expected)
+
     def test_ties_medians_and_controls(self):
         m, r = fixtures(('one', 'a'), ('one', 'b'), ('one', 'c'), ('prior', 'a'))
         r[1]['cases']['swap'] = scores(v=1)

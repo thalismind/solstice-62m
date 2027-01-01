@@ -4,7 +4,7 @@
 
 If swapping two neighbouring colours and tinting the whole sprite cost the same under the pixel loss, can a shading loss tell the edits apart?
 
-**Yes.** On 32 px Solstice priors, the swap cost more than the tint in **96.2%** of matched pairs with the graph term, **89.6%** with the joint loss and **71.9%** with the vector term. Neither term noticed a detached extra pixel.
+**Yes.** Across 926 matched pairs from 1,000 Solstice priors at 32 px, the swap cost more than the tint in **96.2%** of pairs with the graph term, **89.6%** with the joint loss and **71.9%** with the vector term. Neither term noticed a detached extra pixel.
 
 We used previously generated sprites and measured how the losses responded to synthetic edits on CPU. We didn't train a model or judge which edit looks better.
 
@@ -63,24 +63,24 @@ For each score we recorded the loss and the L2 norm of its gradient with respect
 
 ### 32 px Solstice priors
 
-The table shows **how often the swap cost more** and the **median paired difference** (swap minus tint). We excluded 7.4% of pairs because their baseline losses didn't match within tolerance. The largest absolute baseline gap before exclusion was `2.91e-10`. There were no other exclusions.
+All 1,000 priors loaded and both edits were possible on every image. We excluded 74 of 1,000 pairs (7.4%) because their baseline losses didn't match within tolerance. The largest absolute baseline gap before exclusion was `2.91e-10`. There were no other exclusions. The table shows **how often the swap cost more** and the **median paired difference** (swap minus tint) for the 926 matched pairs.
 
 | Loss | Swap cost more | Median difference |
 |---|---:|---:|
-| Baseline | 0% | 0 |
-| + graph | **96.2%** | 0.0000888 |
-| + joint | 89.6% | 0.000138 |
-| + vector | 71.9% | 0.000128 |
+| Baseline | 0/926 (0%) | 0 |
+| + graph | 891/926 (**96.2%**) | 0.0000888 |
+| + joint | 830/926 (89.6%) | 0.000138 |
+| + vector | 666/926 (71.9%) | 0.000128 |
 
 The baseline tied by design. The augmented losses had no ties: in the remaining pairs the tint cost more. Graph put the swap higher most often, even though joint gave the largest median difference.
 
-**Matching the losses didn't match the gradients.** The swap had the larger velocity gradient norm in 19.9% of matched pairs for the baseline and 71.3% for joint. All recorded losses and gradient norms were finite. A gradient norm isn't a judgement of the picture.
+**Matching the losses didn't match the gradients.** The swap had the larger velocity gradient norm in 184/926 pairs (19.9%) for the baseline and 660/926 (71.3%) for joint. All recorded losses and gradient norms were finite. A gradient norm isn't a judgement of the picture.
 
-[Aggregate measurements](measurements.csv) give median differences and higher/tied/lower percentages for losses and gradient norms. `half_sum` is the isolated `(G + V) / 2` loss. Averaging gradient norms wouldn't give the norm of that combination. Percentages are rounded separately. These results describe the priors, not a random sample or a blind holdout. No uncertainty intervals were recorded.
+[Aggregate measurements](measurements.csv) give median differences and higher/tied/lower counts and percentages for losses and gradient norms. `half_sum` is the isolated `(G + V) / 2` loss. Averaging gradient norms wouldn't give the norm of that combination. Percentages are rounded separately. These results describe the priors, not a random sample or a blind holdout. No uncertainty intervals were recorded.
 
 ### What the terms missed
 
-We checked these edits separately on all loaded images, without matching them to a tint. The responses below held throughout. The last two columns are the **isolated** terms.
+We checked each control on all 1,000 loaded images, without matching it to a tint. The responses below held throughout. The last two columns are the **isolated** terms.
 
 | Control | Baseline | Graph | Vector |
 |---|---|---|---|
@@ -106,6 +106,19 @@ The [CPU tests](test_graph_vector_shading.py) use fixed arrays. Their numerical 
 | Streamed synthetic PNG and matched control | 1 | File and inline scores agree. At matched baseline error, each augmented loss scores the swap above the tint on this fixture. |
 
 ## How to run
+
+### Audit the recorded results
+
+The [manifest](manifest.jsonl) and [per-image scores](scores.jsonl) cover only the original 32 px priors. We put both files in prompt order, made PNG paths relative and renumbered `row` to match the one-based manifest line number. The scores are unchanged. The prior PNGs aren't included. To reproduce the [summary](summary.json) from the scores, run from the repository root with Python 3.10+ (standard library only, no PNGs or weights needed):
+
+```sh
+d=research/graph-vector-shading
+python "$d/summarize_shading.py" "$d/manifest.jsonl" "$d/scores.jsonl" > replay.json
+diff -u "$d/summary.json" replay.json
+python "$d/test_graph_vector_shading_summary.py"
+```
+
+An empty diff means the summary matches. The [summary tests](test_graph_vector_shading_summary.py) also check every row of [measurements.csv](measurements.csv) against the replay. This verifies the aggregation, not the generation of the original PNGs.
 
 ### Try the synthetic ramp
 
@@ -161,7 +174,7 @@ python research/graph-vector-shading/evaluate_shading.py < shading-priors/manife
 python research/graph-vector-shading/summarize_shading.py shading-priors/manifest.jsonl scores.jsonl > summary.json
 ```
 
-Read `sources.priors.swap_minus_tint.loss` in `summary.json`. `higher`, `tied` and `lower` are fractions. Check `coverage`, `control_losses` and errors alongside them. [`summarize_shading.py`](summarize_shading.py) checks for missing or duplicate rows and verifies the declared and observed sizes. The [summary tests](test_graph_vector_shading_summary.py) use invented records.
+Read `sources.priors.swap_minus_tint.loss` in `summary.json`. `higher`, `tied` and `lower` are fractions. Check `coverage`, `control_losses` and errors alongside them. [`summarize_shading.py`](summarize_shading.py) checks for missing or duplicate rows and verifies the declared and observed sizes.
 
 For your own 32 px SFW sprites, supply one JSON object per line, e.g. `{"source":"example","native":32,"path":"tile.png"}`. Use unique PNG basenames within a source. The evaluator alone also accepts inline `png_b64` instead of `path` and square PNGs up to 64 px. It never resizes. Output `row` starts at 1.
 

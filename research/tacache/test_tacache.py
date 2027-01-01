@@ -38,7 +38,7 @@ def test_history():
 
 def test_recorded_schedule_and_results():
     import json
-    import pilot
+    import tacache_pilot as pilot
     from tacache_results import report, HERE
 
     assert len(set(pilot.CALIBRATION)) == 32 and len(set(pilot.PROMPTS)) == 16
@@ -53,7 +53,7 @@ def test_recorded_schedule_and_results():
 
 
 def test_dense_recovery_and_calls():
-    import pilot
+    import tacache_pilot as pilot
     from tacache_results import metrics
 
     class Toy:

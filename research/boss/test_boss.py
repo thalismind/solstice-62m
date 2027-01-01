@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 import torch
-from pilot import read, replay
+from boss_pilot import read, replay
 
 ROOT = Path(__file__).parent
 

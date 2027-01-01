@@ -81,17 +81,17 @@ Each sheet shows dense, TeaCache and fixed, in that order. No output selection.
 
 ## How to run
 
-From the repository root after [installing](../../README.md#install). No weights or GPU needed for these checks. [analyze.py](analyze.py) uses NumPy to refit the polynomial, verify the threshold, decisions and block totals, and summarize the saved measurements. The [CPU tests](test_teacache.py) also check residual reuse and dense parity on a small generator.
+From the repository root after [installing](../../README.md#install). No weights or GPU needed for these checks. [teacache_analyze.py](teacache_analyze.py) uses NumPy to refit the polynomial, verify the threshold, decisions and block totals, and summarize the saved measurements. The [CPU tests](test_teacache.py) also check residual reuse and dense parity on a small generator.
 
 ```sh
-python research/teacache/analyze.py
+python research/teacache/teacache_analyze.py
 python -m pytest -q research/teacache
 ```
 
-To redraw, use one visible CUDA device and a new output directory. The [pilot](pilot.py) uses the [pinned public weights](../../solstice_hub.py) for Guidance 40-step and [Prism 60M](../../generate.py), downloaded on first use. Set `HF_HUB_OFFLINE=1` if already cached. The measured run used generator SHA-256 `bd31bb89eacd85b76a842ebdaf0add7eca70e2c68907a2e81d63fbfe44f60296` and encoder revision `6a290b0490f7b3dfd824d860019b177c57fa646a`.
+To redraw, use one visible CUDA device and a new output directory. The [pilot](teacache_pilot.py) uses the [pinned public weights](../../solstice_hub.py) for Guidance 40-step and [Prism 60M](../../generate.py), downloaded on first use. Set `HF_HUB_OFFLINE=1` if already cached. The measured run used generator SHA-256 `bd31bb89eacd85b76a842ebdaf0add7eca70e2c68907a2e81d63fbfe44f60296` and encoder revision `6a290b0490f7b3dfd824d860019b177c57fa646a`.
 
 ```sh
-python research/teacache/pilot.py --out runs/teacache
+python research/teacache/teacache_pilot.py --out runs/teacache
 ```
 
 The replay recalibrates, checks validation drift and runs the matched comparison. Unlike the original run, it then **redraws** the three saved controls (248 extra batched generator calls using the supplied [TACache schedule](../tacache/table.json)). It checks starting noise and RGBA decoding and writes raw arrays, traces, scores and all eight sheets. Hardware and library versions can change the schedule, pixels and timings.

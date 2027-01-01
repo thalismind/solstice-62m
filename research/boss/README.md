@@ -70,7 +70,7 @@ python research/boss/analyze.py
 python -m pytest -q research/boss
 ```
 
-This replays the search and summaries, **not** the extraction of costs and scores from raw tensors. The [original collector](pilot.py) uses archived calibration traces and controls that aren't bundled. We checked both ten-step runs by replaying their saved velocities and verified all three sets of decoded sprites against the raw endpoints.
+This replays the search and summaries, **not** the extraction of costs and scores from raw tensors. The [original collector](boss_pilot.py) uses archived calibration traces and controls that aren't bundled. We checked both ten-step runs by replaying their saved velocities and verified all three sets of decoded sprites against the raw endpoints.
 
 To draw **only the BOSS row** for all four seeds after [installing](../../README.md#install), give [draw.py](draw.py) a local Guidance 40-step checkpoint (SHA-256 `bd31bb89eacd85b76a842ebdaf0add7eca70e2c68907a2e81d63fbfe44f60296`). It uses CUDA and Prism 60M revision `6a290b0490f7b3dfd824d860019b177c57fa646a` (downloaded on first use). It creates `boss-draws/` with one PNG per seed and prompt index. Hardware and library versions can change rounding.
 

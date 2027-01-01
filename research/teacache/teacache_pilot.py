@@ -17,7 +17,7 @@ import solstice_hub
 from research.tacache.trajectory import Trace
 from research.tacache.tacache_results import PROMPTS, SEEDS, metrics
 from teacache import Cache, calibrate, fixed
-from analyze import report
+from teacache_analyze import report
 
 
 def stamp():

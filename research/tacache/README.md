@@ -56,11 +56,11 @@ python -m pytest -q research/tacache
 To redraw on CUDA with the supplied schedule, use a new output directory. Add `--recalibrate` to rebuild the schedule from the calibration prompts first. The public weights download on first use. Hardware and library versions can change the timings, pixels and recalibrated schedule.
 
 ```sh
-python research/tacache/pilot.py --out runs/tacache
+python research/tacache/tacache_pilot.py --out runs/tacache
 ```
 
 ## Sources and code
 
 - **Adapted:** Xiao Liu, Kai Liu and colleagues, [Accelerating Rectified Flow Models via Trajectory-Aware Caching](https://arxiv.org/pdf/2605.16789v3), equations 2–8 and 11–13, Appendix A and Algorithm 1. [Our implementation](trajectory.py) applies the projection and prediction to whole RGBA velocities.
 - **Compared, not imported:** the authors' [Apache-2.0 repository](https://github.com/XiaoLiu1237/TACache/tree/62c528b8a563f3061f938442fc9a8dcb3152fc7c). Their `core.py` records both a log-norm change and a projection. Their `calibration.py` uses the log-norm version. We used the paper's signed projection per sprite, not a flattened batch. This isn't a parity test of their code.
-- **Used:** [pilot.py](pilot.py) wraps the [Solstice sampler](../../generate.py) and uses the [pinned weights](../../solstice_hub.py). [tacache_results.py](tacache_results.py) computes the paired errors and draws the example sheet.
+- **Used:** [tacache_pilot.py](tacache_pilot.py) wraps the [Solstice sampler](../../generate.py) and uses the [pinned weights](../../solstice_hub.py). [tacache_results.py](tacache_results.py) computes the paired errors and draws the example sheet.

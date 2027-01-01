@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import torch
 import generate as G
-from pilot import read, replay, stop
+from boss_pilot import read, replay, stop
 
 
 @torch.inference_mode()

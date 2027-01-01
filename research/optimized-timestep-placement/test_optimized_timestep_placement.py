@@ -55,7 +55,15 @@ def test_search_fits_independent_knots_and_keeps_uniform_on_ties():
     assert grids["fitted"] == grids["uniform"]
 
 
-@pytest.mark.parametrize("sampler", G.SAMPLERS)
+def test_reject_fixed_grid_bns(capsys):
+    with pytest.raises(SystemExit) as exc:
+        F.main(["--sampler", "bns"])
+    assert exc.value.code == 2 and "invalid choice: 'bns'" in capsys.readouterr().err
+    with pytest.raises(ValueError, match="free-grid"):
+        F.fit_grid(lambda _: 0., 9, "bns", False, 4., [], 1)
+
+
+@pytest.mark.parametrize("sampler", F.FREE_GRID_SAMPLERS)
 @pytest.mark.parametrize("guidance", [1., 4.])
 def test_regular_search_matches_uniform_real_calls(sampler, guidance):
     backend = Backend()

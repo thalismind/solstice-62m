@@ -13,6 +13,7 @@ Every option of [`generate.py`](../generate.py), picture and doodle to sprite, p
 | `--seed` | the starting noise (default 0) |
 | `--guidance` | the guidance scale (default 4, usual range 1-7) |
 | `--steps`, `--sampler` | default to the checkpoint's own: 30 Heun steps for the Regular model, Euler at the distilled step count for Turbo and Guidance 40-step. `--sampler euler --steps 40` runs the Regular model with the sampler that distillation targets |
+| `--scheduler` | `uniform` (default) or `fitted`. See [BNS and fitted schedules](#bns-and-fitted-schedules) for Regular at 11 or 9 steps |
 | `--text-encoder` | `prism-60m` (default on the command line and in `generate()`, [Solstice Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b), ungated), a small distilled stand-in for the encoder Solstice was trained with, `t5gemma` ([google/t5gemma-2b-2b-ul2](https://huggingface.co/google/t5gemma-2b-2b-ul2), gated), or `prism-140m` ([Solstice Prism 140M](https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b)). Prism needs 1.0–1.4 GB of GPU memory with the image model instead of about 6 GB. Pre-quantised fp8 versions load directly in fp8: `t5gemma-fp8` ([T5Gemma-2b encoder fp8](https://huggingface.co/ThalisAI/solstice-t5gemma-2b-encoder-fp8), a 2.6 GB download, ungated), `prism-60m-fp8` ([74 MB](https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b-fp8)) and `prism-140m-fp8` ([162 MB](https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b-fp8)); sizes and memory in [Text encoder memory](speed.md#text-encoder-memory). A repo id or local folder of either kind works too |
 | `--text-encoder-dtype` | T5Gemma: `bf16` (default on CUDA), `fp32` (default on the CPU) or `fp8` (converted at load, CUDA only). Prism: `fp32` (default) or `bf16`. With a local folder holding a pre-quantised `model_fp8.safetensors`, `fp8` loads that file, on CUDA or the CPU; the `-fp8` aliases need no option |
 | `--batch N` | draws N sprites of the prompt in one pass, from seeds `--seed` to `--seed` + N − 1, saved as `<output>-<seed>.png` |
@@ -36,13 +37,41 @@ python generate.py pytorch/d62-1224/student-20-step.safetensors \
 python generate.py pytorch/d62-1224/student-4-step.safetensors --prompts-file prompts.txt --output sprites/ --text-encoder prism-60m
 ```
 
+## BNS and fitted schedules
+
+These experimental options are independent. The **sampler** decides how to update the image; the **scheduler** chooses the times at which to evaluate the model. Defaults stay the same: Turbo 20-step with Prism 60M, or 30 Heun steps if you select Regular. To try the short Regular profiles:
+
+```sh
+model=pytorch/d62-1224/teacher.safetensors
+# BNS on the uniform grid (omitting --scheduler is equivalent)
+python generate.py "$model" --prompt "a gold key" --steps 11 --sampler bns --scheduler uniform --output bns.png
+# Fitted grid alone, with ordinary Euler updates
+python generate.py "$model" --prompt "a gold key" --steps 11 --sampler euler --scheduler fitted --output fitted.png
+# Both: BNS coefficients fitted specifically for this grid
+python generate.py "$model" --prompt "a gold key" --steps 11 --sampler bns --scheduler fitted --output both.png
+```
+
+All three combinations support **11 steps for 19 model calls** (11 conditional + 8 unconditional) or **9 steps for 15 calls** (9 + 6). These are calls per draw including Regular's CFG, not timing or quality claims. The same options work with `--prompts-file`, `generate_sieved.py` (per attempt), and Python's `generate()` and `generate_many()` (`steps=11, sampler="bns", scheduler="fitted"`). For example:
+
+```sh
+python generate_sieved.py "$model" --prompt "a gold key" --steps 9 --sampler bns --output keys/
+python benchmark.py pytorch/d62-1224 --models teacher --sections sampler --engines torch \
+  --sampler-encoder prism-60m --steps 11 --sampler bns --scheduler fitted
+```
+
+For `benchmark.py --sections chain`, select `--models teacher --chain-models teacher --encoders prism-60m` instead of the sampler section's engine and encoder options.
+
+**Limits.** Use the original d62-1224 Regular file above (identity checked, not the bf16 or fp8 variants), eager PyTorch, pinned `prism-60m` at its default precision and `--guidance 4`. Plain text to image only: no LoRA, palette, image inputs, inversion, tilesets, Flare, ONNX, CUDA graphs or compilation. Choose `--steps` explicitly. Fitted schedules require explicit `--sampler euler` or `--sampler bns`; they never replace Heun automatically. Keep [regular_sampling.json](../regular_sampling.json) beside `generate.py` when copying the scripts. Profiles use the stored times directly, without extra shifting or interpolation.
+
+**How it works.** Solstice's fitted grid moves interior Euler times to reduce raw RGBA endpoint error against a longer Regular solve from the same noise, keeping the CFG call budget fixed. The BNS adaptation follows [Shaul et al., *Bespoke Non-Stationary Solvers for Fast Sampling of Diffusion and Flow Models*](https://arxiv.org/abs/2403.01329), Eq. 11. Each nonterminal step combines the initial noise and all guided velocities so far, using separate learned coefficients for each fixed grid. Self-conditioning still uses the latest guided clean estimate. The last step is Euler to zero, with no model call at zero. Agreement with the reference does not establish better-looking sprites.
+
 ## Text encoders
 
 **For the closest match to training,** use T5Gemma-2b, the encoder Solstice was trained with: sign in to Hugging Face, accept the Gemma terms on the [text encoder's model page](https://huggingface.co/google/t5gemma-2b-2b-ul2), log in locally with `huggingface-cli login` or set `HF_TOKEN`, and add `--text-encoder t5gemma`. It is gated, downloads on first use and needs about 6 GB of GPU memory. Prism sprites usually match its subject and layout and can differ in details and palette. **Without the gated download,** `--text-encoder t5gemma-fp8` fetches [the T5Gemma-2b encoder alone in fp8](https://huggingface.co/ThalisAI/solstice-t5gemma-2b-encoder-fp8): a 2.6 GB ungated download instead of 11 GB, and 2.4 GB of GPU memory for the encoder instead of 4.9 GB in bf16, with a few more pixels changed than bf16 (see [Text encoder memory](speed.md#text-encoder-memory)).
 
 ## Generation settings in every PNG
 
-**Generation settings in every PNG.** Each PNG `generate.py` saves (single sprites, `--batch`, `--prompts-file` and tilesets) carries the AUTOMATIC1111 / Forge `parameters` text chunk: the prompt with a `<lora:name:strength>` tag per LoRA, then `Steps`, `Sampler` (`Euler`, `Heun` or `FireFlow`, as used), `CFG scale`, `Seed`, `Size: 32x32`, `Model hash` and `Model`, `Lora hashes`, `Denoising strength` for image to image, `Text encoder` and `Version`. Steps and sampler are the ones the run actually used, so a Turbo 20-step sprite reads `Steps: 20, Sampler: Euler` and the Regular model `Steps: 30, Sampler: Heun`. Hashes are AutoV2 (the first 10 hex characters of the file's SHA-256), which A1111's PNG Info shows and Civitai uses to link an uploaded image to the model and LoRA files. Each file is hashed once and cached by path, size and modification time in `~/.cache/solstice-62m/file-hashes.json` (or under `XDG_CACHE_HOME`). Only file and release folder names go into the image, never paths. `--no-metadata` saves plain PNGs.
+**Generation settings in every PNG.** Each PNG `generate.py` saves (single sprites, `--batch`, `--prompts-file` and tilesets) carries the AUTOMATIC1111 / Forge `parameters` text chunk: the prompt with a `<lora:name:strength>` tag per LoRA, then `Steps`, `Sampler` (`Euler`, `Heun`, `FireFlow` or `BNS`), `Scheduler` for BNS or fitted runs, `CFG scale`, `Seed`, `Size: 32x32`, `Model hash` and `Model`, `Lora hashes`, `Denoising strength` for image to image, `Text encoder` and `Version`. Steps and sampler are the ones the run actually used, so a Turbo 20-step sprite reads `Steps: 20, Sampler: Euler` and the Regular model `Steps: 30, Sampler: Heun`. Hashes are AutoV2 (the first 10 hex characters of the file's SHA-256), which A1111's PNG Info shows and Civitai uses to link an uploaded image to the model and LoRA files. Each file is hashed once and cached by path, size and modification time in `~/.cache/solstice-62m/file-hashes.json` (or under `XDG_CACHE_HOME`). Only file and release folder names go into the image, never paths. `--no-metadata` saves plain PNGs.
 
 ## Picture and doodle to sprite
 
@@ -110,7 +139,7 @@ python generate_sieved.py pytorch/d62-1224/student-8-step.safetensors --prompts-
 | `--sieve` | a local copy of the Sieve repository instead of the download (`rank.py` and the `residual05` folder) |
 | `--sieve-backend` | `torch` (default, `residual05/pytorch/fp32/model.safetensors`) or `onnx` (`residual05/onnx/fp32/model.onnx`, needs `onnxruntime`); Sieve runs on the CPU |
 | `--sieve-mirror` | average each score with the left-right mirror's (`rank.py --mirror`) |
-| `--steps`, `--sampler`, `--guidance`, `--device`, `--text-encoder`, `--text-encoder-dtype`, `--engine`, `--cuda-graph`, `--compile`, `--lora`, `--lora-strength` | as in `generate.py` |
+| `--steps`, `--sampler`, `--scheduler`, `--guidance`, `--device`, `--text-encoder`, `--text-encoder-dtype`, `--engine`, `--cuda-graph`, `--compile`, `--lora`, `--lora-strength` | as in `generate.py` |
 
 `--output` must be a new folder. It gets:
 

@@ -135,7 +135,7 @@ def redraw(prompts, out, draw, score, *, seed=0, threshold=0.95, retries=3, pack
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("checkpoint", type=G.solstice_hub.checkpoint_arg, help=".safetensors or .onnx model")
+    parser.add_argument("checkpoint", help=".safetensors or .onnx model")
     parser.add_argument("--prompt", help="one prompt (or use --prompts-file)")
     parser.add_argument("--prompts-file", type=Path,
                         help="many prompts, one per line (# comments and blank lines skipped)")
@@ -157,8 +157,7 @@ def main():
                              "runs on the CPU")
     parser.add_argument("--sieve-mirror", action="store_true",
                         help="average each sprite's score with its left-right mirror (rank.py --mirror)")
-    parser.add_argument("--steps", type=int, help="default: the checkpoint's own")
-    parser.add_argument("--sampler", choices=G.SAMPLERS, help="default: the checkpoint's own")
+    G.add_sampling_options(parser)
     parser.add_argument("--guidance", type=float, default=4.0)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--text-encoder", default="prism-60m",
@@ -179,6 +178,10 @@ def main():
     if args.batch < 1:
         parser.error("--batch must be positive")
     try:
+        G.validate_sampling(args.checkpoint, args.steps, args.sampler, args.scheduler, args.guidance, args.text_encoder,
+                            args.text_encoder_dtype, args.engine, args.lora, cuda_graph=args.cuda_graph,
+                            compile=args.compile)
+        args.checkpoint = G.solstice_hub.checkpoint(args.checkpoint)
         G.pick_engine(args.checkpoint, args.engine)
         prompts = [args.prompt] if args.prompt else G.read_prompts(args.prompts_file)
     except (ValueError, OSError) as e:
@@ -192,8 +195,7 @@ def main():
     device = G.resolve_device(args.device)
     backend = G.make_backend(args.checkpoint, device, args.lora, args.lora_strength, args.cuda_graph, args.engine,
                              args.compile)
-    steps = args.steps or backend.steps
-    sampler = args.sampler or backend.sampler
+    steps, sampler = G.resolve_sampling(backend, args.steps, args.sampler, args.scheduler)
     encoder = G.TextEncoder(args.text_encoder or G.TEXT_ENCODER, device, args.text_encoder_dtype)
     static = args.cuda_graph or args.compile or getattr(backend, "engine", None) is not None
 
@@ -206,7 +208,7 @@ def main():
         where = torch.tensor([unique.index(t) for t, _ in rows])
         cond = tuple(c.index_select(0, where.to(c.device)) for c in cond)
         x = G.sample(backend, cond, uncond, steps, args.guidance, rows[0][1], sampler, len(rows),
-                     seeds=[s for _, s in rows])
+                     seeds=[s for _, s in rows], scheduler=args.scheduler)
         return G.to_images(x[:len(texts)])
 
     start = time.perf_counter()
@@ -214,7 +216,7 @@ def main():
         review = redraw(slots, args.output, draw, score, seed=args.seed, threshold=args.threshold,
                         retries=args.retries, pack=args.pack)
     run = {"checkpoint": args.checkpoint.name, "steps": steps, "sampler": sampler, "guidance": args.guidance,
-           "text_encoder": args.text_encoder, "lora": args.lora.name if args.lora else None,
+           "scheduler": args.scheduler, "text_encoder": args.text_encoder, "lora": args.lora.name if args.lora else None,
            "lora_strength": args.lora_strength if args.lora else None, "prompts": len(prompts),
            "batch": args.batch, "slots": len(slots), "seed": args.seed, "threshold": args.threshold,
            "retries": args.retries, "sieve": str(args.sieve) if args.sieve else f"{SIEVE_REPO}@{SIEVE_REVISION}",

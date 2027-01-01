@@ -197,9 +197,12 @@ def find_models(model_dir, names=None):
     return sorted(found, key=lambda p: (order.get(p.stem, len(order)), p.stem))
 
 
-def evaluations(steps, sampler, guided):
+def evaluations(steps, sampler, guided, scheduler="uniform"):
     """Model forwards per sprite (batch rows not counted): CFG doubles the evaluations at t <= 0.75."""
-    schedule = torch.linspace(1, 0, steps + 1).tolist()
+    if G.uses_profile(sampler, scheduler):
+        schedule, _ = G.regular_profile(steps, sampler, scheduler)
+    else:
+        schedule = torch.linspace(1, 0, steps + 1).tolist()
     count = 0
     for i, (t0, t1) in enumerate(zip(schedule, schedule[1:])):
         if sampler == "fireflow":
@@ -246,18 +249,19 @@ def bench_sampler(path, engine, condition, uncondition, args, device, watch, onn
         if engine == "cuda-graph" and device.type != "cuda":
             return []
         backend = torch_backend(path, device, cuda_graph=engine == "cuda-graph")
+    steps, sampler = G.resolve_sampling(backend, args.steps, args.sampler, args.scheduler)
     records = []
     for batch in args.batches:
         repeats = args.repeats if batch == 1 else args.batch_repeats
 
         def cell():
-            stats = time_runs(lambda: G.sample(backend, condition, uncondition, backend.steps, GUIDANCE, SEED,
-                                               backend.sampler, batch=batch),
+            stats = time_runs(lambda: G.sample(backend, condition, uncondition, steps, GUIDANCE, SEED,
+                                               sampler, batch=batch, scheduler=args.scheduler),
                               device, args.warmup, repeats)
             seconds = stats["median_s"]
             return {"section": "sampler", "model": path.stem, "engine": engine, "batch": batch,
-                    "steps": backend.steps, "sampler": backend.sampler,
-                    "evaluations": evaluations(backend.steps, backend.sampler, backend.guided),
+                    "steps": steps, "sampler": sampler, "scheduler": args.scheduler,
+                    "evaluations": evaluations(steps, sampler, backend.guided, args.scheduler),
                     "seconds_per_batch": round(seconds, 5), "seconds_per_sprite": round(seconds / batch, 5),
                     "sprites_per_second": round(batch / seconds, 2), "stats": stats}
 
@@ -298,14 +302,15 @@ def bench_encoder(name, prompts, args, device, watch, encoder_class=None):
 def bench_chain(encoder_name, encoder, path, prompts, args, device, watch, torch_backend=None):
     torch_backend = torch_backend or G.TorchBackend
     backend = torch_backend(path, device)
+    steps, sampler = G.resolve_sampling(backend, args.steps, args.sampler, args.scheduler)
     records = []
     for batch in sorted({1, len(prompts)}):
         chunk = prompts[:batch]
 
         def run():
             condition, uncondition = encoder.encode_many(chunk)
-            x = G.sample(backend, condition, uncondition, backend.steps, GUIDANCE, SEED, backend.sampler,
-                         batch=batch, seeds=[SEED + i for i in range(batch)])
+            x = G.sample(backend, condition, uncondition, steps, GUIDANCE, SEED, sampler, batch=batch,
+                         seeds=[SEED + i for i in range(batch)], scheduler=args.scheduler)
             return G.to_images(x)
 
         def cell():
@@ -314,7 +319,9 @@ def bench_chain(encoder_name, encoder, path, prompts, args, device, watch, torch
             stats = time_runs(run, device, args.warmup, args.repeats if batch == 1 else args.batch_repeats)
             seconds = stats["median_s"]
             return {"section": "chain", "encoder": encoder_name, "model": path.stem, "batch": batch,
-                    "steps": backend.steps, "seconds_per_batch": round(seconds, 5),
+                    "steps": steps, "sampler": sampler, "scheduler": args.scheduler,
+                    "evaluations": evaluations(steps, sampler, backend.guided, args.scheduler),
+                    "seconds_per_batch": round(seconds, 5),
                     "sprites_per_second": round(batch / seconds, 2), "peak_gb": peak_gb(device), "stats": stats}
 
         record = watch.measure(cell)
@@ -368,6 +375,7 @@ def parse_args(argv=None):
     p.add_argument("--engines", nargs="+", default=list(ENGINES), choices=ENGINES)
     p.add_argument("--batches", nargs="+", type=int, default=[1, 16, 64])
     p.add_argument("--encoders", nargs="+", default=list(ENCODERS), help="--text-encoder names for the encoder and chain sections")
+    G.add_sampling_options(p)
     p.add_argument("--sampler-encoder", default="t5gemma", help="encoder for the sampler section's prompt (not timed)")
     p.add_argument("--chain-models", nargs="+", default=list(CHAIN_MODELS))
     p.add_argument("--chain-batch", type=int, default=64, help="largest batch (distinct prompts) in encoder and chain cells")
@@ -385,7 +393,21 @@ def parse_args(argv=None):
                    help="count compute processes on every GPU of the machine, not only the measured one")
     p.add_argument("--device", default="cuda")
     p.add_argument("--out", default="timings.json")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.steps is not None and args.steps < 1:
+        p.error("--steps must be positive")
+    if not {"sampler", "chain"}.intersection(args.sections) and (args.steps or args.sampler or args.scheduler != "uniform"):
+        p.error("sampling options need a sampler or chain section")
+    if G.uses_profile(args.sampler, args.scheduler):
+        try:
+            G.regular_profile(args.steps, args.sampler, args.scheduler)
+        except ValueError as e:
+            p.error(str(e))
+        if "sampler" in args.sections and (args.engines != ["torch"] or args.sampler_encoder != "prism-60m"):
+            p.error("BNS and fitted need --engines torch --sampler-encoder prism-60m")
+        if "chain" in args.sections and args.encoders != ["prism-60m"]:
+            p.error("BNS and fitted need --encoders prism-60m for the chain section")
+    return args
 
 
 def run(args, torch_backend=None, onnx_backend=None, encoder_class=None, watch=None):
@@ -398,6 +420,12 @@ def run(args, torch_backend=None, onnx_backend=None, encoder_class=None, watch=N
     if args.onnx_dir:
         args.onnx_dir = solstice_hub.folder(args.onnx_dir, [f"{n}/{v}.onnx" for n in names for v in ("fp32", "bf16")])
     models = find_models(args.model_dir, args.models)
+    chain_paths = [p for p in models if p.stem in args.chain_models] if "chain" in args.sections else []
+    if G.uses_profile(args.sampler, args.scheduler):
+        if "chain" in args.sections and not chain_paths:
+            raise ValueError("BNS and fitted need --chain-models teacher and the Regular model")
+        for path in models if "sampler" in args.sections else chain_paths:
+            G.validate_sampling(path, args.steps, args.sampler, args.scheduler, GUIDANCE, "prism-60m")
     watch = watch or Watch(device, args.allow_process, args.retries, args.pause, allow_pids=args.allow_pid,
                            all_gpus=args.all_gpus)
     encoder_class = encoder_class or G.TextEncoder
@@ -432,7 +460,6 @@ def run(args, torch_backend=None, onnx_backend=None, encoder_class=None, watch=N
                                          torch_backend, onnx_backend)
                 save()
     if "text_encoder" in args.sections or "chain" in args.sections:
-        chain_paths = [p for p in models if p.stem in args.chain_models] if "chain" in args.sections else []
         for name in args.encoders:
             print(f"text encoder {name}", flush=True)
             if "text_encoder" in args.sections:
@@ -452,7 +479,10 @@ def run(args, torch_backend=None, onnx_backend=None, encoder_class=None, watch=N
 
 
 def main(argv=None):
-    run(parse_args(argv))
+    try:
+        run(parse_args(argv))
+    except ValueError as e:
+        raise SystemExit(str(e)) from e
 
 
 if __name__ == "__main__":

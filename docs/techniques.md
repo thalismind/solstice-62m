@@ -4,6 +4,7 @@ What Solstice 62M can do beyond a plain prompt, each with a command or workflow 
 
 | Technique | Where | Section |
 |---|---|---|
+| Sample Regular in 19 or 15 model calls (Prism 60M only) | `generate.py`, `generate_sieved.py` | [BNS and fitted schedules](usage.md#bns-and-fitted-schedules) |
 | Draw inside a fixed palette, or lean toward a colour scheme | `generate.py`, ComfyUI, browser | [Palette lock and colour guidance](#palette-lock-and-colour-guidance) |
 | Turn a picture or doodle into a sprite | `generate.py`, ComfyUI, browser | [Picture or doodle to sprite](#picture-or-doodle-to-sprite) |
 | Make a sprite lighter or darker, warmer or cooler | `generate.py`, ComfyUI | [Sliders](#sliders) |

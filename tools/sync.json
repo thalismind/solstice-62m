@@ -4,6 +4,7 @@
   "*.py",
   "config.json",
   "model_index.json",
+  "regular_sampling.json",
   "configs/*",
   "scheduler/*",
   "transformer/*",

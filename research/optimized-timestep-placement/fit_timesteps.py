@@ -15,6 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import generate as G
 import solstice_hub
 
+# BNS coefficients are tied to their exact grid and cannot follow a moving knot.
+FREE_GRID_SAMPLERS = ("euler", "heun", "fireflow")
+
 
 def _needs_cfg(t, guided, guidance):
     return not guided and guidance != 1.0 and t <= 0.75 + 1e-5
@@ -22,6 +25,8 @@ def _needs_cfg(t, guided, guidance):
 
 def evaluation_count(schedule, sampler, guided, guidance):
     """Model forwards per sprite, including Regular's extra CFG calls, on this exact grid."""
+    if sampler not in FREE_GRID_SAMPLERS:
+        raise ValueError(f"{sampler} is not a free-grid sampler")
     count = 0
     for i, (t0, t1) in enumerate(zip(schedule, schedule[1:])):
         if sampler == "fireflow":
@@ -146,7 +151,7 @@ def main(argv=None):
     parser.add_argument("--reference", type=solstice_hub.checkpoint_arg, default="pytorch/d62-1224/teacher.safetensors")
     parser.add_argument("--reference-steps", type=int, help="default: reference checkpoint's own")
     parser.add_argument("--steps", type=int, help="default: fitted checkpoint's own")
-    parser.add_argument("--sampler", choices=G.SAMPLERS, help="default: fitted checkpoint's own")
+    parser.add_argument("--sampler", choices=FREE_GRID_SAMPLERS, help="default: fitted checkpoint's own")
     parser.add_argument("--guidance", type=float, default=4., help="fixed for both models")
     parser.add_argument("--text-encoder", default=G.DEFAULT_TEXT_ENCODER)
     parser.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
@@ -176,11 +181,13 @@ def main(argv=None):
 
     device = G.resolve_device(args.device)
     backend = G.make_backend(args.checkpoint, device)
+    sampler = args.sampler or backend.sampler
+    if sampler not in FREE_GRID_SAMPLERS:
+        parser.error(f"{sampler} is not a free-grid sampler; set --sampler explicitly")
     reference = G.make_backend(args.reference, device)
     if backend.device != reference.device:
         parser.error("both models need the same noise device; use --device cpu or matching backends")
     steps = backend.steps if args.steps is None else args.steps
-    sampler = args.sampler or backend.sampler
     reference_steps = reference.steps if args.reference_steps is None else args.reference_steps
     if steps < 2 or reference_steps < 1:
         parser.error("need at least two fitted steps and one reference step")

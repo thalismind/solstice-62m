@@ -10,7 +10,7 @@ Regular and on Turbo. Without a map the hooks do nothing.
 
     control = attach(model)                  # a fresh branch, copied from the model: changes nothing until it is trained
     control = load(model, "control.safetensors")
-    control.map = maps.edge(sprite)          # [1 or B, 3, 32, 32], see maps.py; None switches it off
+    control.map = maps.edge(sprite)          # [1 or B, 3, 32, 32] (more channels for some kinds), see maps.py; None switches it off
 """
 import copy
 import sys
@@ -41,14 +41,16 @@ def zero_conv(cin, cout):
 class Branch(nn.Module):
     """forward(map, model inputs) -> the 32x32, 16x16 and 8x8 features to add to the frozen decoder's input."""
 
-    def __init__(self, model):
+    def __init__(self, model, channels=3, hidden=None):
+        """channels: of the map. hidden: of the small network that reads it (32, or 128 for a map of many channels)."""
         super().__init__()
+        hidden = hidden or (32 if channels <= 32 else 128)
         for name in COPIED:
             if hasattr(model, name):
                 setattr(self, name, copy.deepcopy(getattr(model, name)).requires_grad_(True))
         stem, outer, core = self.stem_conv.out_channels, model.outer_dim, model.core_dim
         self.rope = copy.deepcopy(model.rope_16)
-        self.read_map = nn.Sequential(nn.Conv2d(3, 32, 3, padding=1), nn.SiLU(), zero_conv(32, stem))
+        self.read_map = nn.Sequential(nn.Conv2d(channels, hidden, 3, padding=1), nn.SiLU(), zero_conv(hidden, stem))
         self.link_32, self.link_16, self.link_8 = zero_conv(stem, stem), zero_conv(outer, outer), zero_conv(core, core)
 
     def forward(self, control, x, t, pool, tokens, mask, sc=None):
@@ -114,9 +116,9 @@ class Control:
             hook.remove()
 
 
-def attach(model):
+def attach(model, channels=3, hidden=None):
     device = next(model.parameters()).device
-    return Control(model, Branch(model).to(device))
+    return Control(model, Branch(model, channels, hidden).to(device))
 
 
 def save(control, path, meta):
@@ -132,7 +134,8 @@ def load(model, path):
         meta, state = f.metadata() or {}, {k: f.get_tensor(k) for k in f.keys()}
     if meta.get("format_version") != FORMAT:
         raise SystemExit(f"{path}: not a control branch")
-    control = attach(model)
+    hidden, channels = state["read_map.0.weight"].shape[:2]
+    control = attach(model, channels, hidden)
     control.branch.load_state_dict(state)
     control.branch.eval().requires_grad_(False)
     control.kind = meta.get("kind")   # the kind of map it was trained on

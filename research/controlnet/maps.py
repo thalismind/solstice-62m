@@ -6,14 +6,25 @@
   segmentation  SAM 2.1 regions, without names, each in a colour of its own
   pose          15 joints, drawn as a stick figure; marked by hand or found by ViTPose+
 
-Every map is [B, 3, 32, 32] in 0..1. The second channel of edge and depth is the filled shape. estimate.py writes the files
-that depth, segmentation and pose read.
+  inpaint       the sprite with an area erased, and the area: 5 channels
+  palette       4 to 16 colours without any shape or position: 125 channels, the same value at every pixel
+
+Every map is [B, 3, 32, 32] in 0..1, except for the last two kinds (see CHANNELS). The second channel of edge and depth is
+the filled shape. estimate.py writes the files that depth, segmentation and pose read. Inpaint can use a segmentation file,
+to erase whole parts.
 """
+import sys
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn.functional as F
 
-KINDS = ("edge", "scribble", "depth", "segmentation", "pose")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from palette import oklab  # noqa: E402
+
+KINDS = ("edge", "scribble", "depth", "segmentation", "pose", "inpaint", "palette")
+CHANNELS = {"inpaint": 5, "palette": 125}   # all others: 3
 STORED = ("depth", "segmentation", "pose")
 JOINTS = ("head", "nose", "neck", "r_shoulder", "r_elbow", "r_hand", "l_shoulder", "l_elbow", "l_hand", "r_hip", "r_knee",
           "r_foot", "l_hip", "l_knee", "l_foot")
@@ -104,6 +115,141 @@ def draw_pose(joints):
     return out.view(b, 3, 32, 32)
 
 
+# --- inpaint -------------------------------------------------------------------------------------------------------------
+
+def inpaint(sprite, area):
+    """area [B, 1, 32, 32]: 1 where the sprite is erased. Channels: red, green, blue, transparency (1 opaque), area."""
+    left = shape(sprite) * (1 - area)
+    return torch.cat([(sprite[:, :3] + 1) / 2 * left, left, area], 1)
+
+
+def erased_areas(sprite, generator=None, regions=None):
+    """Random areas to erase, [B, 1, 32, 32]: whole parts (40%, needs regions: region numbers [B, 32, 32]), boxes (30%, or
+    70% without regions), everything on one side of a line (20%) or the whole canvas (10%). A part is erased as its
+    bounding box with 1 to 4 pixels of room, so that the area doesn't give its old outline away."""
+    g = generator or torch.Generator().manual_seed(0)
+    inside = shape(sprite)[:, 0].bool().cpu().numpy()
+    regions = None if regions is None else regions.cpu().numpy()
+    draw = lambda low, high: low + (high - low) * torch.rand((), generator=g).item()
+    whole = lambda low, high: int(torch.randint(low, high + 1, (), generator=g))
+    out = np.zeros((len(inside), 32, 32), np.float32)
+    for i, body in enumerate(inside):
+        ys, xs = np.nonzero(body)
+        top, bottom, left, right = (ys.min(), ys.max() + 1, xs.min(), xs.max() + 1) if len(ys) else (0, 32, 0, 32)
+        tall, wide, kind = bottom - top, right - left, draw(0, 1)
+        if kind >= 0.9:
+            out[i] = 1
+        elif kind >= 0.7:
+            part, side = draw(0.25, 0.6), whole(0, 3)
+            if side == 0:
+                out[i, :top + round(part * tall)] = 1
+            elif side == 1:
+                out[i, bottom - round(part * tall):] = 1
+            elif side == 2:
+                out[i, :, :left + round(part * wide)] = 1
+            else:
+                out[i, :, right - round(part * wide):] = 1
+        else:
+            part = None
+            if kind < 0.4 and regions is not None:
+                part = some_parts(regions[i], whole)
+            if part is not None:
+                ys, xs = np.nonzero(part)
+                out[i, max(ys.min() - whole(1, 4), 0):ys.max() + 1 + whole(1, 4), max(xs.min() - whole(1, 4), 0):xs.max() + 1 + whole(1, 4)] = 1
+            else:
+                h, w = max(3, round(draw(0.25, 0.75) * tall)), max(3, round(draw(0.25, 0.75) * wide))
+                y, x = round(draw(top, bottom) - h / 2), round(draw(left, right) - w / 2)
+                out[i, max(y, 0):max(y + h, 1), max(x, 0):max(x + w, 1)] = 1
+    return torch.from_numpy(out)[:, None].to(sprite)
+
+
+def some_parts(regions, whole, least=12):
+    """One region of at least `least` pixels and up to two that touch it, as one mask; None if there is none."""
+    numbers, sizes = np.unique(regions[regions > 0], return_counts=True)
+    numbers = numbers[sizes >= least]
+    if not len(numbers):
+        return None
+    part = regions == numbers[whole(0, len(numbers) - 1)]
+    for _ in range(whole(0, 2)):
+        wider = np.pad(part, 1)
+        wider = wider[1:-1, 1:-1] | wider[:-2, 1:-1] | wider[2:, 1:-1] | wider[1:-1, :-2] | wider[1:-1, 2:]
+        near = np.setdiff1d(np.unique(regions[wider & ~part]), [0])
+        if len(near):
+            part = part | (regions == near[whole(0, len(near) - 1)])
+    return part
+
+
+# --- palette -------------------------------------------------------------------------------------------------------------
+
+def palette(colours, present=None):
+    """colours [B, K, 3] in 0..1 -> [B, 125, 32, 32]: a 5x5x5 grid of colour space, the same at every pixel. Each colour is
+    spread over the 8 grid points around it, so its value can be read back. present [B, K]: which of the K count.
+    The order of the colours makes no difference, and neither do repeats."""
+    b, k = colours.shape[:2]
+    at = colours.clamp(0, 1) * 4
+    low = at.floor().clamp(max=3)
+    share = at - low
+    grid = torch.zeros(b, 125, device=colours.device)
+    for corner in range(8):
+        step = torch.tensor([corner >> 2 & 1, corner >> 1 & 1, corner & 1], device=colours.device)
+        weight = torch.where(step.bool(), share, 1 - share).prod(-1)
+        if present is not None:
+            weight = weight * present
+        place = ((low + step) * torch.tensor([25, 5, 1], device=colours.device)).sum(-1).long()
+        grid = grid.scatter_reduce(1, place, weight.to(grid), "amax")
+    return grid[:, :, None, None].expand(-1, -1, 32, 32)
+
+
+def colours_of(sprite, count, steps=8):
+    """count [B]: how many colours to find in each sprite (at most 16) -> colours [B, 16, 3] in 0..1 and which of them count
+    [B, 16]. K-means in OKLab on the opaque pixels, starting from the colours furthest apart; each centre is then replaced
+    by the sprite's own nearest colour."""
+    b, rgb = len(sprite), ((sprite[:, :3] + 1) / 2).flatten(2).transpose(1, 2)
+    inside = shape(sprite).flatten(1).bool()
+    lab, rows = oklab(rgb), torch.arange(b, device=sprite.device)
+    distance = torch.where(inside, 2 - lab[..., 0], torch.full_like(lab[..., 0], -1))   # the darkest first
+    centres = []
+    for k in range(16):
+        centres.append(lab[rows, distance.argmax(1)])
+        away = (lab - centres[-1][:, None]).norm(dim=-1)
+        distance = torch.where(inside, away if k == 0 else torch.minimum(distance, away), distance)
+    centres, present = torch.stack(centres, 1), torch.arange(16, device=sprite.device)[None] < count.to(sprite.device)[:, None]
+    for _ in range(steps):
+        apart = torch.cdist(lab, centres).masked_fill(~present[:, None], float("inf"))
+        mine = F.one_hot(apart.argmin(-1), 16).to(lab) * inside[..., None]
+        size = mine.sum(1)[..., None]
+        centres = torch.where(size > 0, mine.transpose(1, 2) @ lab / size.clamp(min=1), centres)
+    apart = torch.cdist(centres, lab).masked_fill(~inside[:, None], float("inf"))
+    nearest = apart.argmin(-1)
+    return rgb.gather(1, nearest[..., None].expand(-1, -1, 3)), present
+
+
+def swatches(colours, present=None):
+    """A picture of each palette, [B, 3, 32, 32]: for sheets, the nets never see it."""
+    b, k = colours.shape[:2]
+    out = torch.zeros(b, 3, 32, 32, device=colours.device)
+    for i in range(b):
+        found = colours[i] if present is None else colours[i][present[i]]
+        for j, colour in enumerate(found[:16]):
+            y, x = divmod(j, 4)
+            out[i, :, y * 8:y * 8 + 8, x * 8:x * 8 + 8] = colour[:, None, None]
+    return out
+
+
+def picture(kind, maps, sprites=None):
+    """A map as a [B, 3, 32, 32] picture. Palette: the colours of `sprites`, as Maps.get finds them without a generator."""
+    if kind == "inpaint":
+        area = maps[:, 4:]
+        return maps[:, :3] * (1 - area) + area * torch.tensor([1.0, 0, 1], device=maps.device)[None, :, None, None]
+    if kind == "palette":
+        return swatches(*colours_of(sprites, palette_sizes(len(sprites))))
+    return maps
+
+
+def palette_sizes(b, generator=None):
+    return torch.randint(4, 17, (b,), generator=generator or torch.Generator().manual_seed(0))
+
+
 class Maps:
     """Maps for rows of a data set. kind: one of KINDS. file: estimate.py's .npz for the STORED kinds; names: the data set's
     sprites, in order. Rows the file has no map for are in `missing`: leave them out of the training."""
@@ -112,11 +258,11 @@ class Maps:
         self.kind, self.stored, self.missing = kind, None, []
         if kind not in KINDS:
             raise SystemExit(f"map kind {kind}: choose {', '.join(KINDS)}")
-        if kind in STORED:
+        if kind in STORED or (kind == "inpaint" and file):
             if not file:
                 raise SystemExit(f"{kind} maps are estimated first: give --maps FILE (see estimate.py)")
             with np.load(file) as z:
-                if str(z["kind"]) != kind:
+                if str(z["kind"]) != (kind if kind != "inpaint" else "segmentation"):
                     raise SystemExit(f"{file} holds {z['kind']} maps, not {kind}")
                 row = {n: i for i, n in enumerate(z["names"].tolist())}
                 self.missing = [i for i, n in enumerate(names) if n not in row]
@@ -131,12 +277,19 @@ class Maps:
 
     def get(self, sprites, rows=None, flip=None, generator=None):
         """The maps of `sprites` (already mirrored where flip is set); rows: their places in the data set. generator: the
-        random parts (the scribble's hand, the regions' colours); None gives the same maps every time."""
+        random parts (the scribble's hand, the regions' colours, the erased areas, the number of colours); None gives the same maps every time."""
         device = sprites.device
         if self.kind == "edge":
             return edge(sprites)
         if self.kind == "scribble":
             return scribble(sprites, generator)
+        if self.kind == "palette":
+            return palette(*colours_of(sprites, palette_sizes(len(sprites), generator)))
+        if self.kind == "inpaint":
+            regions = None if self.stored is None else self.stored[rows].clone()
+            if regions is not None and flip is not None:
+                regions[flip] = regions[flip].flip(-1)
+            return inpaint(sprites, erased_areas(sprites, generator, regions))
         data = self.stored[rows].to(device)
         flip = torch.zeros(len(data), dtype=torch.bool) if flip is None else flip
         turn = flip.to(device)

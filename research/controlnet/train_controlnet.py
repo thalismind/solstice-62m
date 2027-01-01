@@ -3,10 +3,12 @@ themselves: edge and scribble are computed on the way, depth, segmentation and p
 
     python research/controlnet/train_controlnet.py --kind edge --data my-sprites --val-frac 0.05 --eval-every 1000 --out runs/edge
     python research/controlnet/train_controlnet.py --kind depth --maps depth.npz --data my-sprites ... --out runs/depth
+    python research/controlnet/train_controlnet.py --kind inpaint --maps segmentation.npz --data my-sprites ... --out runs/inpaint
 
 The options are train_lora.py's own (python train_lora.py train --help), and so are the data reading, captions, mirroring,
 text encoders, loss, learning rate schedule and validation. The base model is frozen. Different defaults: batch 32, half
-of the captions left empty (--p-empty 0.5, as in the paper), Prism 60M, no prior sprites. LoRA options such as --rank do
+of the captions left empty (--p-empty 0.5, as in the paper; 0.1 for inpaint, which would otherwise learn to guess from what
+is left of the sprite instead of reading the prompt), Prism 60M, no prior sprites. LoRA options such as --rank do
 nothing here, and the options in UNSUPPORTED stop the run.
 
 Ctrl-C or a TERM signal pauses the run: it finishes the step, writes state.pt next to the log and ends. The same command with
@@ -62,7 +64,7 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
     x0_all = T.to_x0(images, device)
 
     model = T.load_teacher(device)
-    control = C.attach(model)
+    control = C.attach(model, M.CHANNELS.get(kind, 3))
     # as in train_lora.py: only the training step is compiled, hooks and branch included
     run_model = model if a.compile == "off" else torch.compile(model, mode=None if a.compile == "default" else a.compile)
     params = list(control.branch.parameters())
@@ -89,7 +91,7 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
             rec["base"] = round(held_loss(False), 6)
         if draw:   # Regular draws held-out captions, with and without their sprites' maps
             n = min(draw, len(held))
-            maps, rows = held_maps[:n], [held_x0[:n], held_maps[:n]]
+            maps, rows = held_maps[:n], [held_x0[:n], M.picture(kind, held_maps[:n], held_x0[:n])]
             for use in (False, True):
                 control.map = maps if use else None
                 rows.append(T.sample_batch(model, text, held_ids_[:n], list(range(n)), device))
@@ -197,7 +199,7 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--kind", choices=M.KINDS, required=True)
-    p.add_argument("--maps", default="", help=f"the file estimate.py wrote, for {', '.join(M.STORED)}")
+    p.add_argument("--maps", default="", help=f"the file estimate.py wrote, for {', '.join(M.STORED)}; for inpaint, a segmentation file (optional)")
     p.add_argument("--held-ids", default="", help="file of names or pack ids to hold out, one per line, instead of --val-frac")
     p.add_argument("--draw", type=int, default=16, help="held-out sprites drawn at each evaluation (default 16; 0: none)")
     p.add_argument("--resume", action="store_true", help="go on from --out's state.pt")
@@ -205,7 +207,7 @@ def main(argv=None):
     original = T.train
     T.train = lambda a: train(a, own.kind, own.maps, own.held_ids, own.draw, own.resume)   # train_lora.py parses the rest and picks the base model
     try:
-        T.main(["train", *DEFAULTS, *rest])
+        T.main(["train", *DEFAULTS, *(["--p-empty", "0.1"] if own.kind == "inpaint" else []), *rest])
     finally:
         T.train = original
 

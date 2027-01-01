@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "research/controlnet"), str(ROOT / "research/factorized-diffusion")]
 import controlnet as C  # noqa: E402
 import draw_controlnet as D  # noqa: E402
+import evaluate_inputs as I  # noqa: E402
 import maps as M  # noqa: E402
 import train_controlnet as R  # noqa: E402
 from model import SolsticeGenerator  # noqa: E402
@@ -377,3 +378,148 @@ def test_the_rule():
     assert E.verdict([up, up], [up, flat]) == "follows the map better, no clear cost"
     assert E.verdict([up, up], [flat, down]) == "not better"
     assert E.verdict([up, flat], [up, up]) == "not better"
+
+
+# --- inpaint and palette ---
+
+def test_wide_maps_and_old_files(tmp_path):
+    """A net takes the map channels of its kind, its file remembers them, and files with three channels load as before."""
+    for channels, hidden in ((3, 32), (5, 32), (125, 128)):
+        model, inputs = toy_model(), toy_inputs()
+        want, control = run(model, inputs), C.attach(model, channels)
+        control.map = torch.rand(3, channels, 32, 32)
+        assert torch.equal(run(model, inputs), want)
+        fill(control)
+        drawn = run(model, inputs)
+        C.save(control, tmp_path / "c.safetensors", {"kind": "edge"})
+        again = toy_model()
+        loaded = C.load(again, tmp_path / "c.safetensors")
+        assert loaded.branch.read_map[0].weight.shape[:2] == (hidden, channels)
+        loaded.map = control.map
+        assert torch.equal(run(again, inputs), drawn) and not torch.equal(drawn, want)
+
+
+def test_inpaint_hides_what_is_erased():
+    x = torch.cat([sprite((0.5, 0, 0), (4, 28))] * 300)
+    g = torch.Generator().manual_seed(0)
+    regions = torch.zeros(300, 32, 32, dtype=torch.uint8)
+    regions[:, 4:12, 4:28], regions[:, 12:28, 4:16], regions[:, 12:28, 16:28] = 1, 2, 3
+    area = M.erased_areas(x, g, regions)
+    assert set(area.unique().tolist()) == {0, 1} and (area * M.shape(x)).sum((1, 2, 3)).min() > 0
+    share = (area.mean((1, 2, 3)) == 1).float().mean()
+    assert 0.05 < share < 0.25                                         # about a tenth is erased completely
+    maps = M.inpaint(x, area)
+    other = torch.where(area > 0, torch.rand_like(x) * 2 - 1, x)       # another old part gives the same map
+    assert maps.shape == (300, 5, 32, 32) and torch.equal(M.inpaint(other, area), maps)
+    for a in area[:, 0]:                                               # every area is a full rectangle: no old outline
+        ys, xs = a.nonzero().T
+        assert a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].all()
+    again = M.erased_areas(x, torch.Generator().manual_seed(0), regions)
+    assert torch.equal(again, area) and not torch.equal(M.erased_areas(x, g, regions), area)
+    empty = torch.full((40, 4, 32, 32), -1.0)
+    assert M.erased_areas(empty, g).any()                              # an empty sprite is no error
+
+
+def test_inpaint_uses_mirrored_parts(tmp_path):
+    data = M.np.zeros((1, 32, 32), M.np.uint8)
+    data[0, 10:20, 4:9] = 1
+    maps = M.Maps("inpaint", stored(tmp_path, "segmentation", ["a"], data), ["a"])
+    seen = []
+    keep, M.erased_areas = M.erased_areas, lambda x, g, regions: seen.append(regions) or torch.zeros_like(x[:, :1])
+    try:
+        for flip in (False, True):
+            maps.get(sprite((0, 0, 0), (4, 28)), torch.tensor([0]), torch.tensor([flip]), None)
+    finally:
+        M.erased_areas = keep
+    assert torch.equal(seen[0].flip(-1), seen[1]) and not torch.equal(seen[0], seen[1])
+
+
+def test_palette_carries_colours_and_nothing_else():
+    x = torch.cat([sprite((0.5, 0, 0), (4, 28)), sprite((0.5, 0, 0), (4, 28))])
+    x[:, :3, 8:12, 8:24] = torch.tensor([-0.5, 0.25, 1.0])[:, None, None]
+    moved = torch.roll(x, (2, -3), (2, 3))
+    colours, present = M.colours_of(x, torch.tensor([4, 16]))
+    assert present.sum(1).tolist() == [4, 16]
+    own = {tuple(c) for c in ((x[0, :3] + 1) / 2)[:, x[0, 3] > 0].T.tolist()}
+    assert {tuple(c) for c in colours[0][present[0]].tolist()} == own  # every colour of the sprite, and no other
+    maps = M.palette(colours, present)
+    assert maps.shape == (2, 125, 32, 32) and (maps == maps[:, :, :1, :1]).all()
+    assert torch.allclose(maps[0], maps[1])                            # repeats change nothing
+    assert torch.allclose(M.palette(*M.colours_of(moved, torch.tensor([4, 16]))), maps)
+    assert torch.equal(M.palette(colours[:1].flip(1)), M.palette(colours[:1]))
+    one = torch.tensor([[[0.3, 0.62, 0.9]]])                           # the exact value can be read back
+    grid = M.palette(one)[0, :, 0, 0].view(5, 5, 5)
+    at = torch.arange(5) / 4
+    back = [(grid.sum(d) * at).sum().item() for d in ((1, 2), (0, 2), (0, 1))]
+    assert back == pytest.approx([0.3, 0.62, 0.9], abs=1e-5)
+    assert M.palette(torch.ones(1, 1, 3))[0, 124, 0, 0] == 1 and M.palette(torch.zeros(1, 1, 3))[0, 0, 0, 0] == 1
+
+
+def test_inpaint_trains_with_few_empty_captions(toys, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(T, "main", lambda argv: seen.update(argv=argv))
+    for kind, want in (("inpaint", "0.1"), ("palette", "0.5")):
+        R.main(["--kind", kind, "--data", "x", "--out", str(toys / kind)])
+        argv = seen["argv"]
+        assert [argv[i + 1] for i, word in enumerate(argv) if word == "--p-empty"][-1] == want   # the last one counts
+
+
+def test_draw_inpaint_and_palette(tmp_path, monkeypatch):
+    monkeypatch.setattr(D.G, "TorchBackend", Backend)
+    monkeypatch.setattr(D.G, "TextEncoder", Encoder)
+    source = tmp_path / "s.png"
+    D.G.to_images(sprite((0.5, 0, 0)))[0].save(source)
+    for kind in ("inpaint", "palette"):
+        C.save(C.attach(toy_model(), M.CHANNELS[kind]), tmp_path / f"{kind}.safetensors", {"kind": kind})
+    always = ["--prompt", "owl", "--seeds", "2", "--out", str(tmp_path / "o.png"), "--device", "cpu"]
+    rows = D.main(["--control", str(tmp_path / "inpaint.safetensors"), "--source", str(source), "--box", "0", "0", "32", "12", *always])
+    want = D.G.init_from_image(D.Image.open(source))
+    below = want[..., 12:, :]
+    got = rows["ControlNet"][..., 12:, :]
+    assert torch.equal(got[:, 3] > 0, (below[:, 3] > 0).expand(2, -1, -1))
+    assert ((got - below).abs() * (below[:, 3:] > 0)).max() < 1e-5     # what is kept is exact
+    assert not torch.equal(rows["ControlNet"], rows["plain prompt"])
+    rows = D.main(["--control", str(tmp_path / "palette.safetensors"), "--palette", "#000000,#ff0000,#00ff00,#0000ff", *always])
+    assert torch.equal(rows["plain prompt"], rows["ControlNet"]) and (tmp_path / "o.png").exists()
+    for wrong in (["--control", str(tmp_path / "palette.safetensors"), "--source", str(source)],
+                  ["--control", str(tmp_path / "inpaint.safetensors"), "--source", str(source)],
+                  ["--control", str(tmp_path / "palette.safetensors"), "--palette", "#000000,#ffffff"]):
+        with pytest.raises(SystemExit):
+            D.main([*wrong, *always])
+
+
+def test_input_scores():
+    x = M.np.zeros((1, 32, 32, 4), M.np.uint8)
+    x[0, 8:24, 8:24] = (100, 100, 100, 255)
+    area = M.np.zeros((1, 32, 32), bool)
+    area[0, :16] = True
+    assert I.step_across(x, area)[0] == 0
+    x[0, :16, 8:24, :3] = 140
+    assert I.step_across(x, area)[0] == pytest.approx(30)              # 40 in three of four channels
+    colours = torch.tensor([[100, 100, 100], [140, 140, 140], [255, 0, 0]]) / 255
+    distance, used = I.palette_distance(x, colours)
+    assert distance[0] == pytest.approx(0, abs=1e-3) and used[0] == pytest.approx(2 / 3)
+    assert I.palette_distance(x, colours[2:])[0][0] > 0.2
+
+
+def test_input_areas_and_requests():
+    x = sprite((0.5, 0, 0), (8, 28))
+    assert I.head_area(x)[0, 0].any(1).nonzero().flatten().tolist() == list(range(16))
+    d = torch.zeros(1, 1, 32, 32)
+    d[..., 24:28] = 1
+    assert I.hand_area(x, d)[0, 0].any(0).nonzero().flatten().tolist() == list(range(21, 32))
+    assert len(I.requests("inpaint")) == 224 and len(I.requests("palette")) == 288
+    assert not {r[0] for r in I.requests("palette")} & {r[0] for r in I.requests("palette", True)}
+    assert not set(I.CHARACTERS) & set(I.TUNING_CHARACTERS)
+    assert all(4 <= len(I.parse_palette(c)) <= 16 for c, _ in [*I.PALETTES.values(), *I.TUNING_PALETTES.values()])
+
+
+def test_input_rules():
+    up, down, flat = (0.1, 0.05, 0.15), (-0.1, -0.15, -0.05), (0, -0.05, 0.05)
+    assert I.verdict("inpaint", [dict(success=up, join=flat)] * 2) == "better than the free method"
+    assert I.verdict("inpaint", [dict(success=up, join=up)] * 2) == "not better"
+    assert I.verdict("inpaint", [dict(success=flat, join=down)] * 2) == "joins better, no clear cost"
+    assert I.verdict("inpaint", [dict(success=up, join=flat), dict(success=flat, join=flat)]) == "not better"
+    assert I.verdict("palette", [dict(distance=down, subject=up)] * 2) == "better than naming the colours"
+    assert I.verdict("palette", [dict(distance=down, subject=flat)] * 2) == "closer colours, no clear cost"
+    assert I.verdict("palette", [dict(distance=down, subject=down)] * 2) == "not better"

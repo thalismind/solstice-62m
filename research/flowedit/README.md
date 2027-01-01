@@ -2,13 +2,13 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can a finished sprite be edited by changing a few words of its prompt, with the rest left alone? **Short answer: yes, for swaps and recolours.** FlowEdit turned a red potion blue and brown hair blonde every time, and changed far less of the sprite than RF-Inversion did. Small things added to the outline, such as a cape, come out smaller, and the two fastest models often miss an axe.
+Can a finished sprite be edited by changing a few words of its prompt, with the rest left alone? **Short answer: yes, for swaps and recolours.** Started at noise level 0.8, FlowEdit turned a red potion blue and brown hair blonde in all 32 tries, and changed far less of the sprite than RF-Inversion did. Small things added to the outline, such as a cape, come out smaller, and the two fastest models often miss an axe.
 
 **FlowEdit is in the [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes)**, as mode `flowedit` of [Pixel Art Edit](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#edit-flowedit). This page has the method and a test on Solstice 62M 1.0.
 
 ![Five edits of a sprite: the source, FlowEdit from two start levels, RF-Inversion, and a new draw](experiment-flowedit.png)
 
-*Regular, and the first seed of each edit. The dragon already has a small gold band on its head in the source.*
+*Regular, and the first seed of each edit, cut out of [the full sheet](test-sheet.png) and put side by side. The dragon already has a small gold band on its head in the source.*
 
 ## Background
 
@@ -67,7 +67,7 @@ By edit, FlowEdit from 0.8 and RF-Inversion, out of 4:
 | Brown hair to blonde | 4, 4 | 4, 4 | 4, 4 | 4, 4 |
 | Red potion to blue | 4, 4 | 4, 4 | 4, 4 | 4, 4 |
 
-**How it was judged.** One viewer, an AI assistant, looked at every sprite with the method names shown. "Visible" means the thing asked for is there, however small. It doesn't say the edit looks good. The pixels were counted by a script: a pixel changed if it became opaque or clear, or if its colour moved by more than 48 (RGB distance, 0 to 255 per channel). With five edits, a gap of one or two sprites means nothing.
+**How it was judged.** One viewer, an AI assistant (Claude Opus 5.6), looked at every sprite with the method names shown. There was no fixed instruction beyond one question for each sprite: is the thing that the new prompt asks for there, however small? A blade on a wooden shaft without an axe's head counted as no. A crown had to be on the head, and hair had to be blonde rather than light brown. A yes doesn't say that the edit looks good. The pixels were counted by a script: a pixel changed if it became opaque or clear, or if its colour moved by more than 48 (RGB distance, 0 to 255 per channel). With five edits, a gap of one or two sprites means nothing. Every answer and pixel count is in [`results.csv`](results.csv), and every sprite is in [`test-sheet.png`](test-sheet.png).
 
 ### What worked
 
@@ -118,13 +118,14 @@ python research/flowedit/edit.py --edits research/flowedit/edits.txt --out test.
   pytorch/d62-1224/student-10-step.safetensors pytorch/d62-1224/student-5-step.safetensors
 ```
 
-The counts of visible edits were made by eye, so the script doesn't print them.
+The counts of visible edits were made by eye, so the script doesn't print them. The picture at the top of this page was put together from that sheet, with shorter labels.
 
 ## The code
 
 - [`flowedit.py`](flowedit.py): FlowEdit, RF-Inversion and the pixel count. `generate.py` and `model.py` are unchanged.
 - [`edit.py`](edit.py): the comparison sheet.
 - [`edits.txt`](edits.txt): the five edits.
+- [`results.csv`](results.csv) and [`test-sheet.png`](test-sheet.png): the answer for every sprite, and the sprites.
 
 RF-Inversion runs here with gamma 0.5 and eta 0.9 for the first tenth of the steps, at least one.
 

@@ -1,0 +1,241 @@
+edit,model,method,seed,visible,pixels changed
+add a red cape,Regular,FlowEdit from 0.6,0,no,0.001
+add a red cape,Regular,FlowEdit from 0.6,1,no,0.001
+add a red cape,Regular,FlowEdit from 0.6,2,no,0.002
+add a red cape,Regular,FlowEdit from 0.6,3,no,0.001
+add a red cape,Regular,FlowEdit from 0.8,0,yes,0.101
+add a red cape,Regular,FlowEdit from 0.8,1,yes,0.044
+add a red cape,Regular,FlowEdit from 0.8,2,yes,0.076
+add a red cape,Regular,FlowEdit from 0.8,3,yes,0.094
+add a red cape,Regular,RF-Inversion,0,yes,0.138
+add a red cape,Regular,RF-Inversion,1,yes,0.299
+add a red cape,Regular,RF-Inversion,2,yes,0.335
+add a red cape,Regular,RF-Inversion,3,yes,0.386
+add a red cape,Turbo 20-step,FlowEdit from 0.6,0,no,0.000
+add a red cape,Turbo 20-step,FlowEdit from 0.6,1,no,0.000
+add a red cape,Turbo 20-step,FlowEdit from 0.6,2,no,0.000
+add a red cape,Turbo 20-step,FlowEdit from 0.6,3,no,0.000
+add a red cape,Turbo 20-step,FlowEdit from 0.8,0,yes,0.043
+add a red cape,Turbo 20-step,FlowEdit from 0.8,1,no,0.002
+add a red cape,Turbo 20-step,FlowEdit from 0.8,2,yes,0.028
+add a red cape,Turbo 20-step,FlowEdit from 0.8,3,yes,0.048
+add a red cape,Turbo 20-step,RF-Inversion,0,yes,0.195
+add a red cape,Turbo 20-step,RF-Inversion,1,yes,0.277
+add a red cape,Turbo 20-step,RF-Inversion,2,yes,0.323
+add a red cape,Turbo 20-step,RF-Inversion,3,yes,0.396
+add a red cape,Turbo 10-step,FlowEdit from 0.6,0,no,0.001
+add a red cape,Turbo 10-step,FlowEdit from 0.6,1,no,0.001
+add a red cape,Turbo 10-step,FlowEdit from 0.6,2,no,0.002
+add a red cape,Turbo 10-step,FlowEdit from 0.6,3,no,0.000
+add a red cape,Turbo 10-step,FlowEdit from 0.8,0,yes,0.076
+add a red cape,Turbo 10-step,FlowEdit from 0.8,1,no,0.002
+add a red cape,Turbo 10-step,FlowEdit from 0.8,2,yes,0.030
+add a red cape,Turbo 10-step,FlowEdit from 0.8,3,yes,0.054
+add a red cape,Turbo 10-step,RF-Inversion,0,yes,0.193
+add a red cape,Turbo 10-step,RF-Inversion,1,yes,0.263
+add a red cape,Turbo 10-step,RF-Inversion,2,no,0.301
+add a red cape,Turbo 10-step,RF-Inversion,3,yes,0.396
+add a red cape,Turbo 5-step,FlowEdit from 0.6,0,no,0.001
+add a red cape,Turbo 5-step,FlowEdit from 0.6,1,no,0.001
+add a red cape,Turbo 5-step,FlowEdit from 0.6,2,no,0.000
+add a red cape,Turbo 5-step,FlowEdit from 0.6,3,no,0.001
+add a red cape,Turbo 5-step,FlowEdit from 0.8,0,yes,0.047
+add a red cape,Turbo 5-step,FlowEdit from 0.8,1,no,0.004
+add a red cape,Turbo 5-step,FlowEdit from 0.8,2,no,0.003
+add a red cape,Turbo 5-step,FlowEdit from 0.8,3,yes,0.054
+add a red cape,Turbo 5-step,RF-Inversion,0,no,0.030
+add a red cape,Turbo 5-step,RF-Inversion,1,yes,0.150
+add a red cape,Turbo 5-step,RF-Inversion,2,no,0.111
+add a red cape,Turbo 5-step,RF-Inversion,3,yes,0.250
+sword to axe,Regular,FlowEdit from 0.6,0,no,0.005
+sword to axe,Regular,FlowEdit from 0.6,1,no,0.009
+sword to axe,Regular,FlowEdit from 0.6,2,no,0.009
+sword to axe,Regular,FlowEdit from 0.6,3,no,0.004
+sword to axe,Regular,FlowEdit from 0.8,0,yes,0.073
+sword to axe,Regular,FlowEdit from 0.8,1,yes,0.089
+sword to axe,Regular,FlowEdit from 0.8,2,yes,0.090
+sword to axe,Regular,FlowEdit from 0.8,3,no,0.061
+sword to axe,Regular,RF-Inversion,0,yes,0.104
+sword to axe,Regular,RF-Inversion,1,yes,0.308
+sword to axe,Regular,RF-Inversion,2,yes,0.354
+sword to axe,Regular,RF-Inversion,3,yes,0.358
+sword to axe,Turbo 20-step,FlowEdit from 0.6,0,no,0.002
+sword to axe,Turbo 20-step,FlowEdit from 0.6,1,no,0.004
+sword to axe,Turbo 20-step,FlowEdit from 0.6,2,no,0.008
+sword to axe,Turbo 20-step,FlowEdit from 0.6,3,no,0.002
+sword to axe,Turbo 20-step,FlowEdit from 0.8,0,no,0.057
+sword to axe,Turbo 20-step,FlowEdit from 0.8,1,yes,0.072
+sword to axe,Turbo 20-step,FlowEdit from 0.8,2,yes,0.067
+sword to axe,Turbo 20-step,FlowEdit from 0.8,3,yes,0.063
+sword to axe,Turbo 20-step,RF-Inversion,0,yes,0.250
+sword to axe,Turbo 20-step,RF-Inversion,1,yes,0.314
+sword to axe,Turbo 20-step,RF-Inversion,2,yes,0.364
+sword to axe,Turbo 20-step,RF-Inversion,3,yes,0.328
+sword to axe,Turbo 10-step,FlowEdit from 0.6,0,no,0.002
+sword to axe,Turbo 10-step,FlowEdit from 0.6,1,no,0.007
+sword to axe,Turbo 10-step,FlowEdit from 0.6,2,no,0.011
+sword to axe,Turbo 10-step,FlowEdit from 0.6,3,no,0.002
+sword to axe,Turbo 10-step,FlowEdit from 0.8,0,no,0.037
+sword to axe,Turbo 10-step,FlowEdit from 0.8,1,yes,0.077
+sword to axe,Turbo 10-step,FlowEdit from 0.8,2,no,0.048
+sword to axe,Turbo 10-step,FlowEdit from 0.8,3,no,0.046
+sword to axe,Turbo 10-step,RF-Inversion,0,yes,0.259
+sword to axe,Turbo 10-step,RF-Inversion,1,yes,0.301
+sword to axe,Turbo 10-step,RF-Inversion,2,yes,0.356
+sword to axe,Turbo 10-step,RF-Inversion,3,yes,0.290
+sword to axe,Turbo 5-step,FlowEdit from 0.6,0,no,0.004
+sword to axe,Turbo 5-step,FlowEdit from 0.6,1,no,0.011
+sword to axe,Turbo 5-step,FlowEdit from 0.6,2,no,0.012
+sword to axe,Turbo 5-step,FlowEdit from 0.6,3,no,0.003
+sword to axe,Turbo 5-step,FlowEdit from 0.8,0,yes,0.074
+sword to axe,Turbo 5-step,FlowEdit from 0.8,1,yes,0.082
+sword to axe,Turbo 5-step,FlowEdit from 0.8,2,no,0.045
+sword to axe,Turbo 5-step,FlowEdit from 0.8,3,no,0.045
+sword to axe,Turbo 5-step,RF-Inversion,0,yes,0.069
+sword to axe,Turbo 5-step,RF-Inversion,1,no,0.166
+sword to axe,Turbo 5-step,RF-Inversion,2,yes,0.156
+sword to axe,Turbo 5-step,RF-Inversion,3,no,0.138
+add a gold crown,Regular,FlowEdit from 0.6,0,yes,0.017
+add a gold crown,Regular,FlowEdit from 0.6,1,yes,0.016
+add a gold crown,Regular,FlowEdit from 0.6,2,yes,0.017
+add a gold crown,Regular,FlowEdit from 0.6,3,yes,0.014
+add a gold crown,Regular,FlowEdit from 0.8,0,yes,0.062
+add a gold crown,Regular,FlowEdit from 0.8,1,yes,0.045
+add a gold crown,Regular,FlowEdit from 0.8,2,yes,0.037
+add a gold crown,Regular,FlowEdit from 0.8,3,yes,0.032
+add a gold crown,Regular,RF-Inversion,0,yes,0.231
+add a gold crown,Regular,RF-Inversion,1,yes,0.394
+add a gold crown,Regular,RF-Inversion,2,yes,0.373
+add a gold crown,Regular,RF-Inversion,3,yes,0.299
+add a gold crown,Turbo 20-step,FlowEdit from 0.6,0,yes,0.006
+add a gold crown,Turbo 20-step,FlowEdit from 0.6,1,yes,0.008
+add a gold crown,Turbo 20-step,FlowEdit from 0.6,2,yes,0.007
+add a gold crown,Turbo 20-step,FlowEdit from 0.6,3,yes,0.010
+add a gold crown,Turbo 20-step,FlowEdit from 0.8,0,yes,0.017
+add a gold crown,Turbo 20-step,FlowEdit from 0.8,1,yes,0.010
+add a gold crown,Turbo 20-step,FlowEdit from 0.8,2,yes,0.008
+add a gold crown,Turbo 20-step,FlowEdit from 0.8,3,yes,0.008
+add a gold crown,Turbo 20-step,RF-Inversion,0,no,0.227
+add a gold crown,Turbo 20-step,RF-Inversion,1,yes,0.378
+add a gold crown,Turbo 20-step,RF-Inversion,2,yes,0.445
+add a gold crown,Turbo 20-step,RF-Inversion,3,yes,0.460
+add a gold crown,Turbo 10-step,FlowEdit from 0.6,0,yes,0.008
+add a gold crown,Turbo 10-step,FlowEdit from 0.6,1,yes,0.006
+add a gold crown,Turbo 10-step,FlowEdit from 0.6,2,yes,0.009
+add a gold crown,Turbo 10-step,FlowEdit from 0.6,3,yes,0.008
+add a gold crown,Turbo 10-step,FlowEdit from 0.8,0,yes,0.021
+add a gold crown,Turbo 10-step,FlowEdit from 0.8,1,yes,0.011
+add a gold crown,Turbo 10-step,FlowEdit from 0.8,2,yes,0.008
+add a gold crown,Turbo 10-step,FlowEdit from 0.8,3,yes,0.014
+add a gold crown,Turbo 10-step,RF-Inversion,0,yes,0.088
+add a gold crown,Turbo 10-step,RF-Inversion,1,yes,0.350
+add a gold crown,Turbo 10-step,RF-Inversion,2,yes,0.438
+add a gold crown,Turbo 10-step,RF-Inversion,3,yes,0.339
+add a gold crown,Turbo 5-step,FlowEdit from 0.6,0,yes,0.005
+add a gold crown,Turbo 5-step,FlowEdit from 0.6,1,yes,0.005
+add a gold crown,Turbo 5-step,FlowEdit from 0.6,2,yes,0.012
+add a gold crown,Turbo 5-step,FlowEdit from 0.6,3,yes,0.010
+add a gold crown,Turbo 5-step,FlowEdit from 0.8,0,yes,0.018
+add a gold crown,Turbo 5-step,FlowEdit from 0.8,1,yes,0.007
+add a gold crown,Turbo 5-step,FlowEdit from 0.8,2,yes,0.009
+add a gold crown,Turbo 5-step,FlowEdit from 0.8,3,yes,0.012
+add a gold crown,Turbo 5-step,RF-Inversion,0,yes,0.071
+add a gold crown,Turbo 5-step,RF-Inversion,1,yes,0.295
+add a gold crown,Turbo 5-step,RF-Inversion,2,yes,0.249
+add a gold crown,Turbo 5-step,RF-Inversion,3,yes,0.144
+brown hair to blonde,Regular,FlowEdit from 0.6,0,yes,0.054
+brown hair to blonde,Regular,FlowEdit from 0.6,1,yes,0.053
+brown hair to blonde,Regular,FlowEdit from 0.6,2,yes,0.052
+brown hair to blonde,Regular,FlowEdit from 0.6,3,no,0.042
+brown hair to blonde,Regular,FlowEdit from 0.8,0,yes,0.064
+brown hair to blonde,Regular,FlowEdit from 0.8,1,yes,0.065
+brown hair to blonde,Regular,FlowEdit from 0.8,2,yes,0.066
+brown hair to blonde,Regular,FlowEdit from 0.8,3,yes,0.059
+brown hair to blonde,Regular,RF-Inversion,0,yes,0.068
+brown hair to blonde,Regular,RF-Inversion,1,yes,0.242
+brown hair to blonde,Regular,RF-Inversion,2,yes,0.169
+brown hair to blonde,Regular,RF-Inversion,3,yes,0.133
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.6,0,yes,0.052
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.6,1,yes,0.052
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.6,2,yes,0.052
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.6,3,yes,0.052
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.8,0,yes,0.054
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.8,1,yes,0.053
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.8,2,yes,0.052
+brown hair to blonde,Turbo 20-step,FlowEdit from 0.8,3,yes,0.054
+brown hair to blonde,Turbo 20-step,RF-Inversion,0,yes,0.171
+brown hair to blonde,Turbo 20-step,RF-Inversion,1,yes,0.261
+brown hair to blonde,Turbo 20-step,RF-Inversion,2,yes,0.205
+brown hair to blonde,Turbo 20-step,RF-Inversion,3,yes,0.158
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.6,0,yes,0.053
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.6,1,yes,0.052
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.6,2,yes,0.052
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.6,3,yes,0.053
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.8,0,yes,0.054
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.8,1,yes,0.074
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.8,2,yes,0.053
+brown hair to blonde,Turbo 10-step,FlowEdit from 0.8,3,yes,0.054
+brown hair to blonde,Turbo 10-step,RF-Inversion,0,yes,0.165
+brown hair to blonde,Turbo 10-step,RF-Inversion,1,yes,0.252
+brown hair to blonde,Turbo 10-step,RF-Inversion,2,yes,0.215
+brown hair to blonde,Turbo 10-step,RF-Inversion,3,yes,0.148
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.6,0,yes,0.053
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.6,1,yes,0.052
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.6,2,yes,0.052
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.6,3,yes,0.052
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.8,0,yes,0.054
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.8,1,yes,0.104
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.8,2,yes,0.053
+brown hair to blonde,Turbo 5-step,FlowEdit from 0.8,3,yes,0.053
+brown hair to blonde,Turbo 5-step,RF-Inversion,0,yes,0.064
+brown hair to blonde,Turbo 5-step,RF-Inversion,1,yes,0.144
+brown hair to blonde,Turbo 5-step,RF-Inversion,2,yes,0.101
+brown hair to blonde,Turbo 5-step,RF-Inversion,3,yes,0.113
+red potion to blue,Regular,FlowEdit from 0.6,0,no,0.049
+red potion to blue,Regular,FlowEdit from 0.6,1,no,0.052
+red potion to blue,Regular,FlowEdit from 0.6,2,no,0.049
+red potion to blue,Regular,FlowEdit from 0.6,3,no,0.118
+red potion to blue,Regular,FlowEdit from 0.8,0,yes,0.303
+red potion to blue,Regular,FlowEdit from 0.8,1,yes,0.305
+red potion to blue,Regular,FlowEdit from 0.8,2,yes,0.305
+red potion to blue,Regular,FlowEdit from 0.8,3,yes,0.303
+red potion to blue,Regular,RF-Inversion,0,yes,0.307
+red potion to blue,Regular,RF-Inversion,1,yes,0.337
+red potion to blue,Regular,RF-Inversion,2,yes,0.371
+red potion to blue,Regular,RF-Inversion,3,yes,0.335
+red potion to blue,Turbo 20-step,FlowEdit from 0.6,0,no,0.031
+red potion to blue,Turbo 20-step,FlowEdit from 0.6,1,no,0.027
+red potion to blue,Turbo 20-step,FlowEdit from 0.6,2,no,0.027
+red potion to blue,Turbo 20-step,FlowEdit from 0.6,3,no,0.047
+red potion to blue,Turbo 20-step,FlowEdit from 0.8,0,yes,0.300
+red potion to blue,Turbo 20-step,FlowEdit from 0.8,1,yes,0.300
+red potion to blue,Turbo 20-step,FlowEdit from 0.8,2,yes,0.302
+red potion to blue,Turbo 20-step,FlowEdit from 0.8,3,yes,0.302
+red potion to blue,Turbo 20-step,RF-Inversion,0,yes,0.321
+red potion to blue,Turbo 20-step,RF-Inversion,1,yes,0.340
+red potion to blue,Turbo 20-step,RF-Inversion,2,yes,0.388
+red potion to blue,Turbo 20-step,RF-Inversion,3,yes,0.330
+red potion to blue,Turbo 10-step,FlowEdit from 0.6,0,no,0.032
+red potion to blue,Turbo 10-step,FlowEdit from 0.6,1,no,0.024
+red potion to blue,Turbo 10-step,FlowEdit from 0.6,2,no,0.031
+red potion to blue,Turbo 10-step,FlowEdit from 0.6,3,no,0.080
+red potion to blue,Turbo 10-step,FlowEdit from 0.8,0,yes,0.301
+red potion to blue,Turbo 10-step,FlowEdit from 0.8,1,yes,0.302
+red potion to blue,Turbo 10-step,FlowEdit from 0.8,2,yes,0.301
+red potion to blue,Turbo 10-step,FlowEdit from 0.8,3,yes,0.302
+red potion to blue,Turbo 10-step,RF-Inversion,0,yes,0.324
+red potion to blue,Turbo 10-step,RF-Inversion,1,yes,0.340
+red potion to blue,Turbo 10-step,RF-Inversion,2,yes,0.387
+red potion to blue,Turbo 10-step,RF-Inversion,3,yes,0.331
+red potion to blue,Turbo 5-step,FlowEdit from 0.6,0,no,0.036
+red potion to blue,Turbo 5-step,FlowEdit from 0.6,1,no,0.028
+red potion to blue,Turbo 5-step,FlowEdit from 0.6,2,no,0.034
+red potion to blue,Turbo 5-step,FlowEdit from 0.6,3,no,0.105
+red potion to blue,Turbo 5-step,FlowEdit from 0.8,0,yes,0.304
+red potion to blue,Turbo 5-step,FlowEdit from 0.8,1,yes,0.301
+red potion to blue,Turbo 5-step,FlowEdit from 0.8,2,yes,0.302
+red potion to blue,Turbo 5-step,FlowEdit from 0.8,3,yes,0.296
+red potion to blue,Turbo 5-step,RF-Inversion,0,yes,0.322
+red potion to blue,Turbo 5-step,RF-Inversion,1,yes,0.322
+red potion to blue,Turbo 5-step,RF-Inversion,2,yes,0.335
+red potion to blue,Turbo 5-step,RF-Inversion,3,yes,0.315

@@ -8,6 +8,7 @@ Teaching the model or a LoRA something new.
 
 | Project | Question | Result |
 |---|---|---|
+| [SigLIP teacher screen](siglip-teacher-screen) | Do frozen patch features respond more to sprite details than to background or resize changes? | Yes for colour swaps (16/16 views) but inconsistently for one-pixel contour edits (16/40). Even silhouettes matched across backgrounds in 39/40 or more views. No DINOv2 or training test |
 | [Semantic Residual Transfer](semantic-residual-transfer) | Can one small network learn from existing LoRAs and correct a style it has never seen? | No. It mostly learns to fill the background. On eight styles without a LoRA it adds a look of its own, but stronger guidance gives the asked style more often |
 | [Looped LoRAs](looped-loras) | Does a LoRA get better if it can act differently on each pass through the repeated blocks? | No. An ordinary LoRA with the same extra training or the same size does as well |
 | [Finding wrong captions by loss](finding-wrong-captions-by-loss) | Can the model itself tell which captions in a training set are wrong? | A caption from another picture, nearly always, before any training. One wrong detail, only some of the time; more with a LoRA trained on the style. Tested on sprites the model drew itself. In the trainer as `--score-images` |
@@ -30,6 +31,9 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [Pixel-verified solver search](pixel-verified-solver-search) | Does fitting Turbo 8 to structure and text similarity choose the same times as fitting to Regular? | No. On 32 development prompts and two seeds both fits lowered MSE to Regular, but the MSE fit raised the pixel loss. No visual comparison scored |
+| [Curvature-gated student cascade](curvature-gated-student-cascade) | At eight calls per sprite on average, how close do selected restarts get to Turbo 20? | Over 40 development cases, Turbo 4 with eight restarts differed by 13.45 mask pixels on average vs 18.55 for fixed Turbo 8. Each restart uses the reference itself |
+| [Reference-Mean Guidance](reference-mean-guidance) | Can examples steer colour without also steering the outline? | Colour and outline both moved. Blue rather than amber references raised blue minus red in 64/64 pairs at each orientation. Even without reference colour, the outline followed the mask orientation in 59/64 pairs (16 objects, four seeds) |
 | [Frozen Euler grid transfer](frozen-grid-transfer) | Do eight Euler intervals fitted to Regular help Turbo 8 too? | No on a 16-prompt development replay. Raw error to Regular Heun 30 fell for Regular but rose for Turbo versus both controls |
 | [Sparse MLP refresh](sparse-mlp-refresh) | Can we reuse MLP outputs and keep the outline closer to dense sampling? | Protecting the previous boundary cut mean opacity disagreements from 3.06 to 1.78 pixels at equal work. Both policies saved about 4% of sampler time at batch 16; the isolated sparse MLP was slower at batch one |
 | [TACache: trajectory-aware caching](tacache) | Can we skip model calls and keep the 40-step sprite? | 11 calls on Guidance 40 sped up batch-16 sampling by 3.60×. Correcting velocities beat plain reuse on mean error, but uniform 11-step Euler stayed closer at similar speed |

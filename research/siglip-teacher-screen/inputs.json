@@ -1,0 +1,165 @@
+{
+  "hashes": {
+    "config.json": "cd85b3d28829722820bcb89a2cfbb4160e55fd359249a3044da724166a8d9688",
+    "model.safetensors": "2c63cb7d1f2e95ba501893cbb8faeb4ea9a3af295498d35097126228659c2af8"
+  },
+  "source": "7b51348e1ffb9392c3dfcee25919ecd978879e85",
+  "sprites": {
+    "bookcase": {
+      "edits": {
+        "flat": "223398005f6403718e9c106e220d8b47d0d2f8f567230d33df0729d62b5e21cb",
+        "hole": "b16a09abf1f029e346ba00d9a0b5bfcdfd32f4f7f6ba7886cbd87560157d162f",
+        "mirror": "10596c65ba0f31c2205608b3a7afe9414d9a2e191ec0fed72ec0bb70a9f5def4",
+        "original": "7bee4b36f57f4664f6ea4af17e503ecb7aedc06f1f272149db0ceae714589b75",
+        "outline": "0cb471c2e11ee1d54f7052c980f8b458c89fea31a9c1f7835e85e0184a4a387d",
+        "permuted": "84d740201f5b97d47c236bce143692a890cf273544bcd65815739b9c7be43f05",
+        "shift": "616475bc04d35edd7ff6291a70214fc2d59ae340d4992bac83af1059c68b189a"
+      },
+      "seed": 105,
+      "sha256": "7b9d18dcd2ebc482c3385deaf0221d784929c4b9f5b36464cf9025bc2fa79b44"
+    },
+    "chair": {
+      "edits": {
+        "flat": "a393c18dc673a87cb9f6dfb79c5a71b739058922a3aaab8eb1913052827e58b2",
+        "hole": "03f369c40deb5f14f5d44ec8e532dc63a8ec5fdf98e0015beff9a74ed1763c07",
+        "mirror": "72901b3da6ed5989532e918040da358123551bbe4d9f98197e6b8ca29fe91454",
+        "original": "11f0db2ace67207569846e812fbc41960c55c16ba42bed3c036a923297908a34",
+        "outline": "f4f8d6ea805c72a4274ce7238811a89d25db67111185c26003677043377ed95f",
+        "permuted": "213123a3c0b429bd2dcbb86f20b5b63fc35a8f397cad3272cd022052d2f4e4ea",
+        "shift": "853ccaa662abef1345bf8341efaad1819767e3728973c6d36b10dd0b6132da5e"
+      },
+      "seed": 101,
+      "sha256": "101631e9e7a88b52bf543466ba86e7abad14b6380cbcb3007fb8cab49968a41c"
+    },
+    "door": {
+      "edits": {
+        "binding": "c2fa41e80fdf32d1df53c4083b300a92b4dd8145507d26f1d12b6720c40a3418",
+        "flat": "3f53866eaf78c2009e2cf6a9515d307537b56c04fad7cf26e5c56f083f6dc3a2",
+        "handle": "4a4a4e1b1a4b73d3c826bcbd89f63c892f183eb3366ee9683fd8e44a2fe7cf0d",
+        "hole": "84eebadf0a192f3680ee671ba760c0190da4a71446360ddfdf102d92c2731927",
+        "mirror": "2fa7065fff1ebf7f021df2f2de6f7a5a75af6da865178743600b88474b569fd5",
+        "original": "0672bcaf13b3e0ea4c7fcd2f1055153db28ce13fd78420172dc26b51a3f95dcd",
+        "outline": "b5ae79b69a23bcbd3abec62c629b1f5baca18a2b2a399a76ffa74c1e37054553",
+        "permuted": "f6df9bee6bc3f868696ade5586433621069396935ae646797888d8439a33fb7e",
+        "shift": "5e24dac488f0a7372e2fc86959d8ef3f9bf5e6ed3d55cb59ca1355e4e2a96a4c"
+      },
+      "seed": 105,
+      "sha256": "0432163573973ab6bccb64c43b78dd4ede9d1f7db4f1fa6021879aeb2392478f"
+    },
+    "dragon": {
+      "edits": {
+        "flat": "c78035d7fe8cfea6db1e37ae5a4aee4d43cb171c4a2c19007c909a0eb0996eba",
+        "hole": "a845230b143d305e0406e4d8d9b4c0206518f8568edf3851966aa59d8ed6aeae",
+        "mirror": "733c8e85a6527da724ad159c0d7bab6aa9390190bb4e26a4bd8f6cc7e68a84e9",
+        "original": "d5f2c33ec1f916fb14d7a8be0f6ec5932aa50d2afe09d25ea8016e6c2edac19f",
+        "outline": "91d7704522c960e6e0afa4ebe4bf63e84e3c67ae2c9ad08fe58089e920e87563",
+        "permuted": "6db573c1aae3d4d5f3b5bc1f74b44aa258675391f3175062ed26a6ac39ef857a",
+        "shift": "5e4f1bd1a13665c0d91cdb0ba2463ae9b5fd82876f3975db9737e595d7b071dc"
+      },
+      "seed": 105,
+      "sha256": "20865bcb225e3535cf07fc3abb689816d01afcb0dab28e915cb1e56fb4a4c101"
+    },
+    "knight": {
+      "edits": {
+        "binding": "d8ce830b09a752483888a1d75ec3d562eed6493565ac5e13972dbbdc0dd3a6a3",
+        "flat": "fb1e3eeb7e7443d567340bcd1dd84e9a14ee462a9c443302e4bbec9097092f6d",
+        "hole": "aed7dbd3e6a49566d12d50d17df75d767f58049264c2887d11ee2da474c3649e",
+        "mirror": "36b1f9c030abdf1c2136301a643b05f96e89db5d86e6665b9cb7bd0dd3441cde",
+        "original": "262ff4a9c7413e7378cd2a9eba96def851267310668af7fd4a891c4c6e8e48c9",
+        "outline": "d3998f58be5df20e46e1fff6b60019543b6324f621ccafd4ce0a23dc8058665a",
+        "permuted": "7b82313e33f2de2a0ea8a232e554721f626607a8ce4f5158c54eb3a5be29fa67",
+        "shift": "8fe04c138c8ad25aee174834bfb252e01bbfc22e8b3b81fda032f1ccdccdb2bf"
+      },
+      "seed": 106,
+      "sha256": "e034b9fc6bb71ef200fceafe4eafc0c106d35a9b92b99ca44f75d328e19941ca"
+    },
+    "potion": {
+      "edits": {
+        "binding": "a85cdfa94150c1dd531c9329cf417eae54a1197f455332361ebb7018b9e2075c",
+        "flat": "735d24049654d201c07521234557f77c04dad65480eb8227e891dda1a2eb274e",
+        "hole": "1589a8e16f9391d8e333dbfe40b1fe1bf7a30d8a6e2d273dc2c1ee126ecacf25",
+        "mirror": "def584619fa0803ef0f1eefb9c2b3c5716887b0c684c3fa2b6fed03c08c10374",
+        "original": "3442acf80d1540102df08cad73416648d9375451089ccdaa5b5bea88fb7b4186",
+        "outline": "c9f54d9979e37a3594b90ffdd118bfdcaa48a6609c5fa793e8757cdd0991f61d",
+        "permuted": "5e561d2cd6398bc93123eb6c41978cfa14ef72bc9c560831bd7955e58218e167",
+        "shift": "de550f89d95f8e3d066321cde7a4ad49276156d7de70d41efd8772f543b9674b"
+      },
+      "seed": 102,
+      "sha256": "b4933f84d7b2a635547b4ff2045e9f2e0487a3ede82d5bd47ed0b6051517f282"
+    },
+    "sword": {
+      "edits": {
+        "flat": "b12f80ca2a8a2993d211e0e7b8a9ee00df3279dda7604f3916baab1d1e2e7be8",
+        "hole": "c13bc7ae30e346e990aafc71f56b9b1219ef03f411892ffcbeecd399243b669c",
+        "mirror": "44f9c130a07b9b32e020516d13347687778da9f661fb942d503487cbe2f20658",
+        "original": "db7ac25ffdf3c6caaaedc080d76ddeab835aadc620ccbde8797bb5c8789e37bb",
+        "outline": "8628e3e8ea6c1ed824711fa5721bc9ff8db670ad192db0d583b05a00d514673d",
+        "permuted": "0114313631c8a20377e4e38e31fe65926e73a05a8831e4e545697e4e109ac5d1",
+        "shift": "ecce488d7e050926f13f48ed56bd3a630bfcbeaa36a8d942d25794602bdda306"
+      },
+      "seed": 100,
+      "sha256": "afc2a813bdabeb4350dbfbae7d876e360588cb2e45e8b41b6f6cc82aaef3796b"
+    },
+    "wardrobe": {
+      "edits": {
+        "flat": "af769cbea001b88834ee4162b471fc47864f93fe25473178db789f5557372f36",
+        "hole": "df592437ae834fcbe64f17a3a9cfbe0cca2b6b1c73d62572d11f72e0cba72022",
+        "mirror": "a0ee44c151d207b4400878f18e142d7987be61e1679d4ea715ae9c7c6b85347e",
+        "original": "7eacb670c27edfe9331718c48eddb21a6a36f5a50452f77af1690b80e27db235",
+        "outline": "42cf8a91bbb25f8695fe9ccec65dc425f5edcc881ea7445ea2eb31057108cdad",
+        "permuted": "c865c7816a095c2853a393dc65723658fed52bcddd02b5fe5166094106b39a90",
+        "shift": "1ae67c9ecebebc3d76d3138ded52601b31003dc08df21e69c9cba475797fe83d"
+      },
+      "seed": 105,
+      "sha256": "d4b553fbd3476b9a133d1b8aa7647f84aa9b4aad23acc4f9b86255901041accc"
+    },
+    "wizard": {
+      "edits": {
+        "binding": "7f5436b995ac92715275c660ea908bfe837705f424e0c8f77dd549b54bdfa806",
+        "flat": "6f781dc8bb9534e8a9f54d8f963690708f89d6cde0c411d6a444db1a3eb4ee58",
+        "hat_band": "efb8fb235f768286638f6386d53e399f6f41d64efc081838f77ea058ca204de2",
+        "hole": "c3f6478ecb07a777e96d295f3853f61252bed9a805d29716631a916fbdd7a74b",
+        "mirror": "bbebc496bb26eafdbda3b73f77c15ef6c24f5654ad7a7160a7a0989b746b9220",
+        "original": "177d1ba5b72217b6fff084ffc082499567ac5c1978bb20ab3044d29f17773fc1",
+        "outline": "f98c58b340b59f64d415492ec34357a8b9418868a64e3837f1fcfa3d9a0ddb91",
+        "permuted": "2dbaba200e98a5be12a0f760ce0b91ce60c5148d12d948cf357e1bc2eaa596b4",
+        "shift": "c07f23573b32448260db4621d79012ff15330e92e71bed2e0c2c0aa9e9c4929a"
+      },
+      "seed": 100,
+      "sha256": "17a6e9cea0e16e2c809a5b700b7ecefdc3b60b3a995546992f87345ce08110d2"
+    },
+    "woman": {
+      "edits": {
+        "arm": "cc76123de4e69107d47e62bce6aef5e408c84f07299134191ae03b379d834b78",
+        "flat": "a74723af2215fad31fd0e50a95e01217cd64080f82cb113577a28df23e36b230",
+        "hole": "b058b2b7d7ff1a1a5dfcd4f80fbc7499e5b355068d4c99b7a9edc3afcfd4f9c2",
+        "mirror": "f87e4bcb7096162597f8860a598728afaf4dd090f05535ababcffde7e8b1e019",
+        "original": "007e448c54df3b8cd071f27096f84496e3bfbd9d3a3f9201c1da8de85ad845cc",
+        "outline": "0c68eba7aab1c5fd2a8e5b099de2b11667b753723f40b00df6ce134597cd4947",
+        "permuted": "13c5d257ef2e7862622ecb485b3c30edbe0e6433336c2565d89e29e69f4a8386",
+        "shift": "9502eecb7dea680d27dc4f4e9cfce2fa30a4f194a29b4f60563e70252a06806d"
+      },
+      "seed": 104,
+      "sha256": "766f313b81fe39efd71b0110527ebe2ce887302675a95785a3e0216e323ae599"
+    }
+  },
+  "teacher": "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed",
+  "views": [
+    [
+      "nearest",
+      32
+    ],
+    [
+      "nearest",
+      224
+    ],
+    [
+      "bicubic",
+      32
+    ],
+    [
+      "bicubic",
+      224
+    ]
+  ]
+}

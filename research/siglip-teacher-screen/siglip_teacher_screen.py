@@ -153,7 +153,7 @@ def extract(net, cases, folder):
                 if grids.shape != (len(VIEWS), 14, 14, 768) or not np.isfinite(grids).all():
                     raise ValueError(path)
                 for view, g in zip(VIEWS, grids, strict=True):
-                    features[name, edit, *view] = g
+                    features[(name, edit, *view)] = g
     return features
 
 

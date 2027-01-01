@@ -31,6 +31,8 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [CoFlow feasibility](coflow) | Does choosing steps per prompt beat a fixed budget? | On Guidance 40 the reward chose 10 for every prompt. Splitting 16 sprites between 10 and 20 steps took .881 s vs .690 s at fixed 15 for equal row evaluations. No learned policy |
+| [DiTFastAttn](ditfastattn) | Can self-attention be shared across steps or guidance branches? | Regular Euler 8 took .649 s per 16 sprites, .531 s sharing across steps and .548 s across branches. Both changed drawings. Windows with residual sharing took .664 s |
 | [CAT-Flow](cat-flow) | Do steps sized by changes in velocity bring Regular closer to 30-step Heun? | Not on average. At both settings CAT-OT had higher raw RGBA error than Euler matched for prompted and empty-prompt calls (16 objects, four seeds). No visual ranking |
 | [Restart Sampling](restart-sampling) | Does adding noise and drawing part of the way again give more variety at the same number of calls? | At 33 calls, both restarts gave more variation in outlines across seeds than Euler but less than Heun (16 objects, four seeds). Neither increased mean RGBA variation over either baseline |
 | [Alpha-sensitive trajectory calibration](alpha-sensitive-trajectory) | Can moving three of 11 model calls better preserve the 40-step outline? | On Guidance 40, mean opacity disagreements fell from 19.52 pixels with standard TACache to 17.45. Uniform 11-step Euler stayed closer at 16.34 |

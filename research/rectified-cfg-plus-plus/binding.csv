@@ -1,0 +1,33 @@
+seed,prompt,euler,rectified,heun
+171,red umbrella with a blue handle,1,1,1
+171,blue umbrella with a red handle,1,1,1
+171,yellow teapot with a green lid,0,0,0
+171,green teapot with a yellow lid,1,1,1
+171,red sailboat with a white sail,1,1,1
+171,white sailboat with a red sail,1,1,1
+171,purple gift box with a gold ribbon,1,1,1
+171,gold gift box with a purple ribbon,1,1,1
+172,red umbrella with a blue handle,0,0,0
+172,blue umbrella with a red handle,1,1,1
+172,yellow teapot with a green lid,1,1,1
+172,green teapot with a yellow lid,1,0,1
+172,red sailboat with a white sail,1,1,1
+172,white sailboat with a red sail,0,0,0
+172,purple gift box with a gold ribbon,1,1,1
+172,gold gift box with a purple ribbon,1,1,1
+173,red umbrella with a blue handle,1,1,1
+173,blue umbrella with a red handle,1,1,1
+173,yellow teapot with a green lid,1,1,1
+173,green teapot with a yellow lid,1,0,1
+173,red sailboat with a white sail,1,1,1
+173,white sailboat with a red sail,1,1,1
+173,purple gift box with a gold ribbon,1,1,1
+173,gold gift box with a purple ribbon,1,1,1
+174,red umbrella with a blue handle,1,1,1
+174,blue umbrella with a red handle,1,1,1
+174,yellow teapot with a green lid,1,1,1
+174,green teapot with a yellow lid,1,1,1
+174,red sailboat with a white sail,1,1,1
+174,white sailboat with a red sail,1,1,1
+174,purple gift box with a gold ribbon,1,1,1
+174,gold gift box with a purple ribbon,1,1,1

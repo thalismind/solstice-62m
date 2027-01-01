@@ -1,0 +1,193 @@
+seed,prompt,arm,opaque,border,isolated,palette,alpha_xor,shared,rgb_mae
+171,red umbrella with a blue handle,euler,345,0,0,227,0,345,0.0
+171,blue umbrella with a red handle,euler,285,0,0,199,0,285,0.0
+171,yellow teapot with a green lid,euler,432,0,0,281,0,432,0.0
+171,green teapot with a yellow lid,euler,453,0,0,283,0,453,0.0
+171,red sailboat with a white sail,euler,423,0,0,273,0,423,0.0
+171,white sailboat with a red sail,euler,424,0,0,293,0,424,0.0
+171,purple gift box with a gold ribbon,euler,584,0,0,496,0,584,0.0
+171,gold gift box with a purple ribbon,euler,564,0,0,487,0,564,0.0
+171,bicycle seen from the side,euler,378,0,1,280,0,378,0.0
+171,wooden ladder,euler,399,0,0,268,0,399,0.0
+171,pair of scissors,euler,255,0,0,158,0,255,0.0
+171,golden harp,euler,392,0,0,309,0,392,0.0
+171,silver anchor,euler,332,0,0,236,0,332,0.0
+171,watering can,euler,350,0,0,249,0,350,0.0
+171,open treasure chest,euler,609,0,0,479,0,609,0.0
+171,lit street lamp,euler,388,0,0,326,0,388,0.0
+171,red umbrella with a blue handle,rectified,350,0,0,244,9,343,5.522837706511176
+171,blue umbrella with a red handle,rectified,286,0,0,209,3,284,4.19131455399061
+171,yellow teapot with a green lid,rectified,421,0,2,283,47,403,15.376344086021506
+171,green teapot with a yellow lid,rectified,430,0,4,273,31,426,4.732394366197183
+171,red sailboat with a white sail,rectified,411,0,0,284,12,411,6.317112733171127
+171,white sailboat with a red sail,rectified,418,0,0,288,8,417,10.366107114308553
+171,purple gift box with a gold ribbon,rectified,569,0,0,492,17,568,14.453051643192488
+171,gold gift box with a purple ribbon,rectified,554,0,0,462,10,554,8.161853188929001
+171,bicycle seen from the side,rectified,346,0,0,283,96,314,28.25583864118896
+171,wooden ladder,rectified,402,0,0,309,15,393,10.678541136556404
+171,pair of scissors,rectified,249,0,0,161,10,247,12.307692307692308
+171,golden harp,rectified,386,0,0,325,16,381,17.938757655293088
+171,silver anchor,rectified,330,0,0,234,6,328,8.58739837398374
+171,watering can,rectified,353,0,0,276,5,349,11.246418338108883
+171,open treasure chest,rectified,606,0,0,491,3,606,8.248074807480748
+171,lit street lamp,rectified,378,0,0,311,26,370,10.335135135135134
+171,red umbrella with a blue handle,heun,344,0,0,201,1,344,1.8265503875968991
+171,blue umbrella with a red handle,heun,286,0,0,188,1,285,1.5391812865497077
+171,yellow teapot with a green lid,heun,432,0,0,277,0,432,1.7530864197530864
+171,green teapot with a yellow lid,heun,458,0,0,272,5,453,1.8042678440029434
+171,red sailboat with a white sail,heun,423,0,0,248,0,423,1.5019700551615445
+171,white sailboat with a red sail,heun,425,0,0,257,1,424,2.5919811320754715
+171,purple gift box with a gold ribbon,heun,585,0,0,484,1,584,2.356164383561644
+171,gold gift box with a purple ribbon,heun,562,0,0,452,2,562,3.534994068801898
+171,bicycle seen from the side,heun,391,0,0,244,65,352,14.511363636363637
+171,wooden ladder,heun,401,0,0,249,2,399,1.9456975772765246
+171,pair of scissors,heun,251,0,0,133,4,251,4.078353253652058
+171,golden harp,heun,390,0,0,284,8,387,6.54349698535745
+171,silver anchor,heun,332,0,0,209,0,332,1.25
+171,watering can,heun,338,0,0,238,12,338,5.430966469428008
+171,open treasure chest,heun,609,0,0,441,0,609,1.7766830870279147
+171,lit street lamp,heun,394,0,0,306,10,386,8.303108808290155
+172,red umbrella with a blue handle,euler,335,0,0,215,0,335,0.0
+172,blue umbrella with a red handle,euler,335,0,0,232,0,335,0.0
+172,yellow teapot with a green lid,euler,402,0,0,262,0,402,0.0
+172,green teapot with a yellow lid,euler,401,0,0,210,0,401,0.0
+172,red sailboat with a white sail,euler,405,0,0,257,0,405,0.0
+172,white sailboat with a red sail,euler,399,0,0,279,0,399,0.0
+172,purple gift box with a gold ribbon,euler,555,0,0,447,0,555,0.0
+172,gold gift box with a purple ribbon,euler,554,0,0,470,0,554,0.0
+172,bicycle seen from the side,euler,386,0,0,292,0,386,0.0
+172,wooden ladder,euler,473,0,0,321,0,473,0.0
+172,pair of scissors,euler,291,0,0,183,0,291,0.0
+172,golden harp,euler,431,0,0,324,0,431,0.0
+172,silver anchor,euler,320,0,0,228,0,320,0.0
+172,watering can,euler,370,0,0,260,0,370,0.0
+172,open treasure chest,euler,606,0,0,474,0,606,0.0
+172,lit street lamp,euler,346,6,0,284,0,346,0.0
+172,red umbrella with a blue handle,rectified,344,0,0,227,9,335,5.248756218905473
+172,blue umbrella with a red handle,rectified,338,0,0,234,3,335,9.697512437810945
+172,yellow teapot with a green lid,rectified,401,0,0,282,7,398,4.580402010050252
+172,green teapot with a yellow lid,rectified,400,0,0,249,3,399,9.343358395989975
+172,red sailboat with a white sail,rectified,414,0,0,288,15,402,7.67910447761194
+172,white sailboat with a red sail,rectified,419,0,0,305,42,388,23.0979381443299
+172,purple gift box with a gold ribbon,rectified,555,0,0,453,0,555,8.584384384384384
+172,gold gift box with a purple ribbon,rectified,559,0,0,495,5,554,12.145006016847173
+172,bicycle seen from the side,rectified,381,0,0,304,13,377,5.72236958443855
+172,wooden ladder,rectified,474,0,0,335,89,429,25.752136752136753
+172,pair of scissors,rectified,309,0,0,213,34,283,21.634864546525325
+172,golden harp,rectified,428,0,0,332,23,418,19.26395534290271
+172,silver anchor,rectified,313,0,0,238,15,309,16.50269687162891
+172,watering can,rectified,376,0,0,299,10,368,26.44746376811594
+172,open treasure chest,rectified,600,0,0,483,12,597,10.752093802345058
+172,lit street lamp,rectified,366,6,0,302,34,339,17.57423795476893
+172,red umbrella with a blue handle,heun,341,0,0,204,6,335,2.9651741293532337
+172,blue umbrella with a red handle,heun,335,0,0,217,0,335,1.8378109452736318
+172,yellow teapot with a green lid,heun,401,0,0,239,1,401,1.4413965087281795
+172,green teapot with a yellow lid,heun,401,0,0,211,0,401,1.286783042394015
+172,red sailboat with a white sail,heun,406,0,0,225,1,405,1.8773662551440329
+172,white sailboat with a red sail,heun,402,0,0,229,9,396,7.446127946127946
+172,purple gift box with a gold ribbon,heun,551,0,0,433,4,551,6.549304295220811
+172,gold gift box with a purple ribbon,heun,554,0,0,460,0,554,1.934416365824308
+172,bicycle seen from the side,heun,388,0,0,258,2,386,2.6010362694300517
+172,wooden ladder,heun,465,0,0,266,50,444,21.406156156156158
+172,pair of scissors,heun,292,0,0,164,1,291,2.43184421534937
+172,golden harp,heun,430,0,0,302,1,430,5.817829457364341
+172,silver anchor,heun,314,0,0,198,6,314,5.928874734607219
+172,watering can,heun,377,0,0,251,9,369,9.745257452574526
+172,open treasure chest,heun,606,0,0,432,0,606,2.392739273927393
+172,lit street lamp,heun,346,6,0,268,0,346,2.0529865125240847
+173,red umbrella with a blue handle,euler,369,0,0,218,0,369,0.0
+173,blue umbrella with a red handle,euler,372,0,0,245,0,372,0.0
+173,yellow teapot with a green lid,euler,403,0,0,306,0,403,0.0
+173,green teapot with a yellow lid,euler,400,0,0,230,0,400,0.0
+173,red sailboat with a white sail,euler,361,0,0,241,0,361,0.0
+173,white sailboat with a red sail,euler,367,0,0,241,0,367,0.0
+173,purple gift box with a gold ribbon,euler,513,0,0,430,0,513,0.0
+173,gold gift box with a purple ribbon,euler,506,0,0,427,0,506,0.0
+173,bicycle seen from the side,euler,318,0,0,234,0,318,0.0
+173,wooden ladder,euler,334,0,0,230,0,334,0.0
+173,pair of scissors,euler,276,0,0,190,0,276,0.0
+173,golden harp,euler,291,0,0,244,0,291,0.0
+173,silver anchor,euler,306,0,0,217,0,306,0.0
+173,watering can,euler,334,0,0,232,0,334,0.0
+173,open treasure chest,euler,458,0,0,384,0,458,0.0
+173,lit street lamp,euler,286,4,0,221,0,286,0.0
+173,red umbrella with a blue handle,rectified,377,0,0,251,20,363,4.192837465564739
+173,blue umbrella with a red handle,rectified,374,0,0,270,2,372,6.806451612903226
+173,yellow teapot with a green lid,rectified,400,0,0,328,5,399,12.057644110275689
+173,green teapot with a yellow lid,rectified,392,0,0,247,14,389,10.313624678663238
+173,red sailboat with a white sail,rectified,363,0,0,239,8,358,6.093109869646183
+173,white sailboat with a red sail,rectified,367,0,0,263,6,364,7.059523809523809
+173,purple gift box with a gold ribbon,rectified,512,0,0,454,1,512,5.341145833333333
+173,gold gift box with a purple ribbon,rectified,510,0,0,447,4,506,5.737812911725955
+173,bicycle seen from the side,rectified,302,0,0,231,20,300,11.973333333333333
+173,wooden ladder,rectified,350,0,0,265,18,333,18.13213213213213
+173,pair of scissors,rectified,281,0,0,193,51,253,33.68247694334651
+173,golden harp,rectified,288,0,0,253,5,287,25.00348432055749
+173,silver anchor,rectified,306,0,0,227,0,306,7.1797385620915035
+173,watering can,rectified,337,0,0,265,3,334,8.147704590818364
+173,open treasure chest,rectified,468,0,0,423,18,454,29.11086637298091
+173,lit street lamp,rectified,284,4,0,235,2,284,12.677230046948356
+173,red umbrella with a blue handle,heun,363,0,0,191,6,363,3.2112029384756657
+173,blue umbrella with a red handle,heun,373,0,0,232,1,372,2.271505376344086
+173,yellow teapot with a green lid,heun,401,0,0,277,2,401,4.653366583541147
+173,green teapot with a yellow lid,heun,400,0,0,205,0,400,1.6825
+173,red sailboat with a white sail,heun,362,0,0,195,1,361,2.211449676823638
+173,white sailboat with a red sail,heun,365,0,0,217,6,363,3.426078971533517
+173,purple gift box with a gold ribbon,heun,518,0,0,426,5,513,3.2092267706302793
+173,gold gift box with a purple ribbon,heun,506,0,0,415,0,506,1.5869565217391304
+173,bicycle seen from the side,heun,313,0,0,213,5,313,3.4238551650692224
+173,wooden ladder,heun,336,0,0,227,10,330,12.446464646464646
+173,pair of scissors,heun,276,0,0,162,0,276,6.788647342995169
+173,golden harp,heun,278,0,0,202,15,277,16.447653429602887
+173,silver anchor,heun,306,0,0,202,0,306,1.4041394335511983
+173,watering can,heun,335,0,0,223,1,334,3.153692614770459
+173,open treasure chest,heun,458,0,0,364,0,458,7.0174672489082965
+173,lit street lamp,heun,286,4,0,207,0,286,1.583916083916084
+174,red umbrella with a blue handle,euler,348,0,0,222,0,348,0.0
+174,blue umbrella with a red handle,euler,344,0,0,221,0,344,0.0
+174,yellow teapot with a green lid,euler,422,0,0,274,0,422,0.0
+174,green teapot with a yellow lid,euler,410,0,0,248,0,410,0.0
+174,red sailboat with a white sail,euler,343,0,0,238,0,343,0.0
+174,white sailboat with a red sail,euler,368,0,0,245,0,368,0.0
+174,purple gift box with a gold ribbon,euler,540,0,0,447,0,540,0.0
+174,gold gift box with a purple ribbon,euler,540,0,0,453,0,540,0.0
+174,bicycle seen from the side,euler,313,0,0,242,0,313,0.0
+174,wooden ladder,euler,376,0,0,208,0,376,0.0
+174,pair of scissors,euler,313,0,0,224,0,313,0.0
+174,golden harp,euler,379,0,0,291,0,379,0.0
+174,silver anchor,euler,294,0,0,208,0,294,0.0
+174,watering can,euler,408,0,0,289,0,408,0.0
+174,open treasure chest,euler,518,0,0,411,0,518,0.0
+174,lit street lamp,euler,248,9,0,193,0,248,0.0
+174,red umbrella with a blue handle,rectified,346,0,0,226,2,346,4.285163776493256
+174,blue umbrella with a red handle,rectified,331,0,0,224,13,331,13.259818731117825
+174,yellow teapot with a green lid,rectified,421,0,0,300,5,419,4.807478122513922
+174,green teapot with a yellow lid,rectified,413,0,0,274,7,408,9.249183006535947
+174,red sailboat with a white sail,rectified,341,0,0,257,12,336,5.940476190476191
+174,white sailboat with a red sail,rectified,343,0,0,217,29,341,6.594330400782014
+174,purple gift box with a gold ribbon,rectified,538,0,0,463,2,538,14.079925650557621
+174,gold gift box with a purple ribbon,rectified,538,0,0,459,2,538,6.372986369268897
+174,bicycle seen from the side,rectified,313,0,0,231,18,304,9.428728070175438
+174,wooden ladder,rectified,369,0,0,215,15,365,7.296803652968037
+174,pair of scissors,rectified,331,0,0,250,22,311,17.670953912111468
+174,golden harp,rectified,375,0,0,310,6,374,7.329768270944742
+174,silver anchor,rectified,298,0,0,219,4,294,7.374149659863946
+174,watering can,rectified,408,0,0,319,8,404,12.885313531353136
+174,open treasure chest,rectified,548,0,0,458,30,518,21.679536679536678
+174,lit street lamp,rectified,219,6,1,166,31,218,20.88532110091743
+174,red umbrella with a blue handle,heun,348,0,0,192,0,348,1.6542145593869733
+174,blue umbrella with a red handle,heun,344,0,0,223,0,344,4.520348837209302
+174,yellow teapot with a green lid,heun,422,0,0,256,0,422,1.627962085308057
+174,green teapot with a yellow lid,heun,410,0,0,229,0,410,1.1991869918699187
+174,red sailboat with a white sail,heun,340,0,0,213,5,339,5.829891838741396
+174,white sailboat with a red sail,heun,360,0,0,207,12,358,2.7290502793296088
+174,purple gift box with a gold ribbon,heun,540,0,0,453,0,540,2.4833333333333334
+174,gold gift box with a purple ribbon,heun,540,0,0,451,0,540,2.06358024691358
+174,bicycle seen from the side,heun,317,0,0,191,14,308,9.805194805194805
+174,wooden ladder,heun,381,0,0,192,5,376,2.0434397163120566
+174,pair of scissors,heun,313,0,0,202,0,313,7.167199148029819
+174,golden harp,heun,381,0,0,273,2,379,2.4819700967458225
+174,silver anchor,heun,294,0,0,185,0,294,1.354875283446712
+174,watering can,heun,409,0,0,272,1,408,2.4730392156862746
+174,open treasure chest,heun,521,0,0,393,3,518,3.433075933075933
+174,lit street lamp,heun,221,9,0,140,29,220,12.084848484848484

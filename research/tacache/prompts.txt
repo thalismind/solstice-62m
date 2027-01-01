@@ -1,0 +1,16 @@
+gem
+golden flask
+large coin
+button
+harp
+watering can
+anchor
+feather
+pineapple
+apple
+carrot
+pear
+bicycle
+sailboat
+airplane
+train engine

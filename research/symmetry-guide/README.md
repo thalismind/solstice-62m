@@ -8,7 +8,7 @@ Can a sprite seen from the front be made symmetric while it is drawn, without mi
 
 ![Five sprites without the guide, at two strengths, mirrored to the end, and with the model run both ways](experiment-symmetry-guide.png)
 
-*Turbo 20-step, each row from one seed. The rows were chosen to show what changes: the house, crab and robot gain, the chest was seen from an angle, and the knights hold a sword.*
+*Turbo 20-step, each row from one seed (2, 2, 0, 3, 2 and 0 from the top), cut out of [the full sheet](test-sheet-turbo-20.png) and put side by side. The rows were chosen to show what changes: the house, crab and robot gain, the chest was seen from an angle, and the knights hold a sword.*
 
 ## Method
 
@@ -39,9 +39,9 @@ Nine prompts, eight seeds each: eight things that are about symmetric (domino, h
 | Strength 1, about the sprite's own middle | 0.997 | 0.806 | 0.987 | 0.718 | 0.988 | 0.732 |
 | Model run both ways | 0.971 | 0.692 | 0.972 | 0.652 | 0.973 | 0.658 |
 
-For the eight objects, strength 1 adds +0.024 [+0.008, +0.042] on Regular, +0.018 [+0.008, +0.030] on Turbo 20-step and +0.020 [+0.009, +0.032] on Turbo 10-step. The brackets are 95% intervals from resampling the prompts. The gains are small because most of these outlines are nearly symmetric without the guide.
+For the eight objects, strength 1 adds +0.024 [+0.008, +0.042] on Regular, +0.018 [+0.007, +0.030] on Turbo 20-step and +0.020 [+0.009, +0.032] on Turbo 10-step. The brackets are 95% intervals from resampling the prompts, worked out by [`table.py`](table.py). The gains are small because most of these outlines are nearly symmetric without the guide.
 
-**How it was judged.** The overlap was computed. It only sees the outline, and it can't tell a good sprite from a bad one. Everything below was judged by eye by one viewer, an AI assistant, with the method names shown.
+**How it was judged.** The overlap was computed. It only sees the outline, and it can't tell a good sprite from a bad one. Everything below was judged by eye by one viewer, an AI assistant (Claude Opus 5.6), with the method names shown and no fixed instruction. The overlap of every sprite, and what was seen of each knight's sword, are in [`results.csv`](results.csv). The full sheets are there for [Regular](test-sheet-regular.png), [Turbo 20-step](test-sheet-turbo-20.png) and [Turbo 10-step](test-sheet-turbo-10.png).
 
 ### What worked
 
@@ -74,13 +74,15 @@ Run these from the top of the repository, after [installing](../../README.md#ins
 python research/symmetry-guide/draw.py "stone castle gate, front view" --methods none half full --out gate.png
 ```
 
-You get a sheet with a row for each method and a column for each seed, and the mean overlap is printed. To repeat the test above on the default model, Turbo 20-step:
+You get a sheet with a row for each method and a column for each seed, and the mean overlap is printed. To repeat the test above, run this for each of the three models: `teacher` (Regular), `student-20-step` and `student-10-step`.
 
 ```sh
-python research/symmetry-guide/draw.py --prompts research/symmetry-guide/prompts.txt --seeds 8 --out test.png
+python research/symmetry-guide/draw.py --prompts research/symmetry-guide/prompts.txt --seeds 8 \
+  --checkpoint pytorch/d62-1224/student-20-step.safetensors --out test.png --json test.json
+python research/symmetry-guide/table.py   # the table and the intervals above, from results.csv
 ```
 
-`--checkpoint pytorch/d62-1224/teacher.safetensors` runs it on Regular.
+The sheet has every method and seed. The picture at the top of this page was put together from it.
 
 In your own code, the guide goes where a palette would:
 
@@ -94,6 +96,7 @@ generate.sample(..., palette=Mirror(strength=1.0))
 - [`symmetry.py`](symmetry.py): the guide, the both-ways comparison and the overlap. `generate.py` and `model.py` are unchanged.
 - [`draw.py`](draw.py): the sheet.
 - [`prompts.txt`](prompts.txt): the nine prompts.
+- [`table.py`](table.py) and [`results.csv`](results.csv): the numbers on this page, and the scores behind them.
 
 Test: `python -m pytest research/symmetry-guide/test_symmetry_guide.py`
 

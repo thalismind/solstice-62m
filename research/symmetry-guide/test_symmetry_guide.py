@@ -104,3 +104,16 @@ def test_command(tmp_path, monkeypatch):
     assert torch.tensor(found["all"]).min() == 1   # held to the end: exactly symmetric
     with pytest.raises(SystemExit):
         D.main(["--out", str(out)])
+
+
+def test_table():
+    """README.md's table has the numbers that table.py works out from results.csv."""
+    spec = importlib.util.spec_from_file_location("symmetry_table", ROOT / "research/symmetry-guide/table.py")
+    table = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(table)
+    models = table.read()
+    page = (ROOT / "research/symmetry-guide/README.md").read_text(encoding="utf-8")
+    assert len(models) == 3
+    for methods in models.values():
+        for scores in methods.values():
+            assert len(scores) == 9 and f"| {scores[table.KNIGHT]:.3f} |" in page

@@ -1,0 +1,43 @@
+{
+ "sources": {
+  "knight": ["knight in blue steel plate armour with a visored helmet, holding a sword", 106],
+  "wizard": ["old wizard with a long white beard in a blue robe and pointed hat, holding a staff", 100],
+  "dragon": ["red dragon with orange-yellow wings spread and a long tail", 105],
+  "door": ["brown wooden door with a small window", 105],
+  "bookcase": ["brown wooden bookcase with four shelves of books", 105],
+  "woman": ["woman with brown hair in a white top and blue jeans, walking", 104],
+  "potion": ["round red potion bottle with a cork and a white cross", 102],
+  "chair": ["wooden chair with a carved ornate back", 101],
+  "wardrobe": ["teal wardrobe with white flowers and two closed doors", 105],
+  "sword": ["steel sword with a wide blue-silver blade", 100]
+ },
+ "edits": [
+  ["red cape", "knight", "knight in blue steel plate armour with a visored helmet, holding a sword, wearing a red cape"],
+  ["sword to axe", "knight", "knight in blue steel plate armour with a visored helmet, holding an axe"],
+  ["holding a book", "wizard", "old wizard with a long white beard in a blue robe and pointed hat, holding a staff and a book"],
+  ["gold crown", "dragon", "red dragon with orange-yellow wings spread and a long tail, wearing a gold crown"],
+  ["no wings", "dragon", "red dragon without wings, with a long tail"],
+  ["open door", "door", "open brown wooden door with a small window"],
+  ["empty shelves", "bookcase", "empty brown wooden bookcase with four shelves"],
+  ["blonde hair", "woman", "woman with blonde hair in a white top and blue jeans, walking"],
+  ["straw hat", "woman", "woman with brown hair in a white top and blue jeans, walking, wearing a straw hat"],
+  ["empty bottle", "potion", "empty round glass potion bottle with a cork"],
+  ["red cushion", "chair", "wooden chair with a carved ornate back and a red cushion on the seat"],
+  ["open wardrobe", "wardrobe", "teal wardrobe with white flowers, doors open, clothes inside"],
+  ["gold hilt", "sword", "steel sword with a wide blue-silver blade and a gold hilt"]
+ ],
+ "hard": [
+  ["no wings", "dragon", "red dragon without wings, with a long tail", "wings"],
+  ["empty shelves", "bookcase", "empty brown wooden bookcase with four shelves", "books"],
+  ["holding a book", "wizard", "old wizard with a long white beard in a blue robe and pointed hat, holding a staff and a book"],
+  ["open door", "door", "open brown wooden door with a small window", "closed door"],
+  ["open wardrobe", "wardrobe", "teal wardrobe with white flowers, doors open, clothes inside", "closed doors"]
+ ],
+ "gradients": [
+  ["sword", "sword", "banded gradient, sword with a red to yellow gradient blade"],
+  ["potion", "potion", "banded gradient, round potion bottle with a cork and a blue to purple gradient liquid"],
+  ["wizard", "wizard", "banded gradient, old wizard with a long white beard in a robe with a blue to purple gradient, holding a staff"],
+  ["dragon", "dragon", "banded gradient, red dragon with orange to yellow gradient wings spread and a long tail"],
+  ["door", "door", "banded gradient, wooden door with a dark brown to orange gradient"]
+ ]
+}

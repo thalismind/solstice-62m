@@ -37,6 +37,7 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [MixDiffusion: multi-control velocity mixing](multicontrol-velocity) | When can we add the changes from two control maps? | In Gaussian examples, independent axes add, but a copied observation counts once. Identical single-map predictions can require different joint velocities. Three backbone predictions per text input for two maps. CPU arithmetic only, not an image test. |
 | [ToCa sensitivity ranking](toca-ranking) | Which MLP positions should we refresh? | Mean opacity differences from dense sampling were 2.00 pixels for ranking, 3.06 for rotation and 1.78 for outline protection. Ranking lost fewer thin pixels but showed no batch-16 speedup over dense in separate runs |
 | [DPM-Solver-v3](dpm-solver-v3) | Can Regular use empirical model statistics within 19 sampling calls? | Yes, after calibration. CPU checks give 19 calls per draw and a separate 96 derivative calls plus one ordinary call per calibration example. No speed or image-quality comparison. |
 | [Bayesian timestep search](bayesian-timestep-search) | Can a Gaussian process beat coordinate search for Turbo 8 at 33 proposals? | On the fitting cases, slightly lower MSE to Regular (0.106991 vs 0.107305), but higher pixel loss (−0.086748 vs −0.150616). No visual verdict. |

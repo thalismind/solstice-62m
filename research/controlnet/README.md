@@ -459,7 +459,7 @@ End each caption with its view, such as "side view, facing right".
 
 ## Two nets at once
 
-**Two nets that control different things work together, without training anything.** Give each its own map and its usual strength, and their features add up. In our test, five of the seven pairs got both things right more often than either net alone. Depth with segmentation didn't.
+**Two nets that control different things work together, without training anything.** Give each its own map and its usual strength, and their features add up. In our test, five of the seven pairs got both things right more often than either net alone. The other two didn't: depth with segmentation, and a new body under the same head.
 
 ![Fourteen sprites: the source, its two maps, and what the first net, the second net and both together drew](multi.png)
 
@@ -515,7 +515,7 @@ Turbo 20-step. Success means the right subject and both maps kept. The last two 
 
 - **The average,** each net at half strength, is clearly worse for five of the seven pairs. On our sheets the arms often stay down when the stick figure raises them. Depth with segmentation is the only pair where it scores higher, and not clearly (+4, -2 to +9).
 - **[MaxFusion](https://arxiv.org/abs/2404.09977)** takes the mean where two nets agree and one net's features where they don't. It is never clearly better than the sum here, and clearly worse for four pairs. Ours merges only what reaches the model, while the paper also feeds the result back into the nets, so this isn't a test of the full method. [Our page on its rule](../maxfusion-variance) shows that it also ignores how strong each net is.
-- **Mixing the velocities** instead of the features, as on [our MixDiffusion page](../multicontrol-velocity) needs one more model run for each net. We didn't run it on these pairs.
+- **Mixing the velocities** instead of the features, as on [our MixDiffusion page](../multicontrol-velocity), needs one more model run for each net. We didn't run it on these pairs.
 
 ### Limits
 

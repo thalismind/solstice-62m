@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "8c5b1c8be97e88358fd5525710f0a1e7ccb03025",
+ "revision": "4ef68a4aec00504f2a3d5367aa17ce1e9370611d",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "bench_adapter_shapes.py": "3de563872899e7af552c2e7296caa69746e8be615ace96bf3722767c78a7284f",
@@ -29,7 +29,7 @@
   "docs/coming-from-other-models.md": "a1f1132e7fce1f0f834453a8856f126bee098a198e53c843b757a94dac12daa1",
   "docs/dataset.md": "8db69b85d5b6c15638c5a59fb5597c79a2928225d6e9deb2c5a0cccdf561b68c",
   "docs/evaluation.md": "99f13561bf119d8bf508226ee311769af0f39fb39be4c84db5ae1d8baed5bc64",
-  "docs/fine-tuning.md": "d3a203255e831f6a43725a0b933235a16d97de588ba14b349ad0ae6988a87c1e",
+  "docs/fine-tuning.md": "fe449791ddede8d45dce8212be344c9ab2245dbf8761f621e10724eef9f08cfe",
   "docs/fp8-generator.md": "bed04116f39600734a56a970a876d38728b2485b846da8d406cb591f779de255",
   "docs/gallery.md": "0e02133a4624f5621363ce086604f97574a5438b559e838748c4d82e3d0284b2",
   "docs/how-it-works.md": "afcbe068df088dee9e1b6b2eeb066bc7a971cd7a052acfc132126c9e2a34d0b0",

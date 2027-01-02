@@ -504,7 +504,7 @@ All stages use batch 256, an EMA of 0.999, 200 warmup steps (100 for a cosine ru
 
 **The two terms of the 5-step stage.**
 
-- **Palette term** (`--palette-weight 8`). On the last step, each pixel of the student's sprite is pulled to the nearest colour that the teacher's sprite uses anywhere. It is zero when the student matches the teacher and never larger than the pixel's own error, so it only pulls blended colours apart.
+- **Palette term** (`--palette-weight 8`). On the last step, each pixel of the student's sprite is pulled to the nearest colour that the teacher's sprite uses anywhere. It is zero when the student matches the teacher and never larger than the pixel's own error, so it usually pulls blended colours apart, but can pull a pixel towards the wrong colour (see [Nearest-palette reversal](https://github.com/thalismind/solstice-62m/tree/main/research/nearest-palette-reversal)).
 - **Outline weight** (`--outline-boost 1 --outline-t-max 1`). The loss on the colour of the teacher's outline pixels counts double.
 
 ### Stage by stage

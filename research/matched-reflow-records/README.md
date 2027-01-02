@@ -6,6 +6,8 @@ Can we recover the exact starting noise and raw endpoint of a draw, then group a
 
 **Yes, if the capture kept both tensors and their association.** In the CPU example, all eight records stayed byte-for-byte the same when we added four unlabeled pairs. There were only **four distinct starts**. This is a development check of record keeping, not a training or preference result.
 
+**See also:** [Conditional minibatch OT](../conditional-minibatch-ot) checks another way to pair noise and sprites, by distance, and why it can give a prompt the wrong noise.
+
 ## What counts as a match?
 
 A **Reflow pair** is one draw: the actual Gaussian input `z` and the raw output `x` reached from it under the same conditions. On Solstice's clock, noise is at time 1. The straight path is `(1 − t)x + tz` and its velocity is `z − x`. Fresh noise changes that target. A seed or a hash isn't the saved noise. A PNG isn't the endpoint either: [the decoder](../../generate.py) clips and rounds colour, thresholds alpha and clears transparent RGB.

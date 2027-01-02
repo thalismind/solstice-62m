@@ -8,6 +8,8 @@ If we change a stripe on one panel, can a shading loss push colours on the untou
 
 **No model was trained and no sprites were drawn or tested.** This is a CPU check of where a loss sends its gradient, on synthetic arrays. We didn't judge pictures.
 
+**See also:** [Nearest-palette reversal](../nearest-palette-reversal) uses this grouped loss as a control when it checks the palette penalty in step distillation.
+
 ## How colour crosses the boundary
 
 Both panels below have a middle grey of 120. Each pair gives an sRGB grey value and its width in pixels. Repeat this row eight times.

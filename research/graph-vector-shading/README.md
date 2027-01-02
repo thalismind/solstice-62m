@@ -20,6 +20,8 @@ We used previously generated sprites and measured how the losses responded to sy
 
 **See also:** [Material-specific adjacency](../material-specific-adjacency) checks on synthetic panels how a shared colour average carries a gradient from one material to another.
 
+**See also:** [Nearest-palette reversal](../nearest-palette-reversal) checks when the palette penalty in step distillation pulls a pixel towards the wrong colour.
+
 ## Background
 
 Solstice learns red, green, blue and alpha (RGBA) pixels. In step distillation, an optional penalty measures how far a pixel is from the nearest colour in the teacher's sprite. Swapping two shades already in that palette costs nothing under that penalty alone. The ordinary pixel loss still sees the swap.

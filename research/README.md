@@ -33,6 +33,7 @@ Making a faster student from a finished model.
 | [Improved Reflow: paired evaluation](improved-reflow/paired-evaluation.md) | How can we check paired logs and replay blind sheets from saved arrays? | Match batch and control hashes, then replay the saved layout key. Checked on CPU fixtures; no model quality result. |
 | [Original-image Reflow](improved-reflow/original-image-reflow.md) | Can we keep the original pixels in a teacher-matched pair? | Yes. Solve from image to noise. CPU checks cover both directions, weighted MSE, U-shaped time with pseudo-Huber and pixel auxiliaries. Reversing Euler did not recover the input exactly. No training. |
 | [FlowSteer with an original-image anchor](flowsteer) | Does the original image still affect the student gradient when the local step starts on the teacher's path? | Yes in a CPU equation check. At pure noise, changing the colour changed the image gradient but not the local gradient. No training or quality comparison. |
+| [Nearest-palette reversal](nearest-palette-reversal) | Can a palette loss pull a pixel away from its teacher? | Yes. In the five-step recipe, the last step reversed 19 of 152 nonzero, untied synthetic cases with the palette term on. Using the same teacher pixel instead is exactly extra RGB velocity MSE. The cases were constructed, so this is not a rate. No training or sprites. |
 
 ## Inference
 

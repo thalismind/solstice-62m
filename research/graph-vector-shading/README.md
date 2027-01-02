@@ -16,6 +16,8 @@ We used previously generated sprites and measured how the losses responded to sy
 
 **Supplement:** [Unsigned profiles across traced seams](seam-profiles.md) tests how gradients respond to changes in band spacing and endings on the same 35 public priors. These profiles differ from the signed rays below.
 
+**Supplement:** [Transparent padding and gradient support](padding-support.md) shows why a transparent border and a frame-touching edge give different gradients for the same edit.
+
 ## Background
 
 Solstice learns red, green, blue and alpha (RGBA) pixels. In step distillation, an optional penalty measures how far a pixel is from the nearest colour in the teacher's sprite. Swapping two shades already in that palette costs nothing under that penalty alone. The ordinary pixel loss still sees the swap.

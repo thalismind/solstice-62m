@@ -2,7 +2,7 @@
 
 Solstice draws 32×32 sprites. A head is a small network around the frozen model that draws another size: 64×64 from a 32×32 sprite, or 16×16 from text. [`train_head.py`](../train_head.py) trains one. Only the new layers train (about 2.5M parameters, a 10 MB file); the Solstice model and the text encoder stay as they are.
 
-To use the published heads, see the [16 px head](https://huggingface.co/ThalisAI/solstice-62m-head16) and the experimental [64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental).
+To use the published heads, see the [16 px heads](https://huggingface.co/ThalisAI/solstice-62m-head16) (the downscale head and the Atlas head) and the experimental [64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental).
 
 ## Prepare the pairs
 
@@ -27,7 +27,7 @@ pip install -r requirements.txt
 python train_head.py train --data my-pairs --out runs/my-head64 --val-frac 0.02 --compile reduce-overhead
 ```
 
-For 16 px, add `--size 16`. **16 px training is new here:** so far it has been tested only with a tiny toy model on the CPU, not in a full run. The published 16 px head was trained with a separate script.
+For 16 px, add `--size 16`. The published Atlas head was trained this way, for 5 epochs on the 16 px sprites of [Pixel Art Atlas](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m); its [card](https://huggingface.co/ThalisAI/solstice-62m-head16#training) has the settings. The downscale head was trained with a separate script. To draw with your own 16 px head, run `python generate.py --head path/to/head.safetensors`.
 
 To go on from a head you already have, or a published one, add `--init-head path/to/head.safetensors`.
 

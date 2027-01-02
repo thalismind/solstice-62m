@@ -138,7 +138,7 @@ Experiments on the public weights, with their code and results: [`research/`](re
 
 | Where | What |
 |---|---|
-| [`generate.py`](generate.py), [`showcase.py`](showcase.py), [`tileset.py`](tileset.py), [`palette.py`](palette.py) | inference: sprites, sheets, tilesets, palette lock |
+| [`generate.py`](generate.py), [`showcase.py`](showcase.py), [`tileset.py`](tileset.py), [`palette.py`](palette.py), [`solstice_head.py`](solstice_head.py) | inference: sprites, sheets, tilesets, palette lock, 16 px sprites |
 | [`solstice_pipeline.py`](solstice_pipeline.py), [`transformer/`](transformer), [`scheduler/`](scheduler) | the diffusers pipeline |
 | [`model.py`](model.py), [`configs/`](configs) | the network, and the settings of each release |
 | [`train_lora.py`](train_lora.py), [`train_model.py`](train_model.py), [`distill.py`](distill.py), [`train_prism.py`](train_prism.py), [`train_head.py`](train_head.py) | training: LoRAs, the base model, distillation, text encoders, [heads for other sizes](docs/training-heads.md) |
@@ -161,7 +161,7 @@ python -m pytest
 - [Solstice AI Toolkit](https://github.com/thalismind/solstice-ai-toolkit): LoRA training in AI Toolkit.
 - [Prompt Library](https://thalismind.github.io/solstice-prompt-library/), [Embedding Atlas](https://thalismind.github.io/solstice-embedding-atlas/) and [LoRA Atlas](https://thalismind.github.io/solstice-lora-atlas/): explore what the model knows.
 - [Solstice Sieve](https://huggingface.co/ThalisAI/solstice-sieve): scores sprites, for redrawing bad ones with [`generate_sieved.py`](generate_sieved.py).
-- Output heads for other sizes: [16 px](https://huggingface.co/ThalisAI/solstice-62m-head16) and experimental [64 px](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental).
+- Output heads for other sizes: two [16 px heads](https://huggingface.co/ThalisAI/solstice-62m-head16), downscale and Atlas ([pick one by name](docs/usage.md#16-px-sprites)), and an experimental [64 px](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental).
 
 ## Citation
 

@@ -709,10 +709,11 @@ def train(a):
 
 # --- drawing ----------------------------------------------------------------------------------------
 @torch.inference_mode()
-def sample(model, text, ids, seeds, device, cfg, sprites=None, until=0.25):
+def sample(model, text, ids, seeds, device, cfg, sprites=None, until=0.25, steps=None):
     """The teacher's steps and guidance (train_lora.sample_batch) for a head, one noise seed per picture. 64 px:
     `sprites` [B, 4, 32, 32] holds the 2x2 averages of the estimate to the sprite while t >= until."""
-    steps, sampler = G.teacher_sampling(G.CONFIG)
+    own, sampler = G.teacher_sampling(G.CONFIG)
+    steps = steps or own
     gens = [torch.Generator(device=device).manual_seed(s) for s in seeds]
     shape = (1, 4, model.size, model.size)
     noise = [(torch.randn(shape, generator=g, device=device), block_noise(shape, device, g) if model.size == 16 else None)

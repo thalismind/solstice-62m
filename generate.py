@@ -980,7 +980,7 @@ def to_image(x):
 def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="auto", text_encoder=None,
              sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None, batch=1, cuda_graph=False,
              palette=None, init_image=None, strength=1.0, reference_image=None, reference_until=0.5, engine=None,
-             compile=None, settings=None, source_prompt=None, scheduler="uniform", control=None):
+             compile=None, settings=None, source_prompt=None, scheduler="uniform", control=None, head=None):
     """Return a 32x32 PIL RGBA image, or a list of `batch` images (seeds seed, seed + 1, ...) when batch > 1.
     Checkpoint may be .safetensors or .onnx; None is Turbo 20-step. Released checkpoints that are not on this computer
     are downloaded on first use (solstice_hub.checkpoint).
@@ -1016,9 +1016,21 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
     redraw, a net that follows a sprite's edges, depth, parts, scribble or pose, or a palette net (.safetensors with the
     torch engine). Or a list of them, to use several at once.
 
+    head: draw a native 16x16 sprite with a head around the Regular model instead: "16px", "16px-atlas" or a head file
+    (solstice_head.py). None (default) draws 32x32 as before.
+
     settings: a dict to receive the steps, sampler and scheduler actually used (defaults filled in), e.g.
     for a1111_parameters().
     """
+    if head is not None:
+        import solstice_head
+        solstice_head.check_options(sampler, scheduler, engine, palette=palette, init_image=init_image,
+                                    reference_image=reference_image, source_prompt=source_prompt, control=control,
+                                    cuda_graph=cuda_graph, compile=compile)
+        images = [x[3] for x in solstice_head.iter_generate(
+            [prompt], checkpoint, head, seed, batch, steps, guidance, device, text_encoder, text_encoder_dtype, lora,
+            lora_strength, settings)]
+        return images if batch > 1 else images[0]
     if source_prompt is not None and init_image is None:
         raise ValueError("source_prompt needs init_image")
     validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype,
@@ -1078,19 +1090,26 @@ def make_backend(checkpoint, device, lora=None, lora_strength=1.0, cuda_graph=Fa
 def iter_generate_many(prompts, checkpoint=None, seed=0, per_prompt=1, pack=32, steps=None, guidance=4.0, device="auto",
                        text_encoder=None, sampler=None, lora=None, lora_strength=1.0, text_encoder_dtype=None,
                        cuda_graph=False, palette=None, engine=None, compile=None, settings=None, scheduler="uniform",
-                       control=None):
+                       control=None, head=None):
     """Many prompts, drawn `pack` sprites per pass: yields (index, prompt, seed, image) in prompt order, a pass at
     a time. Each prompt gets `per_prompt` sprites, seeds seed..seed+per_prompt-1, and each sprite is the one
     generate(prompt, seed=s) draws, up to batched rounding (a few pixels in bf16). The model and text encoder load
     once; prompts are encoded a pass at a time. With CUDA graphs, compile or Flare the last pass is padded to
     `pack` rows, so every pass has one shape (no extra capture or compile). settings: a dict to receive the steps
-    and sampling options actually used, filled before the first sprite is yielded. control: as in generate(), one for
-    all sprites."""
+    and sampling options actually used, filled before the first sprite is yielded. control and head: as in
+    generate(), one for all sprites (a head draws one sprite at a time)."""
     prompts = [p for p in prompts]
     if not prompts:
         return
     if pack < 1 or per_prompt < 1:
         raise ValueError("pack and per_prompt must be positive")
+    if head is not None:
+        import solstice_head
+        solstice_head.check_options(sampler, scheduler, engine, palette=palette, control=control, cuda_graph=cuda_graph,
+                                    compile=compile)
+        yield from solstice_head.iter_generate(prompts, checkpoint, head, seed, per_prompt, steps, guidance, device,
+                                               text_encoder, text_encoder_dtype, lora, lora_strength, settings)
+        return
     validate_sampling(checkpoint, steps, sampler, scheduler, guidance, text_encoder, text_encoder_dtype,
                       engine, lora, palette, cuda_graph=cuda_graph, compile=compile, control=control)
     device = resolve_device(device)
@@ -1369,11 +1388,14 @@ def cli_parameters(args, settings, prompt, seed, extra=()):
     if getattr(args, "control_spec", None):
         extra.append(("ControlNet", " + ".join(
             f"{c.kind} {c.strength:g}" + (f" ({c.start:g} to {c.end:g})" if (c.start, c.end) != (0, 1) else "") for c in args.control_spec)))
+    head = getattr(args, "head", None)
+    if head:
+        extra.append(("Head", head if head in args.head_names else Path(head).stem))
     return a1111_parameters(
         prompt, steps=settings["steps"], sampler=settings["sampler"], guidance=args.guidance, seed=seed,
         checkpoint=args.checkpoint, loras=[(args.lora, args.lora_strength)] if args.lora else [],
         denoise=args.strength if getattr(args, "init_image", None) else None,
-        text_encoder=args.text_encoder, extra=extra)
+        text_encoder=args.text_encoder, extra=extra, size=(16, 16) if head else (32, 32))
 
 
 def main():
@@ -1456,6 +1478,11 @@ def main():
                         help="the net joins in after this part of the drawing, 0 to 1 (default 0: from the start)")
     parser.add_argument("--control-end", type=float, action=ControlOption,
                         help="the net stops after this part of the drawing, 0 to 1 (default 1: never)")
+    parser.add_argument("--head", nargs="?", const="16px", metavar="NAME",
+                        help="draw a native 16x16 sprite with a head around the Regular model, downloaded on first use. "
+                             "16px (default when no name is given): trained on 32 px sprites reduced to 16 px; "
+                             "16px-atlas: trained on sprites drawn at 16 px, from Pixel Art Atlas; or your own head "
+                             "file. See solstice_head.py")
     parser.add_argument("--tileset", nargs=2, metavar=("FIRST", "SECOND"),
                         help="draw a 16-tile Wang tileset with the Solstice Tileset LoRA (pass it with --lora): FIRST "
                              "fills the corners set in each tile's number, SECOND the rest; --output is a folder "
@@ -1504,6 +1531,13 @@ def main():
         args.control_spec = control_from_args(args)
         if args.control_spec and args.tileset:
             raise ValueError("--tileset does not take a ControlNet")
+        if args.head:
+            import solstice_head
+            solstice_head.check_options(args.sampler, args.scheduler, args.engine, **{k: getattr(args, k) for k in (
+                "palette", "init_image", "reference_image", "control", "tileset", "cuda_graph", "compile")})
+            args.head_names = tuple(solstice_head.HEADS)
+            solstice_head.head_file(args.head)
+            args.checkpoint = solstice_head.regular(args.checkpoint)
         validate_sampling(args.checkpoint, args.steps, args.sampler, args.scheduler, args.guidance, args.text_encoder,
                           args.text_encoder_dtype, args.engine, args.lora, args.palette, args.init_image,
                           args.reference_image, args.tileset, args.cuda_graph, args.compile, args.control_spec)
@@ -1538,6 +1572,7 @@ def main():
         if args.palette else None,
         args.init_image, args.strength, args.reference_image, args.reference_until, args.engine, args.compile,
         settings=settings, source_prompt=args.source_prompt, scheduler=args.scheduler, control=args.control_spec,
+        head=args.head,
     )
     if args.batch == 1:
         save_image(images, args.output, cli_parameters(args, settings, args.prompt, args.seed))
@@ -1575,7 +1610,7 @@ def main_many(args, parser):
                 lora=args.lora, lora_strength=args.lora_strength, text_encoder_dtype=args.text_encoder_dtype,
                 cuda_graph=args.cuda_graph, palette=palette, engine=args.engine, compile=args.compile,
                 settings=settings, scheduler=getattr(args, "scheduler", "uniform"),
-                control=getattr(args, "control_spec", None)):
+                control=getattr(args, "control_spec", None), head=getattr(args, "head", None)):
             name = f"{i + 1:0{width}d}-{_slug(prompt)}-{seed}.png"
             save_image(image, args.output / name, cli_parameters(args, settings, prompt, seed))
             index.write(json.dumps({"prompt": prompt, "seed": seed, "file": name}) + "\n")

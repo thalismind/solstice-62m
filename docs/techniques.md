@@ -298,7 +298,16 @@ The 32 px model can also draw 48×48 sprites without training, if its positions 
 
 ## Native 16 px sprites
 
-[Solstice 62M 16 px Head](https://huggingface.co/ThalisAI/solstice-62m-head16) is a small add-on (2.5M parameters) that draws 16×16 sprites straight from text, on the 16 grid with a 1 px outline, around the frozen 1.0 (d62-1224) Regular model. It draws a related sprite, not a copy of the 32 px one, and some come out mirrored. Run it with `python sample16.py --solstice path/to/solstice-62m --prompt "..."` from that repository. To shrink a sprite you already have, a mechanical reduction is the better tool.
+[Solstice 62M 16 px Head](https://huggingface.co/ThalisAI/solstice-62m-head16) is a small add-on (2.5M parameters) that draws 16×16 sprites straight from text, on the 16 grid with a 1 px outline, around the frozen 1.0 (d62-1224) Regular model. It draws a related sprite, not a copy of the 32 px one, and some come out mirrored. Two heads are in that repository, and `generate.py` draws with either by name:
+
+- **Downscale head** (`--head 16px`, the default): trained on 32 px sprites reduced to 16 px and redrawn at that size.
+- **Atlas head** (`--head 16px-atlas`): trained on sprites drawn at 16 px from the start, from [Pixel Art Atlas](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m).
+
+```sh
+python generate.py --head 16px-atlas --prompt "red apple with a green leaf" --output apple16.png
+```
+
+[16 px sprites](usage.md#16-px-sprites) has the options. To shrink a sprite you already have, a mechanical reduction is the better tool.
 
 ## Browser playground
 

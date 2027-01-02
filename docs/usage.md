@@ -27,6 +27,7 @@ Every option of [`generate.py`](../generate.py), picture and doodle to sprite, p
 | `--source-prompt` | with `--init-image`, [invert and redraw](#fireflow-and-inversion-experimental) instead of adding random noise. `--strength` then defaults to 1.0 (full inversion) |
 | `--reference-image`, `--reference-until` | draws from noise with your picture as a hint until `t` reaches `--reference-until` (default 0.5; 0.2 for line art). Best for uncoloured line drawings, which it colours from the prompt. Safetensors Regular and Turbo models, and the Regular ONNX export (the Turbo ONNX exports have no input for it) |
 | `--tileset` | draws a 16-tile terrain set with the tileset LoRA (see [Tilesets](#tilesets)) |
+| `--head` | draw a native 16×16 sprite with one of two heads: `16px` (default) or `16px-atlas` ([16 px sprites](#16-px-sprites)) |
 | `--control` and the other `--control-...` options | repaint part of a sprite, turn a rough placeholder into a finished one, or follow another sprite's edges, depth, parts, scribble or pose, with a [ControlNet](#controlnet) |
 | `--palette` | draws inside a palette instead of quantising afterwards: `pico8`, `gb`, `nes`, `endesga32` or your own `"#rrggbb,#rrggbb,..."`. The default `--palette-mode lock` pulls the sampler's estimate toward the palette from halfway through sampling and snaps every opaque pixel to it at the end; `guide` is a soft pull with no snap, `scheme` leans the sprite's hues toward 2-4 colours you give, `snap` only quantises. `--palette-max-colors 6` keeps the six entries each sprite uses most (cleaner with big palettes); `--palette-outline 0.2` keeps dark outlines black in palettes without black. Two-colour and single-hue palettes (Game Boy) are matched by tone: each sprite's light-to-dark range is spread over the palette's. See [`palette.py`](../palette.py) |
 
@@ -221,7 +222,27 @@ The script exits with status 3 when `review/` is not empty, so a batch script ca
 - **Sieve can be wrong both ways.** It misses some defects and flags some good sprites, and its labels reflect one data set's review rules, which may not be yours. Look at `passed/` as well as `review/` before using the sprites.
 - **Cost.** Each retry draws again only the slots still above the threshold; scoring is a small CNN on the CPU.
 
-More techniques (sliders, style LoRAs, idle loops, walk cycles, turnarounds, equipment swaps), with Regular and Turbo settings for each: [techniques cookbook](techniques.md). There is also an [experimental 64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) that redraws a 32 px sprite at 64×64 (a modest step over a 2× enlargement). A [16 px head](https://huggingface.co/ThalisAI/solstice-62m-head16) draws native 16×16 sprites straight from text.
+More techniques (sliders, style LoRAs, idle loops, walk cycles, turnarounds, equipment swaps), with Regular and Turbo settings for each: [techniques cookbook](techniques.md). There is also an [experimental 64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) that redraws a 32 px sprite at 64×64 (a modest step over a 2× enlargement). Two [16 px heads](https://huggingface.co/ThalisAI/solstice-62m-head16) draw native 16×16 sprites straight from text: see [16 px sprites](#16-px-sprites).
+
+## 16 px sprites
+
+`--head` draws a native 16×16 sprite instead of a 32×32 one, with a small head around the Regular model. There are two heads to choose from, in the [16 px head repository](https://huggingface.co/ThalisAI/solstice-62m-head16), which shows both side by side:
+
+| `--head` | Name | Trained on |
+|---|---|---|
+| `16px` (also when you give no name) | downscale head | 32 px sprites reduced to 16 px and redrawn at that size |
+| `16px-atlas` | Atlas head | sprites drawn at 16 px from the start, from [Pixel Art Atlas](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m) |
+
+```sh
+python generate.py --head 16px --prompt "red apple with a green leaf" --output apple16.png
+python generate.py --head 16px-atlas --prompt "red apple with a green leaf" --output apple16-atlas.png
+```
+
+- **Downloads:** the head and the Regular model download on first use. `--head` also takes the path of [a head you trained](training-heads.md).
+- **Settings:** 30 Heun steps and guidance 4 (`--steps` and `--guidance` change them), then near-duplicate colours are merged.
+- **Works with** `--batch`, `--prompts-file`, `--lora` with a LoRA for the Regular model, and every `--text-encoder`. The heads were trained with T5Gemma. Sprites are drawn one at a time.
+- **Does not work with** Turbo, Guidance or ONNX files, palettes, image to image, ControlNets, tilesets, `--cuda-graph`, `--compile` or Flare.
+- **In Python:** `generate(prompt, head="16px-atlas")`.
 
 ## Using diffusers
 

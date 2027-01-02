@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "5622e74ec7a94b71377c38a595ac991d3cb9e99e",
+ "revision": "1f859b5123459d96457b1234299a2359b97cfc69",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "bench_adapter_shapes.py": "3de563872899e7af552c2e7296caa69746e8be615ace96bf3722767c78a7284f",
@@ -26,7 +26,7 @@
   "distill.py": "c41a1967e12324479466324d0055e4f84d0dba8a8e07631bd48834901cc9e9d5",
   "docs/README.md": "5427428a89521f9f279eed56b5740450a266c2e383925b13791ca2f4bbba5747",
   "docs/character-lora.md": "be1c0594b02d920726ef0e3879f5a0ad83232dc728110e3ad147c3334ca1913d",
-  "docs/coming-from-other-models.md": "a1f1132e7fce1f0f834453a8856f126bee098a198e53c843b757a94dac12daa1",
+  "docs/coming-from-other-models.md": "b36804b45f99ae63b51ac49c8981b7dfaf0850aa94b03619ddbec4a34b7ff5fd",
   "docs/dataset.md": "8db69b85d5b6c15638c5a59fb5597c79a2928225d6e9deb2c5a0cccdf561b68c",
   "docs/evaluation.md": "99f13561bf119d8bf508226ee311769af0f39fb39be4c84db5ae1d8baed5bc64",
   "docs/fine-tuning.md": "fe449791ddede8d45dce8212be344c9ab2245dbf8761f621e10724eef9f08cfe",
@@ -36,7 +36,7 @@
   "docs/lora-blackwell.md": "72571eaef35f0eb502da432a3fc81eeda1079535364b0023b5ea96376a9c7f00",
   "docs/lora-quickstart.md": "d30cf507e14b07d69623610642608b0812af1c966f72c1156ccc8c344c628577",
   "docs/matched-updates.md": "5fce6b537d9395aa1f51004d736bdd5cda4b30926d4582659d3980483873b9ac",
-  "docs/older-releases.md": "d443f0c6811a4560236c697492f58dfc7b2bb3307449feba19524cc42cbe9511",
+  "docs/older-releases.md": "e435a1822a2b45165bfa1cecdad8cba91f34f9facc6f7e40d64f6dbd23e1c054",
   "docs/prompting.md": "175c0037ba41d0eb43d47b1a1486d7a91fe2b0ab644ccc28df6611982fbe6c8a",
   "docs/runpod.md": "6c0c600d987c465cc67217da31ee0c803f91bd460b4870746f3c3d572c691431",
   "docs/speed.md": "bb20d6b6b16602a3e640aeb7c86a19e8e32d239807769968e026d26aaed8595d",

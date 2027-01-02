@@ -44,7 +44,12 @@ six legs, front view", not `crab, red, claws, 1other, solo`.
       not a sign of age.
 - [ ] **Readable writing.** Anything longer than a short number comes out as generic, unreadable text.
 - [ ] **Scenes and backgrounds.** The model draws one centred subject, or a small group that belongs together, on a
-      transparent background, with no isometric views. For full-frame scenes and backgrounds, use the
+      transparent background. From a plain prompt most things come out from the side, the front or in three-quarter
+      view. For isometric objects, use the
+      [Isometric LoRA](https://huggingface.co/ThalisAI/solstice-isometric-lora) (houses, crates and other boxy
+      things) or an isometric outline with the edge
+      [ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet). They don't make isometric floor tiles.
+      For full-frame scenes and backgrounds, use the
       [Scenes and Backgrounds LoRAs](https://huggingface.co/collections/ThalisAI/solstice-loras-scenes-and-backgrounds-6b22fb747d950870b33d897e);
       for tiles, use the [tileset LoRA](https://huggingface.co/ThalisAI/solstice-tileset-lora).
 - [ ] **Other sizes.** The model always draws 32×32. Two heads on top of the frozen 32 px model add other

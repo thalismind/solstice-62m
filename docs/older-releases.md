@@ -316,7 +316,7 @@ LoRAs for the l62-1204 Regular model, each trained for 2,000 steps on 120-250 sp
 | Verdigris † | `verdigris style` | green-blue patina on brass, bronze and copper, and on anything else | 0.5 | [lora](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/loras/l62-1204/verdigris/lora.safetensors) |
 | Forest mimic † | `living mimic monster style` | chests, barrels and crates grow toothy mouths and stubby legs | 0.5-0.7 | [lora](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/loras/l62-1204/forest-mimic/lora.safetensors) |
 | Cyberpunk † | `cyberpunk neon glow style` | magenta and cyan neon trim and glow (subtler than the others) | 1.0 | [lora](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/loras/l62-1204/cyberpunk/lora.safetensors) |
-| Isometric † | `isomtrx` | redraws objects as isometric blocks on a diamond footprint | 1.0 | [lora](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/loras/l62-1204/isometric/lora.safetensors) |
+| Isometric † | `isomtrx` | redraws objects as isometric blocks on a diamond footprint. For 1.0, use the new [Isometric LoRA](https://huggingface.co/ThalisAI/solstice-isometric-lora) | 1.0 | [lora](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/loras/l62-1204/isometric/lora.safetensors) |
 | Slime | `slime style` | rounder, glossier slimes (the base already draws slimes, so the change is subtle) | 1.0 | [lora](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/loras/l62-1204/slime/lora.safetensors) |
 | Princess | `princess style` | richer gowns, crowns and capes (subtle, for the same reason) | 1.0 | [lora](https://huggingface.co/ThalisAI/solstice-62m-pixel-art/blob/main/loras/l62-1204/princess/lora.safetensors) |
 

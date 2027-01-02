@@ -1,0 +1,47 @@
+{
+  "s_lower_rows": 21,
+  "sampled_s_tokens": 517,
+  "mask_count": [
+    13,
+    12
+  ],
+  "student_noisier": [
+    13,
+    52
+  ],
+  "teacher_time": [
+    0.125,
+    0.015625
+  ],
+  "path_residual": 4.440892098500626e-16,
+  "below_floor_pixels": 192,
+  "uniform_rf": 22.082010923434186,
+  "mixed_rf": 41.8372455031964,
+  "negative_cosine": 0.08700753262308314,
+  "mask_only": 0.0679753167628838,
+  "total": 41.90685152929487,
+  "gradient_l2": {
+    "rf": {
+      "prefix": 2.523592108548464,
+      "deeper": 5.254973964297669,
+      "head": 8.956890361765552,
+      "up": null,
+      "down": null
+    },
+    "rep": {
+      "prefix": 0.6562676277155565,
+      "deeper": null,
+      "head": null,
+      "up": 0.7897280213564523,
+      "down": 0.5692420322952928
+    },
+    "total": {
+      "prefix": 2.719475032526065,
+      "deeper": 5.254973964297669,
+      "head": 8.956890361765552,
+      "up": 0.6317824170851619,
+      "down": 0.45539362583623433
+    }
+  },
+  "eval_only_control_grad": 0.8983672956464098
+}

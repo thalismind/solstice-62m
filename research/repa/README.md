@@ -8,7 +8,7 @@ Does it matter which patch is compared with which, if the patch count and the av
 
 **No model was trained or run, no image encoder was loaded, and no sprites were drawn or tested.** We used two made-up arrays of numbers. They show what this loss can and can't notice, not what a trained model does or whether pictures improve.
 
-**See also:** [SigLIP teacher screen](../siglip-teacher-screen/README.md) asks whether a real encoder's patch features notice sprite details.
+**See also:** [SigLIP teacher screen](../siglip-teacher-screen/README.md) asks whether a real encoder's patch features notice sprite details. [Self-Flow](../self-flow/README.md) matches patches to a slower copy of the model instead of an outside encoder.
 
 ## What REPA does
 

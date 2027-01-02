@@ -93,7 +93,7 @@ Adding the single-task outputs counts the context twice. That doesn't explain th
 
 ## What this means for Solstice
 
-Our [ControlNet](../controlnet) reads each map in its own branch. The [branch and hooks](../../solstice_control.py) add strength-scaled features at the 32×32 and 16×16 skips and the 8×8 core output. A missing map or zero strength bypasses the branch. There is no joint task instruction to undo. The [`--control` option](../../generate.py) takes one control, not a UniControl router.
+Our [ControlNet](../controlnet) reads each map in its own branch. The [branch and hooks](../../solstice_control.py) add strength-scaled features at the 32×32 and 16×16 skips and the 8×8 core output. A missing map or zero strength bypasses the branch. There is no joint task instruction to undo. The [`--control` option](../../generate.py) can be given more than once: each net keeps its own branch and strength, and their features are added. That isn't a UniControl router.
 
 We keep separate branch additions as the reference for combining controls. They preserve a separate strength for each map, not independent effects on the final picture. Sharing a branch after the map readers would change the architecture. This arithmetic doesn't say which design draws better, how trained weights settle a conflict or whether either map is followed.
 

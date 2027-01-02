@@ -1,6 +1,6 @@
 # Train your own Solstice
 
-[`train_model.py`](../train_model.py) trains the Solstice base model (the "Regular" model) on your sprites. It can fine-tune the released model or train a new one from random weights. You need one GPU and a folder of captioned 32×32 sprites.
+[`train_model.py`](../train_model.py) trains the Solstice base model (the "Regular" model) on your sprites. It can fine-tune the released model or train a new one from random weights. You need one GPU and a folder of captioned 32×32 sprites (for larger ones, see [Other sizes](fine-tuning.md#other-sizes)).
 
 Every number on this page was measured unless it says "plan", "estimate" or "not measured". For the reasons behind the recipe, see [Training from scratch](training-from-scratch.md), [The training data](dataset.md) and [Fine-tuning](fine-tuning.md).
 

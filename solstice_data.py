@@ -231,8 +231,8 @@ def read_records(folder):
     return recs
 
 
-def read_sprite_folder(folder, max_errors=10):
-    """A sprite folder -> (records, rgba uint8 [N, 32, 32, 4]). Every file is checked first; all problems found
+def read_sprite_folder(folder, max_errors=10, size=32):
+    """A sprite folder -> (records, rgba uint8 [N, size, size, 4]). Every file is checked first; all problems found
     (up to max_errors) are reported together: wrong size, no transparency channel, missing or empty caption."""
     from PIL import Image
     folder = Path(folder)
@@ -249,7 +249,7 @@ def read_sprite_folder(folder, max_errors=10):
                     raise DataError(f'{folder / "captions.jsonl"} line {k}: expected a JSON object with "file" and "caption"')
     files = sorted(folder.glob("*.png"))
     if not files:
-        raise DataError(f"{folder}: no .png files (expected 32x32 RGBA sprites with captions, or a pack made by build_pack.py)")
+        raise DataError(f"{folder}: no .png files (expected {size}x{size} RGBA sprites with captions, or a pack made by build_pack.py)")
     errors, records, images = [], [], []
     for p in files:
         m = meta.get(p.name, {})
@@ -266,8 +266,8 @@ def read_sprite_folder(folder, max_errors=10):
         except Exception as e:  # noqa: BLE001
             errors.append(f"{p.name}: not a readable PNG ({e})")
             continue
-        if im.size != (32, 32):
-            errors.append(f"{p.name}: {im.size[0]}x{im.size[1]}; sprites are 32x32 (use native 32 px art: downscaled images teach blurry pixels)")
+        if im.size != (size, size):
+            errors.append(f"{p.name}: {im.size[0]}x{im.size[1]}; sprites are {size}x{size} (use native {size} px art: downscaled images teach blurry pixels)")
             continue
         if not (im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info):
             errors.append(f"{p.name}: mode {im.mode} has no transparency; sprites are RGBA with a transparent background")
@@ -365,16 +365,18 @@ class Pack:
         return x
 
 
-def load_data(path, device="cpu", seed=0, holdout=0.02):
+def load_data(path, device="cpu", seed=0, holdout=0.02, size=32):
     """(records, Pack, info) from a pack or a sprite folder; a folder gets its held-out split here (assign_splits)."""
     if is_pack(path):
+        if size != 32:
+            raise DataError(f"{path}: packs hold 32x32 sprites; give --size {size} a folder of {size}x{size} PNGs")
         records = read_records(path)
         pack = Pack(path, device)
         if pack.n != len(records):
             raise DataError(f"{path}: pack_32.npz holds {pack.n} sprites, sprites.jsonl {len(records)} lines")
         kind = "pack"
     else:
-        records, rgba = read_sprite_folder(path)
+        records, rgba = read_sprite_folder(path, size=size)
         pack = Pack(device=device, rgba=rgba)
         kind = "folder"
     counts = assign_splits(records, seed, holdout)

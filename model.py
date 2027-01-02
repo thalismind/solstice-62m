@@ -17,12 +17,16 @@ class RMSNorm(nn.Module):
 
 
 class Rotary2D(nn.Module):
-    def __init__(self, h, w, head_dim, base=10_000.0):
+    """Rotary positions on an h x w grid. trained: the side of the grid the model learned on; its positions are then
+    stretched over this one, pixel centres lined up (docs/fine-tuning.md, "Other sizes")."""
+
+    def __init__(self, h, w, head_dim, base=10_000.0, trained=None):
         super().__init__()
         pair = head_dim // 4
         inv = 1.0 / (base ** (np.arange(pair, dtype=np.float64) / pair))
-        fr = np.repeat(np.outer(np.arange(h), inv), w, axis=0)
-        fc = np.tile(np.outer(np.arange(w), inv), (h, 1))
+        rows, cols = (np.arange(n) if trained is None else (np.arange(n) + 0.5) * trained / n - 0.5 for n in (h, w))
+        fr = np.repeat(np.outer(rows, inv), w, axis=0)
+        fc = np.tile(np.outer(cols, inv), (h, 1))
         for name, val in (("cos_row", np.cos(fr)), ("sin_row", np.sin(fr)), ("cos_col", np.cos(fc)), ("sin_col", np.sin(fc))):
             self.register_buffer(name, torch.from_numpy(val).float(), persistent=False)
 
@@ -198,6 +202,7 @@ class SolsticeGenerator(nn.Module):
         self.text_tokens, self.pool_dim, self.channels = text_tokens, pool_dim, channels
         self.checkpoint = False
         self.outer_dim, self.core_dim = outer_dim, core_dim
+        self.size = 32   # the canvas forward() takes; resize() changes it
         self.time_mlp = nn.Sequential(nn.Linear(256, cond_dim), nn.SiLU(), nn.Linear(cond_dim, cond_dim))
         if pool_dim:
             self.pool_mlp = nn.Sequential(nn.Linear(pool_dim, cond_dim), nn.SiLU(), nn.Linear(cond_dim, cond_dim))
@@ -272,6 +277,19 @@ class SolsticeGenerator(nn.Module):
             if m.bias is not None:
                 nn.init.zeros_(m.bias)
 
+    def resize(self, size):
+        """Take size x size sprites (a multiple of 4) from here on, with the 32x32 positions stretched over them. The
+        weights stay as they are."""
+        if size < 32 or size % 4:
+            raise ValueError(f"size {size}: give a multiple of 4, 32 or more")
+        for name, trained in (("rope_32", 32), ("rope_16", 16), ("rope_8", 8)):
+            old = getattr(self, name, None)
+            if old is not None:
+                n = size * trained // 32
+                setattr(self, name, Rotary2D(n, n, 4 * old.cos_row.shape[1], trained=trained).to(old.cos_row.device))
+        self.size = size
+        return self
+
     def dit_blocks(self):
         yield from self.outer_encoder
         yield from self.bottleneck
@@ -331,7 +349,8 @@ class SolsticeGenerator(nn.Module):
         z = self.down_32(h).flatten(2).transpose(1, 2)
         for blk in self.outer_encoder:
             z = blk(z, cond, self.rope_16, ctx_o, mask, sh_o, kv=kv.get(blk))
-        skip_16 = z.transpose(1, 2).reshape(b, self.outer_dim, 16, 16)
+        full, half, quarter = self.size, self.size // 2, self.size // 4
+        skip_16 = z.transpose(1, 2).reshape(b, self.outer_dim, half, half)
         z = self.down_16(skip_16).flatten(2).transpose(1, 2)
         for loop in range(self.core_loops):
             cond_l = cond if self.loop_emb is None else cond + self.loop_emb.weight[loop]
@@ -340,13 +359,13 @@ class SolsticeGenerator(nn.Module):
                     z = torch.utils.checkpoint.checkpoint(blk, z, cond_l, self.rope_8, ctx_i, mask, sh_i, use_reentrant=False)
                 else:
                     z = blk(z, cond_l, self.rope_8, ctx_i, mask, sh_i, kv=(repeat_kv if loop else kv).get(blk))
-        h = self.up_16(z.transpose(1, 2).reshape(b, self.core_dim, 8, 8))
+        h = self.up_16(z.transpose(1, 2).reshape(b, self.core_dim, quarter, quarter))
         z = self.fuse_16(torch.cat([h, skip_16], 1)).flatten(2).transpose(1, 2)
         for loop in range(self.dec_loops):
             cond_d = cond if self.dec_loop_emb is None else cond + self.dec_loop_emb.weight[loop]
             for blk in self.outer_decoder:
                 z = blk(z, cond_d, self.rope_16, ctx_o, mask, sh_o, kv=(repeat_kv if loop else kv).get(blk))
-        h = self.up_32(z.transpose(1, 2).reshape(b, self.outer_dim, 16, 16))
+        h = self.up_32(z.transpose(1, 2).reshape(b, self.outer_dim, half, half))
         h = self.fuse_32(torch.cat([h, skip_32], 1))
         if len(self.pix_blocks):
             z = h.flatten(2).transpose(1, 2)
@@ -354,7 +373,7 @@ class SolsticeGenerator(nn.Module):
                 ctx_p = self.text_proj_pix(tok)
             for blk in self.pix_blocks:
                 z = blk(z, cond, self.rope_32, ctx_p, mask, kv=kv.get(blk))
-            h = z.transpose(1, 2).reshape(b, -1, 32, 32)
+            h = z.transpose(1, 2).reshape(b, -1, full, full)
         for blk in self.out_blocks:
             h = blk(h, cond)
         out = self.out_conv(F.silu(self.out_norm(h)))

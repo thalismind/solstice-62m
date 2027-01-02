@@ -15,6 +15,7 @@ What Solstice 62M can do beyond a plain prompt, each with a command or workflow 
 | Keep a sprite's shape and make it of ice, gold, flowers... | ComfyUI | [Change the material](#change-the-material) |
 | Idle loops, walk cycles, turnarounds, equipment swaps, enemy tiers, a whole game-jam asset pack | ComfyUI | [ComfyUI techniques](#comfyui-techniques) |
 | 64×64 sprites from the 32 px model (experimental) | `cascade64.py` | [Experimental: 64 px cascade](#experimental-64-px-cascade) |
+| 64×64 sprites straight from text, with a model trained further at that size (experimental) | `generate.py`, ComfyUI | [Experimental: 64 px model](#experimental-64-px-model) |
 | 48×48 sprites from the 32 px model, without training (experimental) | ComfyUI | [Experimental: 48 px](#experimental-48-px) |
 | Try it all with nothing installed | browser | [Browser playground](#browser-playground) |
 | Teach it your own style or character | `train_lora.py` | [Train your own LoRA](#train-your-own-lora-in-about-2-minutes) |
@@ -288,13 +289,25 @@ These run in [Pixel Art Nodes](https://github.com/thalismind/comfyui-pixel-art-n
 
 [Solstice 62M 64 px Head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental) is a small add-on (2.5M parameters) that redraws a Solstice 32×32 sprite at 64×64, keeping the 32 px design and giving smoother curves and diagonals than a plain 2× enlargement. It is experimental and the gain is modest: it adds little new detail inside the shapes. Holding the coarse part of the picture to the 32 px sprite is close to the idea of ILVR ([Choi et al. 2021](https://arxiv.org/abs/2108.02938)). It works with the 1.0 (d62-1224) Regular model only, and an older head for d62-1211 is in its `d62-1211/` folder. Run it with `python cascade64.py --solstice path/to/solstice-62m --prompt "..."` from that repository.
 
+## Experimental: 64 px model
+
+[Solstice 62M 64 px](https://huggingface.co/ThalisAI/solstice-62m-64px-experimental) is the Regular model trained further on 64×64 sprites, with its positions stretched over the larger canvas. It draws a new sprite straight at 64×64, where the plain model adds extra parts more often. The head in the section above is something else: it keeps a 32×32 sprite's design and redraws its edges.
+
+```sh
+python generate.py --size64 --prompt "grey owl with yellow eyes perched on a brown branch, front view" --output owl64.png
+```
+
+- **From a 32×32 sprite:** `--size64 hires` lets the Regular model draw the 32×32 sprite first and redraws it at 64×64. The result is close to what the plain model gives that way.
+- **In ComfyUI:** pick release `d62-1224-64px` in Pixel Art Model, and draw with [Pixel Art Large Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#the-64-px-model) at `size` 64. This is newer than Pixel Art Nodes 0.7.0: until the next release, install the pack from GitHub.
+- **Settings and limits:** [64 px sprites](usage.md#64-px-sprites), and the model's card for pictures.
+
 ## Experimental: 48 px
 
 ![A knight, a cat, a cottage and a pickup truck at 32x32, then at 48x48 drawn direct, with hires fix and with a partial first pass](../images/techniques-48px.png)
 
 *All at the same display size. `direct` draws a new sprite; the other two keep the design of the 32×32 one.*
 
-The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. In ComfyUI, use [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which is newer than Pixel Art Nodes 0.7.0: until the next release, install the pack from GitHub. [Stretched position encoding](https://github.com/thalismind/solstice-62m/tree/main/research/stretched-position-encoding) has the test behind it.
+The 32 px model can also draw 48×48 sprites without training, if its positions are stretched over the larger canvas. In ComfyUI, use [Pixel Art Large Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which is newer than Pixel Art Nodes 0.7.0: until the next release, install the pack from GitHub. [Stretched position encoding](https://github.com/thalismind/solstice-62m/tree/main/research/stretched-position-encoding) has the test behind it.
 
 ## Native 16 px sprites
 

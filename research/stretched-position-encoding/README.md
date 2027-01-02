@@ -4,7 +4,7 @@
 
 Can the 32×32 model draw a 48×48 or 64×64 sprite without any training? **Short answer: yes, in one piece, if its position encoding is stretched over the larger canvas.** Splitting the canvas into patches (patched heads) was worse in every form we tried. At 64×64, start from the 32×32 sprite: drawing straight from noise adds parts more often.
 
-**The stretched methods are in the ComfyUI nodes** on GitHub, newer than release 0.7.0, as [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which draws both sizes. `generate.py` always draws 32×32. This page is the test behind that node, on 16 subjects. Most of it is about 48×48; [64×64 has its own section](#6464-sprites).
+**The stretched methods are in the ComfyUI nodes** on GitHub, newer than release 0.7.0, as [Pixel Art Large Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which draws both sizes. It was called Pixel Art 48 px Sampler until January 2, 2027. `generate.py` draws 32×32 with this model. This page is the test behind that node, on 16 subjects. Most of it is about 48×48; [64×64 has its own section](#6464-sprites).
 
 ![Six subjects drawn at 32x32 and five ways at 48x48](experiment-48px-methods.png)
 
@@ -242,7 +242,7 @@ python -m pytest -q research/stretched-position-encoding/test_stretched_position
 
 ### Training with such positions
 
-Others have done it, as listed below. We haven't tested it here. At commit 6654330 the public [`train_model.py`](../../train_model.py) trains on 32×32 sprites with whole-number positions and has no option for a larger canvas. [`train_head.py`](../../train_head.py) is something else: it adds layers around the frozen 32×32 model.
+Others have done it, as listed below. Since this test, we have too: [Solstice 62M 64 px](https://huggingface.co/ThalisAI/solstice-62m-64px-experimental) (experimental) is the Regular model trained further on 64×64 sprites with these positions. Straight from noise it adds parts less often than the model on this page; from a 32×32 sprite the two are close. Its card has the counts and the settings. [`train_model.py --size 64`](../../docs/fine-tuning.md#other-sizes) trains such a model. [`train_head.py`](../../train_head.py) is something else: it adds layers around the frozen 32×32 model.
 
 ### Earlier work on these positions
 

@@ -441,6 +441,20 @@ The same thing with every value given as a flag (here for a 25,000-step run):
 
 **Starting from a mid-run step.** The full training states of the 1.0 run (d62-1224), one every 6,000 steps from 6,000 to 336,000, are in [ThalisAI/solstice-62m-d62-1224-states](https://huggingface.co/ThalisAI/solstice-62m-d62-1224-states). Each holds the raw weights, both EMAs, both optimizers and the step. `--init state_228000.pt` fine-tunes from a state's fast EMA; `--resume-state state_228000.pt` with the run's schedule flags continues it exactly, for example to try a different decay from step 228,000. The states repo's card has both commands and the full recipe.
 
+### Other sizes
+
+`--size 64` fine-tunes the whole model on 64×64 sprites instead of 32×32. The experimental [64 px model](https://huggingface.co/ThalisAI/solstice-62m-64px-experimental) was made with it, and its card has the settings:
+
+    python train_model.py --data my-64px-sprites --out runs/my-64px --preset finetune --size 64 --t-mean 0.69
+    python generate.py runs/my-64px/ema.safetensors --prompt "red potion bottle" --output potion.png
+
+- **How it works.** No weight of the model belongs to one size, only its position encoding does. `--size` spreads the 32×32 positions over the larger canvas, in smaller steps, and training starts from there. The same method without training is on the page [Stretched position encoding](https://github.com/thalismind/solstice-62m/tree/main/research/stretched-position-encoding). We haven't measured how such a model still draws at 32×32.
+- **Sizes.** A multiple of 4, from 32 up. The size is saved in the weights file, and `generate.py` draws at it.
+- **Data.** A folder of PNGs at exactly that size, drawn on that grid. Enlarged 32×32 sprites only teach it to draw 2×2 blocks. Packs hold 32×32 sprites, so they don't work here. Captions keep the prefix "pixel art, 32px", which the model and the Prism encoders know; `"native": 64` in `captions.jsonl` changes it, but `generate.py` always uses the 32px one.
+- **Memory and time.** 64×64 has four times the pixels: expect at least four times both per sprite. `--accum` is picked to match.
+- **`--t-mean`.** Noise hides a large picture less than a small one, because neighbouring pixels average it out. Twice the width needs twice the noise-to-picture ratio to hide as much, which is a shift of ln 2 = 0.69 ([Esser and others](https://arxiv.org/abs/2403.03206), equation 23). A smaller value spends more of the training on fine detail.
+- **What doesn't work at other sizes:** image to image, LoRAs, ControlNets, Flare, `--probes` and distillation. [`export_onnx.py`](../export_onnx.py) does work, and its files take pictures of the trained size. `train_lora.py` and the other trainers don't read the saved size.
+
 ## Distillation: the Guidance and Turbo models
 
 [`distill.py`](../distill.py) turns a Regular model into the Guidance 40-step model and the Turbo 20-, 10-, 5- and 2-step models. It works on a released Regular model or on your own from `train_model.py`, reads the data and the text cache the same way the trainer does, and every file it writes loads in `generate.py`. It ran the same steps as our release scripts in a side-by-side test (see [Checked against the release scripts](#checked-against-the-release-scripts)).

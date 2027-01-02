@@ -11,6 +11,7 @@ One model forward per file, opset 18, dynamic batch:
             and w [B] f32 (Guidance and Turbo models: the guidance scale)
             or  sc [B, 4, 32, 32] f32 (a self-conditioning Regular model: the previous clean-sprite estimate, zeros first)
     output  v [B, 4, 32, 32] f32, the velocity
+A model trained at another size (train_model.py --size 64) has that size in place of 32.
 The sampling loop and the text encoder stay outside, as in generate.py. A Regular model's file gives the plain
 conditional velocity; guidance is two calls per step for t <= 0.75 (the prompt and the empty prompt).
 
@@ -110,12 +111,12 @@ def forward(model, args, selfc=False):
     return model(*args[:5], sc=args[5]) if selfc else model(*args)
 
 
-def example(ctor, n=2, seed=0, guided=True, selfc=False):
+def example(ctor, n=2, seed=0, guided=True, selfc=False, size=32):
     """Fixed synthetic inputs (CPU tensors): mid-trajectory x, text states at the encoder's scale with prompts of
     different lengths. Used to trace the export and for the one-forward check."""
     g = torch.Generator().manual_seed(seed)
     L, Dm = ctor["text_tokens"], ctor["text_dim"]
-    x0 = torch.randn((n, 4, 32, 32), generator=g).clamp(-1, 1)
+    x0 = torch.randn((n, 4, size, size), generator=g).clamp(-1, 1)
     t = torch.linspace(0.1, 1.0, n)
     x = (1 - t[:, None, None, None]) * x0 + t[:, None, None, None] * torch.randn(x0.shape, generator=g)
     length = torch.randint(3, L + 1, (n,), generator=g)
@@ -131,7 +132,7 @@ def example(ctor, n=2, seed=0, guided=True, selfc=False):
 # --- export and conversions -----------------------------------------------------------------------------
 def export_fp32(model, ctor, path, guided, selfc):
     wrap = (Wrap(model) if guided else WrapBaseSC(model) if selfc else WrapBase(model)).cpu().float().eval()
-    args = example(ctor, 2, guided=guided, selfc=selfc)
+    args = example(ctor, 2, guided=guided, selfc=selfc, size=model.size)
     names = input_names(guided, selfc)
     b = torch.export.Dim("batch", min=1, max=1024)
     how = "dynamo"
@@ -416,8 +417,8 @@ def ort_call(sess, w, guided, cap=64):
 
 
 @torch.no_grad()
-def sample_all(text, device, make_vel, steps, seeds, groups, sampler="euler"):
-    """-> {group: raw [P, S, 4, 32, 32] on the CPU}. One noise draw per (group, seed) for all of its prompts, from the
+def sample_all(text, device, make_vel, steps, seeds, groups, sampler="euler", size=32):
+    """-> {group: raw [P, S, 4, size, size] on the CPU}. One noise draw per (group, seed) for all of its prompts, from the
     generator seeded seed base + seed index on `device`: the same noise for every variant."""
     out = {}
     for name, (strings, tmpl, seed0) in groups.items():
@@ -426,7 +427,7 @@ def sample_all(text, device, make_vel, steps, seeds, groups, sampler="euler"):
         per = []
         for s in range(seeds):      # a fresh vel per trajectory (it carries the self-conditioning state)
             g = torch.Generator(device=device).manual_seed(seed0 + s)
-            x = torch.randn((len(ids), 4, 32, 32), generator=g, device=device)
+            x = torch.randn((len(ids), 4, size, size), generator=g, device=device)
             per.append(DS.integrate(make_vel(cond, uncond), x, steps, sampler).cpu())
         out[name] = torch.stack(per, 1)
     return out
@@ -488,14 +489,14 @@ def sampled_check(rep, save, files, model, text, device, groups, steps, sampler,
         return lambda c, u: guided_vel(call, c, u, w, guided, selfc)
     cpu_seeds = cpu_seeds or seeds
     t0 = time.time()
-    ref = sample_all(text, device, mk(torch_call(model, w, False, guided)), steps, seeds, groups, sampler)
+    ref = sample_all(text, device, mk(torch_call(model, w, False, guided)), steps, seeds, groups, sampler, model.size)
     chk = {"steps": steps, "sampler": sampler, "w": w, "forwards_per_sprite": DS.forwards(guided, steps, sampler),
            "grid": {k: {"prompts": len(v[0]), "seeds": seeds, "seed0": v[2]} for k, v in groups.items()},
            "reference": f"PyTorch fp32 on {device.type}", "reference_s": round(time.time() - t0, 1), "variants": {}}
     rep["sampled_check"], rep["sampled"] = chk, {}
     runs = {}
     if device.type == "cuda":
-        runs["torch bf16"] = sample_all(text, device, mk(torch_call(model, w, True, guided)), steps, seeds, groups, sampler)
+        runs["torch bf16"] = sample_all(text, device, mk(torch_call(model, w, True, guided)), steps, seeds, groups, sampler, model.size)
         rep["sampled"]["torch bf16"] = compare(ref, runs["torch bf16"])
     save()
     for k, f in files.items():
@@ -510,7 +511,7 @@ def sampled_check(rep, save, files, model, text, device, groups, steps, sampler,
         try:
             s = session(f, provider, threads)
             got = sample_all(text, device, mk(ort_call(s, w, guided, gpu_batch if provider == "cuda" else cpu_batch)),
-                             steps, ns, groups, sampler)
+                             steps, ns, groups, sampler, model.size)
             name = f"onnx {k} ({provider})"
             rep["sampled"][name] = compare({g: ref[g][:, :ns] for g in groups}, got)
             rep["sampled"][name]["seeds"] = ns
@@ -555,6 +556,8 @@ def load_model(path, config_override="", lora="", lora_strength=1.0):
     from model import SolsticeGenerator
     model = SolsticeGenerator(**dict(config["constructor"], guidance=guided))
     model.load_state_dict(sd, strict=True)
+    if int(meta.get("image_size", 32)) != 32:   # written by train_model.py --size
+        model.resize(int(meta["image_size"]))
     if lora:
         import generate as G
         G.merge_lora(model, lora, lora_strength)
@@ -685,7 +688,7 @@ def main(argv=None):
     print("files:", json.dumps(rep["size_mb"]), flush=True)
 
     # 2. one forward against PyTorch fp32 (CPU), on fixed synthetic inputs
-    ex = example(ctor, 8, guided=guided, selfc=selfc)
+    ex = example(ctor, 8, guided=guided, selfc=selfc, size=model.size)
     feed = {n: v.numpy() for n, v in zip(names, ex)}
     with torch.no_grad():
         ref1 = forward(model, list(ex), selfc).float().numpy()
@@ -704,7 +707,7 @@ def main(argv=None):
                 rep["runs_on"].setdefault(k, []).append(prov)
                 if a.timing:
                     rep.setdefault("timing", {})[f"{k} ({prov})"] = timing(
-                        lambda b, s=s: (lambda fd={n: v.numpy() for n, v in zip(names, example(ctor, b, guided=guided, selfc=selfc))}: s.run(None, fd)))
+                        lambda b, s=s: (lambda fd={n: v.numpy() for n, v in zip(names, example(ctor, b, guided=guided, selfc=selfc, size=model.size))}: s.run(None, fd)))
             except Exception as e:
                 rep.setdefault("load_errors", {})[f"{k} ({prov})"] = str(e).replace("\n", " ")[:300]
             finally:

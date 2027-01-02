@@ -634,3 +634,65 @@ def test_flow_loss_t1_rows_and_means(mods):
     assert b.shape == (10, 3) and torch.isfinite(b).all() and torch.equal(a, b[:9])
     eps = torch.randn(x0.shape, generator=torch.Generator().manual_seed(1234))
     assert torch.allclose(b[9], ((0.5 * eps + 1 - (eps - x0)) ** 2).flatten(1).mean(1))
+
+
+# ---- other sizes ----
+def test_resize_keeps_32px_and_stretches_the_positions(mods):
+    from model import Rotary2D
+    T = mods[0]
+    torch.manual_seed(0)
+    m = T.build_model(TOY).eval()
+    with torch.no_grad():
+        for p in m.parameters():
+            p.add_(0.05 * torch.randn_like(p))       # a fresh model returns zeros: give every layer something to do
+    args = (torch.tensor([0.3, 0.9]), torch.randn(2, 16), torch.randn(2, 8, 16), torch.ones(2, 8, dtype=torch.bool))
+    x = torch.randn(2, 4, 32, 32)
+    want, keys = m(x, *args), m.state_dict().keys()
+    assert torch.allclose(m.resize(32)(x, *args), want, atol=1e-6)
+    assert m.resize(64).size == 64 and m(torch.randn(2, 4, 64, 64), *args).shape == (2, 4, 64, 64)
+    assert m.state_dict().keys() == keys             # positions are not weights: the file format does not change
+    assert torch.equal(m.resize(32)(x, *args), m(x, *args)) and torch.allclose(m(x, *args), want, atol=1e-6)
+    a, b = Rotary2D(16, 16, 8), Rotary2D(32, 32, 8, trained=16)     # positions -0.25, 0.25, 0.75 ... 15.25
+    angle = torch.atan2(b.sin_col[:32, 0], b.cos_col[:32, 0])
+    assert angle[0] == pytest.approx(-0.25, abs=1e-5) and angle[1] == pytest.approx(0.25, abs=1e-5)
+    assert torch.equal(Rotary2D(16, 16, 8).cos_row, a.cos_row)
+    for bad in (30, 16):
+        with pytest.raises(ValueError, match="multiple of 4"):
+            m.resize(bad)
+
+
+def test_train_and_draw_at_64(toy, monkeypatch):
+    T, D, TC, G, tmp, common = toy
+    from safetensors import safe_open
+    data = tmp / "big"
+    data.mkdir()
+    for p in (tmp / "sprites").glob("*.png"):
+        Image.open(p).resize((64, 64), Image.NEAREST).save(data / p.name)
+    (data / "captions.jsonl").write_text((tmp / "sprites/captions.jsonl").read_text())
+    flags = [x if x != str(tmp / "sprites") else str(data) for x in common]
+    flags += ["--size", "64", "--eval-every", "2", "--ema", "0.5"]
+    flags += ["--prompts", "none"]
+    plan = T.main(flags + ["--out", str(tmp / "r"), "--steps", "2", "--save-every", "1"])
+    assert plan["train_sprites"] == 40
+    T.main(["--resume", str(tmp / "r"), "--steps", "3"])        # the size comes back with the settings
+    with safe_open(str(tmp / "r/ema.safetensors"), "pt") as f:
+        meta = f.metadata()
+    assert meta["image_size"] == "64" and meta["modelspec.resolution"] == "64x64" and meta["step"] == "3"
+    monkeypatch.setattr(G, "load_config", lambda name: TOY)
+    b = G.TorchBackend(str(tmp / "r/ema.safetensors"), torch.device("cpu"))
+    tok, n, pool = Enc()(["a"])
+    c = (tok, torch.arange(8)[None] < n[:, None], pool.float())
+    x = T.sample(b.model, TC.TextCache(data / "text_cache", "cpu"), torch.tensor([1, 2]), steps=2, bf16=False)
+    assert T.grid(list(D.decode(x)), 2).size == (2 * (64 * 4 + 2) + 2, 64 * 4 + 4)     # the trainer's own sheets
+    x = G.sample(b, c, c, 2, 4.0, 0, "heun")
+    assert x.shape == (1, 4, 64, 64) and G.to_images(x)[0].size == (64, 64)
+    assert G.sample(b, c, c, 2, 4.0, 0, init=x, strength=0.5).shape == x.shape     # solstice_64.py's hires
+    for bad in (dict(init=x[..., :32, :32], strength=0.5), dict(reference=x, reference_until=0.5)):
+        with pytest.raises(ValueError, match="its own size only"):
+            G.sample(b, c, c, 2, 4.0, 0, **bad)
+    with pytest.raises(SystemExit, match="sprites are 64x64"):
+        T.main(common + ["--size", "64", "--out", str(tmp / "x"), "--steps", "1"])
+    with pytest.raises(SystemExit, match="multiple of 4"):
+        T.main(flags + ["--size", "50", "--out", str(tmp / "x"), "--steps", "1"])
+    with pytest.raises(SystemExit, match="32x32 sprites"):
+        T.main(flags + ["--probes", "--out", str(tmp / "x"), "--steps", "1"])

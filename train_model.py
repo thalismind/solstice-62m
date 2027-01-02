@@ -47,6 +47,10 @@ Each sample is trained on one caption form, drawn in this order: design row (--p
 reordered variant (--p-reorder), else the full caption; the empty caption (--p-empty) overrides them. A sprite that
 may be mirrored is flipped with probability 0.5 and trained on its mirrored caption (left and right swapped).
 
+Other sizes (--size, default 32). --size 64 trains on 64x64 sprites: the model's positions are stretched over the larger
+canvas, its weights start as they are. The size is saved with the weights, and generate.py draws at it
+(docs/fine-tuning.md, "Other sizes").
+
 Memory. --batch is the batch one optimizer step sees. --accum splits it into micro-batches (the same step, less
 memory); by default it is picked from the free GPU memory, and doubled if the first steps still run out.
 
@@ -97,7 +101,7 @@ DEFAULT_PROMPTS = ["red potion bottle", "iron sword", "wooden treasure chest", "
 # Plain flag defaults (preset "manual"). A preset replaces some of them; flags on the command line replace both.
 DEFAULTS = dict(
     model="d62-1224", config="", cache="", device="auto", precision="auto", compile=False, ckpt=False, accum=0,
-    cache_in_ram=False, cache_batch=256, no_cache_build=False, seed=0, holdout=0.02,
+    size=32, cache_in_ram=False, cache_batch=256, no_cache_build=False, seed=0, holdout=0.02,
     init="", init_drop_text=False, rewarm=0, start_step=0, rewarm_from=None, resume_state="",
     steps=12000, batch=256, muon_lr=0.015, adamw_lr=3e-4, warmup=1000, cooldown_from=0, cooldown_floor=DEFAULT_FLOOR,
     cooldown_shape="cosine", restart_cycles=3, restart_decay=0.5, wd_const=False, ema=0.999, ema2=0.0,
@@ -533,7 +537,7 @@ def sample(model, text, ids, steps=30, cfg=4.0, interval=(0.0, 0.75), seed=0, bf
     tok, mask, pool = text.get(ids)
     utok, umask, upool = text.get(torch.zeros_like(ids))
     g = torch.Generator(device=tok.device).manual_seed(seed)
-    x = torch.randn((len(ids), 4, 32, 32), generator=g, device=tok.device)
+    x = torch.randn((len(ids), 4, model.size, model.size), generator=g, device=tok.device)
     sched = torch.linspace(1, 0, steps + 1).tolist()
     sc = [None]
     selfc = model.self_cond
@@ -563,13 +567,13 @@ def sample(model, text, ids, steps=30, cfg=4.0, interval=(0.0, 0.75), seed=0, bf
 
 
 def grid(images, cols, scale=4, pad=2, bg=(200, 200, 200)):
-    """A sheet of uint8 RGBA [32, 32, 4] sprites on grey."""
+    """A sheet of uint8 RGBA [size, size, 4] sprites on grey."""
     from PIL import Image
-    rows = math.ceil(len(images) / cols)
-    canvas = Image.new("RGB", (cols * (32 * scale + pad) + pad, rows * (32 * scale + pad) + pad), bg)
+    rows, side = math.ceil(len(images) / cols), len(images[0]) * scale
+    canvas = Image.new("RGB", (cols * (side + pad) + pad, rows * (side + pad) + pad), bg)
     for i, im in enumerate(images):
-        tile = Image.fromarray(im, "RGBA").resize((32 * scale, 32 * scale), Image.NEAREST)
-        canvas.paste(tile, (pad + (i % cols) * (32 * scale + pad), pad + (i // cols) * (32 * scale + pad)), tile)
+        tile = Image.fromarray(im, "RGBA").resize((side, side), Image.NEAREST)
+        canvas.paste(tile, (pad + (i % cols) * (side + pad), pad + (i // cols) * (side + pad)), tile)
     return canvas
 
 
@@ -581,7 +585,7 @@ class GraphedEval:
     switches back to plain eager calls for the rest of the eval."""
 
     def __init__(self, module, bf16):
-        self.m, self.bf16, self.self_cond = module, bf16, module.self_cond
+        self.m, self.bf16, self.self_cond, self.size = module, bf16, module.self_cond, module.size
         self.graphs, self.pool, self.ok = {}, None, True
 
     def _eager(self, args, sc):
@@ -827,6 +831,8 @@ def save_ema(module, path, config, config_name, run, step, decay):
               "config": config_name, "sampling_steps": str(sampling.get("teacher_steps", 30)),
               "sampler": sampling.get("solver", "heun"), "step": str(step), "run": run, "size": config.get("size"),
               "note": f"EMA {decay} at step {step}"}
+    if module.size != 32:
+        native["image_size"] = str(module.size)   # generate.py draws at this size
     SM.save_safetensors(sd, path, SM.checkpoint_metadata(native, title=f"{run} step {step}"))
 
 
@@ -890,13 +896,13 @@ def pick_device(name):
     return torch.device("cpu")
 
 
-def pick_accum(batch, device, nparam=61.56e6, compiled=False, free_gb=None):
+def pick_accum(batch, device, nparam=61.56e6, compiled=False, free_gb=None, size=32):
     """The smallest power-of-two split of `batch` whose micro-batch should fit the free GPU memory."""
     if device.type != "cuda" and free_gb is None:
         return 1
     free = torch.cuda.mem_get_info(device)[0] / 2**30 if free_gb is None else free_gb
     accum = 1
-    per = (GB_PER_SPRITE_COMPILED if compiled else GB_PER_SPRITE) * max(0.25, nparam / 61.56e6)
+    per = (GB_PER_SPRITE_COMPILED if compiled else GB_PER_SPRITE) * max(0.25, nparam / 61.56e6) * (size / 32) ** 2
     while batch % (accum * 2) == 0 and GB_FIXED + per * (batch // accum) > 0.9 * free:
         accum *= 2
     return accum
@@ -920,6 +926,7 @@ def parser():
     p.add_argument("--overwrite", action="store_true", help="start again in an --out folder that already holds a run")
     p.add_argument("--model", help="model config name in configs/ (default d62-1224, 1.0; finetune starts from its weights)")
     p.add_argument("--config", help="a model config file instead of --model")
+    p.add_argument("--size", type=int, help="sprite size in pixels, a multiple of 4: stretches the model's 32x32 positions over a larger canvas [32]")
     p.add_argument("--cache", help="text cache folder (default: <data>/text_cache); built or topped up automatically")
     p.add_argument("--no-cache-build", action="store_true", help="never load the text encoder: a caption missing from the cache is an error")
     p.add_argument("--cache-batch", type=int, help="strings per text-encoder batch while building the cache (256)")
@@ -1070,7 +1077,11 @@ def train(a, given=None):
         raise SystemExit(f"{out} already holds a run: continue it with --resume {out}, or pass --overwrite to start again")
 
     # 1. data: read, validate, split
-    records, pack, info = D.load_data(a.data, device, a.seed, a.holdout)
+    if a.size < 32 or a.size % 4:
+        raise SystemExit(f"--size {a.size}: give a multiple of 4, 32 or more")
+    if a.size != 32 and (a.probes or a.term_probe):
+        raise SystemExit("--probes and --term-probe read 32x32 sprites; leave them out with --size")
+    records, pack, info = D.load_data(a.data, device, a.seed, a.holdout, a.size)
     train_recs = [r for r in records if r["split"] == "train"]
     if a.design_frac < 1:
         train_recs = design_subset(train_recs, a.design_frac)
@@ -1101,6 +1112,8 @@ def train(a, given=None):
             sd = {k: v for k, v in sd.items() if not k.startswith(("text_proj", "pool_mlp"))}
         missing, unexpected = model.load_state_dict(sd, strict=False)
         print("init from", Path(a.init).name, "missing", missing, "unexpected", unexpected, flush=True)
+    if a.size != 32:
+        model.resize(a.size)
     nparam = sum(p.numel() for p in model.parameters())
     report = param_report(model)
     model.checkpoint = a.ckpt
@@ -1113,7 +1126,7 @@ def train(a, given=None):
         a.start_step = load_state(a.resume_state, model, ema, ema2, opt_m, opt_a) + 1
         print(f"resume: {Path(a.resume_state).name}, continuing at step {a.start_step}", flush=True)
     if not a.accum:
-        a.accum = pick_accum(a.batch, device, nparam, a.compile)
+        a.accum = pick_accum(a.batch, device, nparam, a.compile, size=a.size)
     fwd = torch.compile(model) if a.compile else model
 
     # 4. the plan: every resolved value, printed and saved

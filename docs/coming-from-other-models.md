@@ -55,7 +55,8 @@ six legs, front view", not `crab, red, claws, 1other, solo`.
 - [ ] **Other sizes.** The model always draws 32×32. Two heads on top of the frozen 32 px model add other
       sizes: the [16 px head](https://huggingface.co/ThalisAI/solstice-62m-head16) draws native 16×16
       sprites straight from text (in two versions, [downscale and Atlas](usage.md#16-px-sprites)), and the experimental [64 px head](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental)
-      redraws the 32 px sprite at 64×64.
+      redraws the 32 px sprite at 64×64. An experimental [64 px model](https://huggingface.co/ThalisAI/solstice-62m-64px-experimental) draws 64×64
+      sprites [straight from text](usage.md#64-px-sprites).
 - [ ] **Explicit sexual content.** The nudity in the data is artistic, with no sex acts or explicit sexual scenes.
 
 ## What works the same

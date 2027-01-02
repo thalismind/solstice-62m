@@ -38,7 +38,7 @@ LORA_FORMAT = "<module>.A [rank, in], <module>.B [out, rank]; W += strength * al
 IMPLEMENTATION = "https://huggingface.co/ThalisAI/solstice-62m-pixel-art"
 LICENSE = "apache-2.0"
 CKPT_NATIVE = ("architecture", "checkpoint", "model_kind", "weights", "guidance_distilled", "pred", "self_cond", "config",
-               "sampling_steps", "sampler", "step", "run", "size", "averaged_steps", "note", "picked", "distill")
+               "sampling_steps", "sampler", "step", "run", "size", "image_size", "averaged_steps", "note", "picked", "distill")
 LORA_NATIVE = ("format", "rank", "alpha", "layers", "blocks", "trigger", "base", "train_steps", "train_sprites",
                "prior_preservation", "prior_frac", "val_loss", "version", "caption")
 SS_KEYS = ("ss_network_module", "ss_network_dim", "ss_network_alpha", "ss_network_args", "ss_base_model_version",
@@ -247,10 +247,11 @@ def checkpoint_metadata(native, title=None, release=None, **extra):
     release = release_of(str(meta.get("checkpoint", ""))) or (release if release_of(str(release)) else None)
     steps, sampler = meta.get("sampling_steps"), meta.get("sampler", "euler")
     guided = meta.get("guidance_distilled") == "true"
+    side = meta.get("image_size", 32)   # only files of another sprite size carry it (train_model.py --size)
     meta.update({
         "ss_steps": meta.get("step"),
         "modelspec.sai_model_spec": "1.0.0", "modelspec.architecture": architecture(release_of(str(release))),
-        "modelspec.implementation": IMPLEMENTATION, "modelspec.license": LICENSE, "modelspec.resolution": "32x32",
+        "modelspec.implementation": IMPLEMENTATION, "modelspec.license": LICENSE, "modelspec.resolution": f"{side}x{side}",
         "modelspec.prediction_type": meta.get("pred", "x0"),
         "modelspec.usage_hint": f"{sampler}, {steps} steps" + ("" if guided else ", guidance 4.0") if steps else None,
         "modelspec.title": title or checkpoint_title(meta, release),

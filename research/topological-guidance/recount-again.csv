@@ -1,0 +1,170 @@
+model,method,subject,prompt,group,sprite,first,second
+regular,guided,scissors,"golden sewing scissors, pointing down",2,1,m,m
+regular,guided,chain,"steel chain with three links, vertical",0,0,5,5
+regular,guided,chain,"steel chain with three links, vertical",0,1,?,8
+regular,guided,coins,"two gold coins, side by side, separate",4,0,2t,2t
+regular,guided,coins,four gold coins in two rows,7,0,4,4
+regular,guided,coins,"five bronze coins, separate",0,1,4t,4t
+regular,guided,coins,"five bronze coins, separate",3,0,4t,4t
+regular,guided,coins,"five bronze coins, separate",4,0,4t,4t
+regular,guided,coins,"five bronze coins, separate",7,0,8t,8t
+regular,guided,colour,"playing card, five of hearts",5,0,1/5,1/5
+regular,guided,colour,"red mushroom with three white spots, front view",0,0,3,3
+regular,guided,colour,"red mushroom with three white spots, front view",1,1,3,3
+regular,guided,colour,"red mushroom with three white spots, front view",7,1,3,4
+regular,guided,colour,"blue shield with three yellow stars, front view",4,0,4,4
+regular,guided,colour,"blue shield with three yellow stars, front view",6,1,4,4
+regular,guided,colour,"green dragon egg with five yellow spots, front view",0,1,8,8
+regular,none,scissors,"golden sewing scissors, pointing down",0,0,o,o
+regular,none,scissors,"golden sewing scissors, pointing down",5,1,m,m
+regular,none,scissors,"golden sewing scissors, pointing down",7,0,o,o
+regular,none,chain,"steel chain with three links, vertical",4,1,?j,6j
+regular,none,chain,"bronze chain with four oval links, horizontal",0,1,2,2
+regular,none,chain,"bronze chain with four oval links, horizontal",5,0,2,3
+regular,none,chain,"bronze chain with four oval links, horizontal",5,1,3,3
+regular,none,coins,"two gold coins, side by side, separate",6,0,2t,2t
+regular,none,coins,"two gold coins, side by side, separate",7,0,2t,2t
+regular,none,coins,"three silver coins in a row, separate",0,1,3t,3t
+regular,none,coins,"three silver coins in a row, separate",5,0,3t,3t
+regular,none,coins,four gold coins in two rows,2,1,4t,4t
+regular,none,coins,four gold coins in two rows,3,0,4t,4t
+regular,none,coins,"five bronze coins, separate",0,0,5t,5t
+regular,none,colour,"white die showing four black pips, front view",1,1,4,4
+regular,none,colour,"white die showing four black pips, front view",6,0,4,4
+regular,none,colour,"white die showing four black pips, front view",7,1,5,5
+regular,none,colour,"red mushroom with three white spots, front view",5,1,5,5
+regular,none,colour,"red mushroom with three white spots, front view",7,1,5,5
+turbo,guided,ring,"gold ring with a red ruby, front view",1,1,o,o
+turbo,guided,mug,"white teacup with a handle, side view",1,0,o,o
+turbo,guided,scissors,"scissors with blue handles, pointing up",1,0,o,o
+turbo,guided,scissors,"scissors with black handles, closed, pointing up",0,0,o,o
+turbo,guided,scissors,"scissors with black handles, closed, pointing up",5,1,o,o
+turbo,guided,scissors,"garden scissors with green handles, pointing down",0,1,o,o
+turbo,guided,scissors,"garden scissors with green handles, pointing down",3,1,o,o
+turbo,guided,chain,"silver chain with two links, horizontal",0,1,3,5
+turbo,guided,chain,"silver chain with two links, horizontal",3,1,?,?
+turbo,guided,chain,"silver chain with two links, horizontal",4,0,?,2j
+turbo,guided,chain,"silver chain with two links, horizontal",6,1,3,3
+turbo,guided,chain,"silver chain with two links, horizontal",12,1,2,2
+turbo,guided,chain,"silver chain with two links, horizontal",14,1,?,6
+turbo,guided,chain,"steel chain with three links, vertical",5,1,?,11
+turbo,guided,chain,"rusty chain with three big links, side by side",0,1,3,3
+turbo,guided,chain,"rusty chain with three big links, side by side",15,0,3,3
+turbo,guided,chain,"bronze chain with four oval links, horizontal",8,1,2,2
+turbo,guided,chain,"bronze chain with four oval links, horizontal",10,0,2,2
+turbo,guided,chain,"bronze chain with four oval links, horizontal",12,0,3,3
+turbo,guided,chain,"bronze chain with four oval links, horizontal",12,1,3,3
+turbo,guided,coins,"two gold coins, side by side, separate",2,0,2,2
+turbo,guided,coins,"two gold coins, side by side, separate",7,1,2,2
+turbo,guided,coins,"three silver coins in a row, separate",8,1,4t,4t
+turbo,guided,coins,"three silver coins in a row, separate",10,1,3t,3t
+turbo,guided,coins,four gold coins in two rows,3,0,4,4
+turbo,guided,coins,four gold coins in two rows,3,1,4,4
+turbo,guided,coins,four gold coins in two rows,5,1,4,4
+turbo,guided,coins,four gold coins in two rows,14,1,4,4
+turbo,guided,coins,"five bronze coins, separate",6,1,5t,5t
+turbo,guided,coins,"five bronze coins, separate",10,1,5tj,5tj
+turbo,guided,coins,"five bronze coins, separate",14,0,7t,7t
+turbo,guided,colour,"playing card, five of hearts",7,0,1/5,2/5
+turbo,guided,colour,"playing card, five of hearts",10,0,2/5,0/5
+turbo,guided,colour,"playing card, five of hearts",11,1,0/5,0/5
+turbo,guided,colour,"playing card, five of hearts",12,0,1/5,1/5
+turbo,guided,colour,"white die showing four black pips, front view",3,1,4,4
+turbo,guided,colour,"white die showing four black pips, front view",4,0,5,5
+turbo,guided,colour,"red mushroom with three white spots, front view",0,1,3,3
+turbo,guided,colour,"red mushroom with three white spots, front view",2,0,3,3
+turbo,guided,colour,"red mushroom with three white spots, front view",2,1,3,3
+turbo,guided,colour,"red mushroom with three white spots, front view",9,0,3,3
+turbo,guided,colour,"red mushroom with three white spots, front view",9,1,3,3
+turbo,guided,colour,"red mushroom with three white spots, front view",12,1,3,3
+turbo,guided,colour,"blue shield with three yellow stars, front view",1,0,4,4
+turbo,guided,colour,"blue shield with three yellow stars, front view",3,1,4,4
+turbo,guided,colour,"green dragon egg with five yellow spots, front view",0,1,6,6
+turbo,guided,colour,"green dragon egg with five yellow spots, front view",2,0,5,5
+turbo,guided,colour,"green dragon egg with five yellow spots, front view",12,0,5,5
+turbo,none,ring,"gold ring with a red ruby, front view",0,1,o,o
+turbo,none,ring,"wooden ring, front view",1,1,o,o
+turbo,none,ring,"wooden ring, front view",3,2,o,o
+turbo,none,ring,"black iron ring with a green gem, front view",0,1,o,o
+turbo,none,ring,"black iron ring with a green gem, front view",1,2,o,o
+turbo,none,mug,"red coffee mug, side view",1,1,o,o
+turbo,none,mug,"white teacup with a handle, side view",0,0,o,o
+turbo,none,mug,"white teacup with a handle, side view",1,2,o,b
+turbo,none,mug,"white teacup with a handle, side view",2,1,o,o
+turbo,none,mug,"white teacup with a handle, side view",3,0,o,o
+turbo,none,scissors,"scissors with blue handles, pointing up",2,0,o,o
+turbo,none,scissors,"scissors with blue handles, pointing up",7,1,o,o
+turbo,none,scissors,"scissors with blue handles, pointing up",7,2,o,o
+turbo,none,scissors,"golden sewing scissors, pointing down",1,0,o,b
+turbo,none,scissors,"golden sewing scissors, pointing down",6,0,b,m
+turbo,none,scissors,"golden sewing scissors, pointing down",6,2,o,o
+turbo,none,scissors,"scissors with black handles, closed, pointing up",3,0,o,o
+turbo,none,scissors,"garden scissors with green handles, pointing down",5,0,m,m
+turbo,none,scissors,"garden scissors with green handles, pointing down",5,2,o,o
+turbo,none,scissors,"garden scissors with green handles, pointing down",7,1,o,o
+turbo,none,chain,"silver chain with two links, horizontal",0,1,2,2
+turbo,none,chain,"silver chain with two links, horizontal",1,0,3,5
+turbo,none,chain,"silver chain with two links, horizontal",2,0,1j,1j
+turbo,none,chain,"silver chain with two links, horizontal",2,1,3j,3j
+turbo,none,chain,"silver chain with two links, horizontal",3,1,3,6
+turbo,none,chain,"silver chain with two links, horizontal",3,2,3,3
+turbo,none,chain,"silver chain with two links, horizontal",5,0,3,3
+turbo,none,chain,"silver chain with two links, horizontal",5,1,3,3
+turbo,none,chain,"silver chain with two links, horizontal",6,1,?,?
+turbo,none,chain,"silver chain with two links, horizontal",8,1,?,?
+turbo,none,chain,"silver chain with two links, horizontal",11,0,2,2
+turbo,none,chain,"rusty chain with three big links, side by side",2,0,2,5
+turbo,none,chain,"rusty chain with three big links, side by side",6,1,?,?
+turbo,none,chain,"rusty chain with three big links, side by side",9,2,?,?
+turbo,none,chain,"rusty chain with three big links, side by side",14,2,3,?
+turbo,none,chain,"rusty chain with three big links, side by side",15,1,3,3
+turbo,none,chain,"bronze chain with four oval links, horizontal",2,2,?,?
+turbo,none,chain,"bronze chain with four oval links, horizontal",3,2,4j,6
+turbo,none,chain,"bronze chain with four oval links, horizontal",13,2,4,4
+turbo,none,coins,"two gold coins, side by side, separate",0,0,2t,2t
+turbo,none,coins,"two gold coins, side by side, separate",11,2,3t,3t
+turbo,none,coins,"three silver coins in a row, separate",1,1,3t,3t
+turbo,none,coins,"three silver coins in a row, separate",4,0,4t,4t
+turbo,none,coins,"three silver coins in a row, separate",4,1,5t,5t
+turbo,none,coins,"three silver coins in a row, separate",6,0,3t,3t
+turbo,none,coins,"three silver coins in a row, separate",8,0,3tj,3tj
+turbo,none,coins,"three silver coins in a row, separate",10,1,4t,4t
+turbo,none,coins,"three silver coins in a row, separate",12,2,3t,3t
+turbo,none,coins,"three silver coins in a row, separate",14,1,3t,3t
+turbo,none,coins,"three silver coins in a row, separate",15,1,3t,3t
+turbo,none,coins,four gold coins in two rows,1,2,6t,6t
+turbo,none,coins,four gold coins in two rows,3,1,4t,4t
+turbo,none,coins,four gold coins in two rows,7,1,4t,4t
+turbo,none,coins,four gold coins in two rows,8,0,4t,4t
+turbo,none,coins,four gold coins in two rows,8,2,4t,4tj
+turbo,none,coins,"five bronze coins, separate",0,0,5t,5t
+turbo,none,coins,"five bronze coins, separate",2,2,8t,2tj
+turbo,none,coins,"five bronze coins, separate",9,0,5t,5tj
+turbo,none,coins,"five bronze coins, separate",9,1,6t,6t
+turbo,none,coins,"five bronze coins, separate",11,0,5tj,5tj
+turbo,none,colour,"playing card, five of hearts",0,1,0/7,0/5
+turbo,none,colour,"playing card, five of hearts",1,2,0/5,0/5
+turbo,none,colour,"playing card, five of hearts",5,0,1/5,1/5
+turbo,none,colour,"playing card, five of hearts",5,1,0/6,0/6
+turbo,none,colour,"playing card, five of hearts",6,2,1/5,4/5
+turbo,none,colour,"playing card, five of hearts",7,0,1/5,2/5
+turbo,none,colour,"white die showing four black pips, front view",1,2,5,5
+turbo,none,colour,"white die showing four black pips, front view",2,0,4,4
+turbo,none,colour,"white die showing four black pips, front view",6,1,4,4
+turbo,none,colour,"white die showing four black pips, front view",7,2,5,5
+turbo,none,colour,"white die showing four black pips, front view",9,1,4,4
+turbo,none,colour,"white die showing four black pips, front view",11,2,5,5
+turbo,none,colour,"blue shield with three yellow stars, front view",0,1,4,4
+turbo,none,colour,"blue shield with three yellow stars, front view",1,1,4,4
+turbo,none,colour,"blue shield with three yellow stars, front view",4,0,5,5
+turbo,none,colour,"blue shield with three yellow stars, front view",5,2,4,4
+turbo,none,colour,"blue shield with three yellow stars, front view",6,1,4,4
+turbo,none,colour,"blue shield with three yellow stars, front view",6,2,4,4
+turbo,none,colour,"blue shield with three yellow stars, front view",12,0,4,4
+turbo,none,colour,"green dragon egg with five yellow spots, front view",2,1,5,5
+turbo,none,colour,"green dragon egg with five yellow spots, front view",3,0,5,5
+turbo,none,colour,"green dragon egg with five yellow spots, front view",4,1,9,9
+turbo,none,colour,"green dragon egg with five yellow spots, front view",4,2,4,4
+turbo,none,colour,"green dragon egg with five yellow spots, front view",9,0,5,5
+turbo,none,colour,"green dragon egg with five yellow spots, front view",10,0,4,4
+turbo,none,colour,"green dragon egg with five yellow spots, front view",13,2,4,4

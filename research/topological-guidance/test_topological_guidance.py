@@ -94,7 +94,7 @@ def test_loss_is_the_papers():
     m = torch.tensor(ring(0.4), dtype=torch.float32)[None]
     assert T.Topology(1, 1).loss(m)[0].item() == pytest.approx(1 - 0.6 ** 2, abs=1e-5)
     assert T.Topology(1, 0).loss(m)[0].item() == pytest.approx(0.6 ** 2, abs=1e-5)
-    assert T.Topology(1, 1).loss(torch.tensor(ring(), dtype=torch.float32)[None])[1] == []     # right: left alone
+    assert T.Topology(1, 1).loss(torch.tensor(ring(), dtype=torch.float32)[None])[1] == []     # matches: left alone
 
 
 def test_the_guide_closes_and_cuts():
@@ -144,8 +144,22 @@ def test_command(tmp_path, monkeypatch):
 
 def test_readme_numbers_come_from_the_results():
     R = load("table")
-    page, data = (HERE / "README.md").read_text(encoding="utf-8"), R.read()
-    for row in [*R.equal_cost(data), *R.by_prompt(data), *R.sprite_by_sprite(data, "regular", "guided"), R.by_eye()]:
+    page, data, computed = (HERE / "README.md").read_text(encoding="utf-8"), R.recount(), R.shapes()
+    for row in [*R.equal_cost(data), *R.by_prompt(data, computed), *R.coins_apart(R.recount(R.apart)), *R.disagree(data, computed),
+                *R.sprite_by_sprite(data, "regular", "guided"), *R.agreement(), R.unsure(), R.marks()]:
         assert row in page, row
-    for method in ("guided", "short", "direct"):
-        assert list(R.sprite_by_sprite(data, "turbo", method))[-1].split("|", 2)[2] in page
+    for model, method in computed:
+        if method != "none":
+            assert list(R.sprite_by_sprite(computed, model, method, R.LAST))[-1].split("|", 2)[2] in page
+
+
+def test_recount_is_whole():
+    """Every prompt with a number has 16 groups of three and two sprites, and "can't tell" is never right."""
+    R = load("table")
+    data = R.recount()
+    for (subject, prompt), a in data["turbo", "none"].items():
+        groups = 16 if subject in R.NUMBERS else 8 if subject == "scissors" else 4
+        assert a.shape == (groups, 3) and data["turbo", "guided"][subject, prompt].shape == (groups, 2)
+    assert len(data["turbo", "none"]) == 23 and len(data["regular", "none"]) == 12
+    assert R.number("?j") is None and not R.right("five bronze coins, separate", "?")
+    assert R.right("two gold coins, side by side, separate", "2t") and not R.apart("two gold coins, side by side, separate", "2t")

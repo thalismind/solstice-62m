@@ -151,7 +151,7 @@ class Topology:
         m = F.pad(m[:, None], (len(k) // 2,) * 4, mode="replicate")
         return F.conv2d(F.conv2d(m, k.view(1, 1, 1, -1)), k.view(1, 1, -1, 1))[:, 0]
 
-    def right(self, bars, a):
+    def matches(self, bars, a):
         """Does each count hold at every threshold from 0.5 - margin to 0.5 + margin?"""
         for want, kind in zip(self.want, bars):
             if want is None:
@@ -163,10 +163,10 @@ class Topology:
         return True
 
     def pairs(self, m):
-        """The critical pixels of a batch: [(sprite, upper pixel, lower pixel, wanted)], sprites with the right count left out."""
+        """The critical pixels of a batch: [(sprite, upper pixel, lower pixel, wanted)], sprites that match the target left out."""
         out, pictures = [], self.smooth(m).detach().cpu().double().numpy()
         for i, (a, bars) in enumerate(zip(pictures, self.map(barcode, pictures))):
-            if not self.right(bars, a.ravel()):
+            if not self.matches(bars, a.ravel()):
                 for want, kind in zip(self.want, bars):
                     if want is not None:
                         out += [(i, u, d, j < want) for j, (length, u, d) in enumerate(kind) if length > 1e-6]

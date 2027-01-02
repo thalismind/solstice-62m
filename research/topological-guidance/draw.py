@@ -4,8 +4,9 @@
     python research/topological-guidance/draw.py "playing card, five of hearts" --parts 5 --colour b9281e --ground f0eae2 --out hearts.png
     python research/topological-guidance/draw.py --prompts research/topological-guidance/prompts.csv --seeds 8 --out test.png
 
-You get a sheet with a row for each method and a column for each seed, the count under every sprite, and the number of
-sprites with the right count.
+You get a sheet with a row for each method and a column for each seed, the computed parts and holes under every sprite, and
+the number of sprites where they match the target. That is a count of separate shapes, not of objects: two coins that touch
+are one part. Look at the sheet to count objects.
 """
 import argparse
 import csv
@@ -38,17 +39,17 @@ def read(path):
 
 
 def tally(x, item):
-    """[(parts, holes)] of sprites x, and how many are right. On transparency, a part under 12 pixels or a hole of one
-    pixel makes the count wrong (shown with a +); on a colour, regions under 3 pixels and holes of one are left out."""
+    """[(parts, holes)] of sprites x, and how many match the target. On transparency, a part under 12 pixels or a hole of one
+    pixel means no match (shown with a +); on a colour, regions under 3 pixels and holes of one are left out."""
     masks = (Topology(colour=item["colour"], ground=item["ground"]).mask(x) > 0.5).cpu().numpy()
-    found, right = [], 0
+    found, matches = [], 0
     for m in masks:
         small = (3, 2) if item["colour"] else (12, 2)
         c = count(m, *small)
         stray = not item["colour"] and c != count(m)
-        right += not stray and all(w is None or w == n for w, n in zip((item["parts"], item["holes"]), c))
+        matches += not stray and all(w is None or w == n for w, n in zip((item["parts"], item["holes"]), c))
         found.append(f"{c[0]}, {c[1]}" + "+" * stray)
-    return found, right
+    return found, matches
 
 
 def draw(backend, encoder, item, seeds, methods, strength=0.6, t_end=0.6, batch=16):
@@ -117,9 +118,9 @@ def main(argv=None):
     for item in items:
         rows = {}
         for name, x in draw(backend, encoder, item, seeds, a.methods, a.strength, a.t_end).items():
-            found, right = tally(x, item)
+            found, matches = tally(x, item)
             rows[name] = (x, found)
-            print(f"{item['prompt'][:52]:54s}{METHODS[name]:15s}{right:3d} of {len(seeds)} right")
+            print(f"{item['prompt'][:52]:54s}{METHODS[name]:15s}{matches:3d} of {len(seeds)} match the target")
         blocks.append((item["prompt"], rows))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     sheet(blocks, a.seeds).save(a.out)

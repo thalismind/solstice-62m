@@ -15,9 +15,10 @@ import evaluate_union as U  # noqa: E402
 
 def test_the_rule():
     up, none, down = (.1, .05, .2), (0, -.1, .1), (-.1, -.2, -.05)
-    assert U.verdict([up, up], "success") == "clearly better" and U.verdict([down, down], "success") == "clearly worse"
-    assert U.verdict([down, none], "success") == U.verdict([up, down], "success") == "no clear difference"
-    assert U.verdict([up, up], "join") == "clearly worse" and U.verdict([down], "apart") == "clearly better"
+    assert U.verdict([up, up]) == "clearly better" and U.verdict([down, down]) == "clearly worse"
+    assert U.verdict([down, none]) == U.verdict([up, down]) == "no clear difference"
+    assert U.verdict([up, up], True) == "clearly worse" and U.verdict([down], True) == "clearly better"
+    assert [U.less_is_better(*q) for q in (("inpaint", "join"), ("pose", "apart"), ("line-art", "map1"), ("line-art", "map2"), ("edge", "map"))] == [True, True, False, True, False]
 
 
 def made_up(tmp_path, tuning, shift):
@@ -42,3 +43,13 @@ def test_strengths_and_verdicts(tmp_path, capsys):
     assert "Clearly worse in: none | clearly better in: line-art" in said and said.count(": yes") == 2
     U.table(made_up(tmp_path, False, {(t, f"union-{n}@1"): -.1 for t in ("edge", "line-art") for n in (1, 2)}))
     assert "Clearly worse in: edge, line-art" in (said := capsys.readouterr().out) and said.count(": no\n") == 2
+
+
+def test_strengths_of_the_published_nets():
+    who = np.repeat(np.arange(4), 2)
+    z = {f"line-art|nets@{a:g},{b:g}|success": np.full(8, .5) for a in U.STRENGTHS for b in U.STRENGTHS}
+    assert U.best(z, "line-art", who) == (.6, 1.2)   # a tie: their own
+    z["line-art|nets@1,0.8|success"] += .1
+    assert U.best(z, "line-art", who) == (1.0, .8)
+    a = argparse.Namespace(grid=False, curve=False)
+    assert U.baselines("line-art", a, {"line-art": [1, .8]}) == {"nets": [.6, 1.2], "tuned": [1, .8]}

@@ -22,8 +22,13 @@ The published nets have their recommended strengths. The union net has one stren
 success on the tuning subjects. The rule, written down before the training: the union net is clearly worse in a task if the 95%
 interval of its difference to the other nets, over the subjects, is on the bad side of zero, for one of the task's scores, in
 every training. Clearly better: the same on the good side.
+
+Added after the first results: draw --tuning --grid draws the published nets at four strengths each (two maps: all 16 pairs of
+them), and `score` writes the best ones; draw --nets-strengths FILE adds them to the test as "tuned". --curve draws
+all methods at all four strengths.
 """
 import argparse
+import itertools
 import json
 from pathlib import Path
 
@@ -99,7 +104,8 @@ def cases(d, task, tuning, seeds, files):
 
 @torch.inference_mode()
 def draw(a):
-    chosen = None if a.tuning else json.loads(a.strengths.read_text())
+    chosen = None if a.tuning or a.curve else json.loads(a.strengths.read_text())
+    tuned = json.loads(a.nets_strengths.read_text()) if a.nets_strengths else {}
     d = I.Drawer(argparse.Namespace(**vars(a) | dict(control=[], strengths=[1.0])))
     nets = {k: C.load(d.backend.model, a.nets / f"{k}.safetensors") for k in {k for t in a.tasks for k in kinds_of(t)}}
     unions = [C.load(d.backend.model, f) for f in a.union]
@@ -121,13 +127,14 @@ def draw(a):
                     x = torch.where(area, I.D.tidy(x), E.to_sprites(given["source"], x.device))
                 return E.to_bytes(x)
             found = {f"given/{k}": v for k, v in given.items()}
-            for k in kinds:
-                nets[k].map, nets[k].strength = maps[k], W.STRENGTH[k]
-            found["nets"] = one()
-            for k in kinds:
-                nets[k].map = None
+            for name, strengths in baselines(task, a, tuned).items():
+                for k, strength in zip(kinds, strengths):
+                    nets[k].map, nets[k].strength = maps[k], strength
+                found[name] = one()
+                for k in kinds:
+                    nets[k].map = None
             for n, union in enumerate(unions, 1):
-                for strength in STRENGTHS if a.tuning else [chosen[task]]:
+                for strength in STRENGTHS if a.tuning or a.curve else [chosen[task]]:
                     union.map, union.strength = maps, strength
                     found[f"union-{n}@{strength:g}"] = one()
                 union.map = None
@@ -137,6 +144,16 @@ def draw(a):
         np.savez_compressed(f"{a.out}-{task}.npz", **{k: np.concatenate(v) for k, v in done.items()})
         about = [{k: v for k, v in r.items() if k != "rgba"} for r in rows]
         Path(f"{a.out}-{task}.json").write_text(json.dumps(dict(task=task, tuning=a.tuning, rows=about, limits=limits(task, a))))
+
+
+def baselines(task, a, tuned):
+    """{method: strengths of the published nets}"""
+    out = {"nets": [W.STRENGTH[k] for k in kinds_of(task)]}
+    if a.grid or a.curve:
+        out |= {"nets@" + ",".join(f"{s:g}" for s in each): each for each in itertools.product(STRENGTHS, repeat=len(kinds_of(task)))}
+    if task in tuned:
+        out["tuned"] = tuned[task]
+    return out
 
 
 def limits(task, a):
@@ -213,16 +230,25 @@ def score(a):
     table(a)
 
 
-def verdict(gains, what):
-    """gains: (mean, low, high) of union minus nets for one score, one for each training."""
+def less_is_better(task, what):
+    return what in LOWER or (what in ("map1", "map2") and kinds_of(task)[int(what[3]) - 1] in W.LOWER)
+
+
+def verdict(gains, lower=False):
+    """gains: (mean, low, high) of union minus nets for one score, one for each training. lower: less is better."""
     good, bad = (all(g[1] > 0 for g in gains), all(g[2] < 0 for g in gains))
-    if what in LOWER:
+    if lower:
         good, bad = bad, good
     return "clearly better" if good else "clearly worse" if bad else "no clear difference"
 
 
 def best(scores, task, who):
     """The strength with the highest success on the tuning subjects, for training 1; a tie goes to the one nearest 1."""
+    if f"{task}|union-1@1|success" not in scores:   # --grid: the published nets'; a tie goes to the nearest to their own
+        own = [W.STRENGTH[k] for k in kinds_of(task)]
+        every = list(itertools.product(STRENGTHS, repeat=len(own)))
+        mean = lambda v: round(float(I.interval(scores[f"{task}|nets@{','.join(f'{s:g}' for s in v)}|success"], who)[0]), 6)
+        return max(every, key=lambda v: (mean(v), -round(sum(abs(s - o) for s, o in zip(v, own)), 6)))
     return max(STRENGTHS, key=lambda s: (round(float(I.interval(scores[f"{task}|union-1@{s:g}|success"], who)[0]), 6), -abs(s - 1), s))
 
 
@@ -241,13 +267,21 @@ def table(a):
             chosen[task] = best(z, task, who)
             print("  chosen:", chosen[task])
             continue
+        if "tuned" in names:
+            for what in whats:
+                gains = [I.interval(z[f"{task}|{n}|{what}"] - z[f"{task}|tuned|{what}"], who) for n in names if n.startswith("union-")]
+                print(f"  union minus tuned, {what:16s}" + "  ".join("{:+.3f} ({:+.3f} to {:+.3f})".format(*g) for g in gains) + f"  {verdict(gains, less_is_better(task, what))}")
+        if "nets@1" in names:   # --curve: no verdict
+            continue
         for what in whats:
-            gains = [I.interval(z[f"{task}|{n}|{what}"] - z[f"{task}|nets|{what}"], who) for n in names if n != "nets"]
-            print(f"  union minus nets, {what:17s}" + "  ".join("{:+.3f} ({:+.3f} to {:+.3f})".format(*g) for g in gains) + f"  {verdict(gains, what)}" + ("" if what in SCORES[task] else " (not decisive)"))
+            gains = [I.interval(z[f"{task}|{n}|{what}"] - z[f"{task}|nets|{what}"], who) for n in names if n.startswith("union-")]
+            print(f"  union minus nets, {what:17s}" + "  ".join("{:+.3f} ({:+.3f} to {:+.3f})".format(*g) for g in gains) + f"  {verdict(gains, less_is_better(task, what))}" + ("" if what in SCORES[task] else " (not decisive)"))
             if what in SCORES[task]:
-                words[task, what] = verdict(gains, what)
+                words[task, what] = verdict(gains, less_is_better(task, what))
     if tuning:
         Path(f"{a.out}-strengths.json").write_text(json.dumps(chosen, indent=1))
+        return
+    if not words:
         return
     worse = sorted({t for (t, _), w in words.items() if w == "clearly worse"})
     print("\nClearly worse in:", ", ".join(worse) or "none", "| clearly better in:", ", ".join(sorted({t for (t, _), w in words.items() if w == "clearly better"})) or "none")
@@ -285,13 +319,16 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True)
     d = sub.add_parser("draw")
-    d.add_argument("--union", nargs="+", required=True, help="the union net, one file for each training")
+    d.add_argument("--union", nargs="*", default=[], help="the union net, one file for each training")
     d.add_argument("--nets", type=Path, required=True)
     d.add_argument("--cases", required=True)
     d.add_argument("--case-limits", type=Path, required=True, help="what evaluate_multi.py score wrote for its tuning drawings")
     d.add_argument("--rough-limits", type=Path, required=True)
     d.add_argument("--tuning", action="store_true")
     d.add_argument("--strengths", type=Path, help="what `score` wrote for the --tuning drawings")
+    d.add_argument("--grid", action="store_true", help="--tuning: the published nets at other strengths too")
+    d.add_argument("--curve", action="store_true", help="the test at every strength")
+    d.add_argument("--nets-strengths", type=Path, help="what `score` wrote for the --grid drawings")
     d.add_argument("--seeds", type=int, default=4, help="drawings for each request; pose and two maps have those of --cases")
     d.add_argument("--every", type=int, default=1, help="only every N-th drawing, for a quick look")
     d.add_argument("--checkpoint", default=G.solstice_hub.DEFAULT_CHECKPOINT)
@@ -305,7 +342,7 @@ def main(argv=None):
     for q in sub.choices.values():
         q.add_argument("--tasks", nargs="+", choices=(*SINGLE, *PAIRS), default=[*SINGLE, *PAIRS])
     a = p.parse_args(argv)
-    if a.command == "draw" and not a.tuning and not a.strengths:
+    if a.command == "draw" and not a.tuning and not a.curve and not a.strengths:
         p.error("--strengths: give the file that `score` wrote for the --tuning drawings")
     {"draw": draw, "score": score, "table": table, "sheets": sheets}[a.command](a)
 

@@ -163,6 +163,7 @@ python -m pytest
 - [Prompt Library](https://thalismind.github.io/solstice-prompt-library/), [Embedding Atlas](https://thalismind.github.io/solstice-embedding-atlas/) and [LoRA Atlas](https://thalismind.github.io/solstice-lora-atlas/): explore what the model knows.
 - [Solstice Sieve](https://huggingface.co/ThalisAI/solstice-sieve): scores sprites, for redrawing bad ones with [`generate_sieved.py`](generate_sieved.py).
 - Output heads for other sizes: two [16 px heads](https://huggingface.co/ThalisAI/solstice-62m-head16), downscale and Atlas ([pick one by name](docs/usage.md#16-px-sprites)), and an experimental [64 px](https://huggingface.co/ThalisAI/solstice-62m-head64-experimental).
+- A whole model for 64×64 sprites straight from text, also experimental: [Solstice 62M 64 px](https://huggingface.co/ThalisAI/solstice-62m-64px-experimental) ([how to use it](docs/usage.md#64-px-sprites)).
 
 ## Citation
 

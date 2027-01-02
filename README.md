@@ -20,10 +20,18 @@ The weights and the model card are on [Hugging Face](https://huggingface.co/Thal
 
 ## News
 
-- **2026-12-31:** two more research projects: [Factorized Diffusion for recolouring and retexturing](research/factorized-diffusion), the method behind two ComfyUI nodes, and [stretched position encoding for higher-resolution sampling](research/stretched-position-encoding).
-- **2026-12-30:** two research projects, with code: [semantic residual transfer](research/semantic-residual-transfer) and [looped LoRAs](research/looped-loras).
+- **2027-01-01: [ControlNets](https://huggingface.co/ThalisAI/solstice-62m-controlnet).** Draw a new sprite after the edges, depth, parts, scribble or pose of another one, erase an area and [draw something new there](research/controlnet#inpaint), or give it a palette. Edges, depth and inpainting work best so far; pose isn't tested yet. They run in [`generate.py --control`](docs/usage.md#controlnet) and the [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet)\*, and you can [train your own](research/controlnet).
+- **2027-01-01: [48×48 and 64×64 sprites](research/stretched-position-encoding)** from the same 32 px model, with no extra training or download. In the ComfyUI nodes as [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites)\*.
+- **2026-12-31: edit a finished sprite** in the [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes) and keep the rest:
+  - [FlowEdit](research/flowedit) swaps or recolours something when you change a few words of the prompt.
+  - [Factorized Diffusion](research/factorized-diffusion) gives a sprite new colours with the same outline and shading. The same page covers new materials in the same shape.
+  - [RF-Inversion](research/rf-edit) adds or swaps a part.
+- **2026-12-31: more control while drawing,** also in the ComfyUI nodes: the [symmetry guide](research/symmetry-guide) for front views, [item sets](research/shared-attention) that look like they belong together, and [palette guidance](research/palette-guidance), which is in [`generate.py --palette`](docs/usage.md#palette-lock) too.
+- **2026-12-31: [find wrong captions](research/finding-wrong-captions-by-loss) in your training set.** The LoRA trainer's [`--score-images`](docs/fine-tuning.md#experimental-hard-example-mining) measures the loss of every image, and a caption that belongs to another picture nearly always stands out.
 - **2026-12-29:** a [diffusers](docs/usage.md#using-diffusers) pipeline, and LoRA training on [several text encoders at once](docs/fine-tuning.md#train-on-several-text-encoders).
 - **2026-12-26:** Solstice 62M 1.0, the Christmas edition (`d62-1224`): the same architecture, trained again from scratch on a larger and cleaner set of sprites.
+
+\* In the nodes' GitHub version, not in release 0.7.0. Every experiment, including those that didn't work, is in the [research index](research/README.md).
 
 ## Install
 

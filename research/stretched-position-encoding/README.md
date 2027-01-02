@@ -2,9 +2,9 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can the 32×32 model draw a 48×48 sprite without any training? **Short answer: yes, in one piece, if its position encoding is stretched over the larger canvas.** Splitting the canvas into patches (patched heads) was worse in every form we tried.
+Can the 32×32 model draw a 48×48 or 64×64 sprite without any training? **Short answer: yes, in one piece, if its position encoding is stretched over the larger canvas.** Splitting the canvas into patches (patched heads) was worse in every form we tried. At 64×64, start from the 32×32 sprite: drawing straight from noise adds parts more often.
 
-**The stretched methods are in the ComfyUI nodes** on GitHub, newer than release 0.7.0, as [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites). `generate.py` always draws 32×32. This page is the test behind that node, on 16 subjects.
+**The stretched methods are in the ComfyUI nodes** on GitHub, newer than release 0.7.0, as [Pixel Art 48 px Sampler](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites), which draws both sizes. `generate.py` always draws 32×32. This page is the test behind that node, on 16 subjects. Most of it is about 48×48; [64×64 has its own section](#6464-sprites).
 
 ![Six subjects drawn at 32x32 and five ways at 48x48](experiment-48px-methods.png)
 
@@ -91,12 +91,50 @@ There is little between them. Hard edges leave a slightly larger jump, but we sa
 
 So the edges aren't the problem. Each patch draws a whole subject, whatever the edges do.
 
+## 64×64 sprites
+
+![Sixteen subjects drawn at 32x32 and four ways at 64x64](experiment-64px-methods.png)
+
+*Regular, the second seed of each prompt: the sprites counted below. Hires fix, the partial pass and two steps start from the 32×32 draw on the left.*
+
+We drew the same 16 prompts and seeds at 64×64 with stretched positions: direct, hires fix and partial pass as above, and one new method. **Two steps** is hires fix to 48×48, then hires fix again to 64×64. Extended positions and patches weren't drawn at this size.
+
+**What changed for 64×64:**
+
+- **Enlarging:** 64 is exactly twice 32, so [Scale2x](https://www.scale2x.it/algorithm) does it in one go, after the same colour merge. From 48 to 64, we apply Scale2x twice and turn each 3×3 block into its most typical pixel.
+- **Noise in the partial pass:** each value is split over 2×2 pixels that add up to it. At 48×48 it is split over 3×3 and joined again in twos; here there is nothing to join.
+
+Everything else stayed: start level 0.6, guidance 4, the steps, and positions lined up on pixel centres.
+
+| Method | Repeated subject | Extra part | Stray pixels | Can't be read | Sprites with a fault (of 16) | In 2+ pieces (of 32) | Model runs at 32, 48, 64 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary 32×32 sprite | 0 | 0 | 0 | 0 | 0 | 0 | 103, 0, 0 |
+| Regular, direct | 0 | 2 | 1 | 1 | 3 | 2 | 0, 0, 103 |
+| **Regular, hires fix** | 0 | 0 | 1 | 0 | 1 | 0 | 103, 0, 70 |
+| **Regular, partial pass** | 0 | 0 | 1 | 0 | 1 | 0 | 33, 0, 70 |
+| Regular, two steps | 0 | 0 | 1 | 0 | 1 | 1 | 103, 70, 70 |
+| Regular, hires fix from 0.8 | 0 | 0 | 0 | 0 | 0 | 0 | 103, 0, 91 |
+| Turbo 20-step, direct | 0 | 2 | 1 | 0 | 3 | 1 | 0, 0, 20 |
+| Turbo 20-step, hires fix | 0 | 1 | 1 | 0 | 2 | 0 | 20, 0, 12 |
+| Turbo 20-step, partial pass | 0 | 1 | 1 | 0 | 2 | 0 | 8, 0, 12 |
+| Turbo 20-step, two steps | 0 | 1 | 1 | 0 | 2 | 0 | 20, 12, 12 |
+
+Counted as at 48×48: one viewer, an AI assistant, one sprite per subject, names hidden and order shuffled. A script also looked for loose pixels. A sprite can have two faults, and a piece here is at least 8 touching pixels. *Can't be read* is an object too broken to tell what it is.
+
+- **Hires fix and the partial pass work, best on Regular.** They keep the 32×32 sprite's pose and redraw its thick outlines with 1-pixel lines. Their one fault there is a loose pixel by the cat's whiskers, which is easy to erase. The partial pass does it with no more model runs than an ordinary sprite, though most of them are on the larger canvas.
+- **Direct** fills more of the canvas and has the most detail, but adds to it: the wizard has a second staff, the cat a second length of tail, and the knight's sword is in shreds. The knight's other seed, which we didn't count, came out with loose scraps all around it.
+- **Two steps** gained nothing we could see for its extra runs.
+- **Turbo** had an extra part on the sword with every method.
+- **Small marks can break up**, like the dark marks on the pickup's door.
+
+With 16 sprites per method, differences of one or two sprites say little. The [node's page](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#48-px-sprites) has a count over 36 prompts, these 16 among them. It points the same way: direct had the most faults, and Regular fewer than Turbo. In those sprites we also saw mistakes carry over: what was wrong at 32×32 stayed wrong at 64×64.
+
 ## Limits
 
 - 16 everyday subjects, two seeds each, and one viewer.
-- We settled on a start level of 0.6 with these same subjects, and didn't check it on others.
-- Not tested: LoRAs, ONNX, and sizes above 48×48.
-- Stretching at larger sizes may behave differently.
+- We settled on a start level of 0.6 with these same subjects at 48×48. At 64×64 we only compared it with 0.8, and only for hires fix on Regular.
+- Not tested: LoRAs, ONNX, and sizes above 64×64.
+- At 64×64 we didn't draw extended positions or patches, and didn't measure the time. A 64×64 canvas has 4 times the pixels of a 32×32 one.
 
 ## How to run
 
@@ -106,7 +144,7 @@ Run these from the top of the repository, after [installing](../../README.md#ins
 python research/stretched-position-encoding/draw.py "grey owl on a branch, front view" --out owl.png
 ```
 
-You get a sheet with a row for each method and a column for each seed. `--methods` picks the rows, for example `--methods sprite stretched`, and `--level` sets where `hires` and `partial` go to 48×48 (default 0.6).
+You get a sheet with a row for each method and a column for each seed. `--methods` picks the rows, for example `--methods sprite stretched`, `--size 64` draws 64×64 instead of 48×48, and `--level` sets where `hires` and `partial` go to the larger canvas (default 0.6).
 
 | `--methods` | Name on this page |
 |---|---|
@@ -115,18 +153,30 @@ You get a sheet with a row for each method and a column for each seed. `--method
 | `patches` | direct, patches |
 | `hires`, `hires-patches` | hires fix, stretched or in patches |
 | `partial` | partial pass, stretched |
+| `two-steps` | two steps, stretched (only with `--size 64`) |
 
 The default model is Turbo 20-step. The tables above used Regular: add `--checkpoint pytorch/d62-1224/teacher.safetensors`.
+
+To draw the 64×64 test again, one sheet per prompt with both seeds:
+
+```sh
+grep -v '^#' research/stretched-position-encoding/prompts.txt | while read -r seed second prompt; do
+  python research/stretched-position-encoding/draw.py "$prompt" --size 64 --seed "$seed" --seeds 2 \
+    --checkpoint pytorch/d62-1224/teacher.safetensors --out "out/$seed.png" < /dev/null
+done
+```
+
+Leave out `--checkpoint` for Turbo, and add `--methods hires --level 0.8` for the 0.8 row. The right-hand column of each sheet is the seed we counted. We drew in batches of 12. In smaller batches, as here, the same seed gives slightly different pixels, and now and then a visibly different sprite: we checked two of the prompts.
 
 **Not every row can be drawn this way:**
 
 - `draw.py` has no option for hires fix or the partial pass with extended positions, the partial pass in patches, or hard edges. The pieces are in `canvas.py`: `Whole(backend, "extended")` and `Patches(backend, fade=False)`.
-- 3×3 patches, patches that don't share their last estimate, and the scripts that measured pieces, changed pixels and colour jumps aren't in this code.
+- 3×3 patches, patches that don't share their last estimate, and the scripts that measured pieces, loose pixels, changed pixels and colour jumps aren't in this code.
 
 ## The code
 
 - [`canvas.py`](canvas.py): the model on a canvas of any size that divides by 4, the patches, and the sampler. `model.py` is unchanged.
-- [`enlarge.py`](enlarge.py): 32×32 to 48×48 with [Scale3x](https://www.scale2x.it/algorithm).
+- [`enlarge.py`](enlarge.py): 32×32 to 48×48 with Scale3x, and to 64×64 with Scale2x ([both](https://www.scale2x.it/algorithm)).
 - [`draw.py`](draw.py): the methods and the sheet.
 - [`prompts.txt`](prompts.txt): the 16 prompts and the seeds of the test.
 
@@ -134,7 +184,7 @@ Test: `python -m pytest research/stretched-position-encoding/test_stretched_posi
 
 ## Sources
 
-- **Used:** rotary positions, from Su and others, [RoFormer](https://arxiv.org/abs/2104.09864); self-conditioning, from Chen, Zhang and Hinton, [Analog Bits](https://arxiv.org/abs/2208.04202); [Scale3x](https://www.scale2x.it/algorithm), from the Scale2x project; hires fix, which comes from a user interface rather than a paper: the [AUTOMATIC1111 web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui/commit/6d7ca54a1a9f448419acb31a54c5e28f3e4bcc4c), and [ComfyUI's version](https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/).
+- **Used:** rotary positions, from Su and others, [RoFormer](https://arxiv.org/abs/2104.09864); self-conditioning, from Chen, Zhang and Hinton, [Analog Bits](https://arxiv.org/abs/2208.04202); [Scale2x and Scale3x](https://www.scale2x.it/algorithm), from the Scale2x project; hires fix, which comes from a user interface rather than a paper: the [AUTOMATIC1111 web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui/commit/6d7ca54a1a9f448419acb31a54c5e28f3e4bcc4c), and [ComfyUI's version](https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/).
 - **Adapted:** patches blended at every step, from Bar-Tal and others, [MultiDiffusion](https://arxiv.org/abs/2302.08113).
 - **Related.** These were published earlier by others, though our code didn't start from them:
   - Stretched positions: Chen and others, [Position Interpolation](https://arxiv.org/abs/2306.15595), and Issachar and others, [DyPE](https://arxiv.org/abs/2510.20766).
@@ -142,4 +192,4 @@ Test: `python -m pytest research/stretched-position-encoding/test_stretched_posi
   - Noise carried over to finer pixels: Chang and others, [How I Warped Your Noise](https://arxiv.org/abs/2504.03072), equation 2.
   - Restarting from a noised picture: Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073).
   - Patches that count less towards their edges: Barbero Jiménez, [Mixture of Diffusers](https://arxiv.org/abs/2302.02412).
-- **Ours:** sharing the last estimate between patches, and the colour merge and halving around Scale3x.
+- **Ours:** sharing the last estimate between patches, and the colour merge before Scale2x and Scale3x and the reduction after them.

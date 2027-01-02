@@ -46,11 +46,14 @@ def test_patches_join(fade):
     assert torch.allclose(C.Patches(Echo(), fade).call(x, 0.5, None, 4.0), x, atol=1e-5)
 
 
-def test_finer_noise_is_still_noise():
+@pytest.mark.parametrize("size,cells", [(48, 96), (64, 64)])
+def test_finer_noise_is_still_noise(size, cells):
     g = torch.Generator().manual_seed(0)
     small = torch.randn(64, 4, 32, 32, generator=g)
-    big = C.finer_noise(small, torch.randn(64, 4, 96, 96, generator=g))
-    assert big.shape[-1] == 48 and big.std().item() == pytest.approx(1, abs=0.01)
+    big = C.finer_noise(small, torch.randn(64, 4, cells, cells, generator=g))
+    if size == 64:   # every 2x2 block still adds up to the value it came from
+        assert torch.allclose(torch.nn.functional.avg_pool2d(big, 2) * 2, small, atol=1e-4)
+    assert big.shape[-1] == size and big.std().item() == pytest.approx(1, abs=0.01)
     for a, b in ((big[..., 1:], big[..., :-1]), (big[..., 1:, :], big[..., :-1, :])):
         assert abs((a * b).mean().item()) < 0.01
 
@@ -68,13 +71,30 @@ def test_enlarge():
     assert not L.enlarge(np.zeros_like(sprite)).any()
 
 
-def test_every_method_draws(tmp_path, monkeypatch):
+def test_enlarge_to_64():
+    step = np.zeros((4, 4, 4), np.uint8)
+    step[np.tril_indices(4)] = (200, 40, 40, 255)
+    y, x = np.mgrid[:8, :8]   # by the rules, each block on the edge of a staircase gives or takes one corner
+    assert ((L.scale2x(step)[..., 3] > 0) == (x <= (y + 1) // 2 * 2))[1:-1, 1:-1].all()
+    sprite = np.zeros((48, 48, 4), np.uint8)
+    sprite[12:36, 12:36] = (200, 40, 40, 255)
+    for small, edge in ((sprite[:32, :32], slice(24, 64)), (sprite, slice(16, 48))):
+        want = np.zeros((64, 64, 4), np.uint8)
+        want[edge, edge] = (200, 40, 40, 255)
+        assert (L.enlarge(small, 64) != want).any(-1).sum() <= 4   # the corners may be rounded
+
+
+@pytest.mark.parametrize("size", [48, 64])
+def test_every_method_draws(tmp_path, monkeypatch, size):
     monkeypatch.setattr(G, "TorchBackend", Backend)
     monkeypatch.setattr(G, "TextEncoder", Encoder)
     monkeypatch.setattr(G.solstice_hub, "checkpoint", str)
-    rows = D.main(["owl", "--seeds", "2", "--device", "cpu", "--out", str(tmp_path / "sheet.png")])
-    assert (tmp_path / "sheet.png").is_file() and list(rows) == list(D.METHODS)
-    assert all(x.shape == (2, 4, 32 if name == "sprite" else 48, 32 if name == "sprite" else 48) and x.isfinite().all()
+    rows = D.main(["owl", "--seeds", "2", "--size", str(size), "--device", "cpu",
+                   "--out", str(tmp_path / "sheet.png")])
+    assert (tmp_path / "sheet.png").is_file() and list(rows) == D.AT[size]
+    assert all(x.shape == (2, 4, *(32 if name == "sprite" else size,) * 2) and x.isfinite().all()
                for name, x in rows.items())
     with pytest.raises(SystemExit):
         D.main(["owl", "--level", "1.5", "--out", str(tmp_path / "x.png")])
+    with pytest.raises(SystemExit):
+        D.main(["owl", "--size", "64", "--methods", "patches", "--out", str(tmp_path / "x.png")])

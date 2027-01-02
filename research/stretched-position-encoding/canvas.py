@@ -156,8 +156,12 @@ def sample(base, runner, condition, empty, x, start=1.0, stop=0.0, guidance=4.0,
 
 
 def finer_noise(noise, fresh):
-    """32x32 noise as 48x48 noise that keeps its broad shapes: split every value over 3x3 smaller ones that add up to
-    it, then join them 2x2. Neighbours stay independent, as the model expects. fresh: new 96x96 noise."""
+    """32x32 noise as 48x48 or 64x64 noise that keeps its broad shapes: split every value over k x k smaller ones that
+    add up to it. fresh: new noise, 96x96 for 48 (k = 3, then joined 2x2) or 64x64 for 64 (k = 2, nothing to join).
+    Neighbours stay independent, as the model expects."""
+    k = fresh.shape[-1] // noise.shape[-1]
+
     def repeat(z):
-        return z.repeat_interleave(3, -1).repeat_interleave(3, -2)
-    return F.avg_pool2d(repeat(noise) / 3 + fresh - repeat(F.avg_pool2d(fresh, 3)), 2) * 2
+        return z.repeat_interleave(k, -1).repeat_interleave(k, -2)
+    fine = repeat(noise) / k + fresh - repeat(F.avg_pool2d(fresh, k))
+    return F.avg_pool2d(fine, 2) * 2 if k == 3 else fine

@@ -12,6 +12,8 @@
 
 Zhihang Yuan, Hanling Zhang, Pu Lu and colleagues, [DiTFastAttn: Attention Compression for Diffusion Transformer Models](https://arxiv.org/pdf/2406.08552v2), §§3.2–3.5, Eqs. 1–2. We wrote [our own implementation](attention.py) from the paper and tested the three ideas separately, without the greedy layer selection or combinations. These are aggressive fixed schedules, **not** a reproduction of the paper’s compression plan.
 
+**Related, not tested here:** Selvaraju and others, [FORA](https://arxiv.org/abs/2407.01425), reuse attention and MLP outputs across steps. Zhao and others, [Pyramid Attention Broadcast](https://arxiv.org/abs/2408.12588), reuse attention outputs for longer or shorter depending on the kind of attention. Lv and others, [FasterCache](https://arxiv.org/abs/2410.19355), also reuse features between the two guidance branches.
+
 - **AST, across timesteps:** evaluate self-attention on even steps, reuse its projected output on the next odd step. Count from zero. Keep each branch, block and tied loop pass separate.
 - **ASC, across CFG:** on paired steps, use the conditional self-attention output in the corresponding unconditional block. Still evaluate both branches. The first two steps have no unconditional branch.
 - **WA-RS, windows with residual sharing:** at each even step compute full and local attention, save their difference, then add it to fresh local attention on the following step. We use non-overlapping runs of 64 raster tokens after global rotary encoding, not a dense mask. The 8×8 bottleneck already fits one window and stays dense. The projection has no bias, so we can subtract and add after projection, subject to rounding.

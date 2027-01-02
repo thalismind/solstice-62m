@@ -39,6 +39,8 @@ Each optimizer ran separately for each loss. **MSE** averages the squared error 
 3. Take the next 2,048 transformed Sobol points. Among valid new schedules, maximize the expected decrease below the best measured loss. Only that one proposal is evaluated. Update the GP and repeat for 14 acquisitions. Only the current search's own proposals and target losses enter its GP. Both objectives use the same starts and candidate stream.
 4. Return the first minimum over 33 slots, counting controls, repeats and rejected proposals. Reuse exact grids across arms only to avoid duplicate draws. The budgets match measured proposals, not optimizer compute or wall time.
 
+**Related, not compared:** Li and others, [AutoDiffusion](https://arxiv.org/abs/2309.10438), search for time steps with an evolutionary algorithm. Sabour and others, [Align Your Steps](https://arxiv.org/abs/2404.14507), optimize the steps for a given model and solver. qLogNEI comes from Ament and others, [Unexpected Improvements to Expected Improvement for Bayesian Optimization](https://arxiv.org/abs/2310.20708).
+
 ## Reproduce the comparison
 
 From the repository root with [the standard dependencies](../../requirements.txt), SciPy and pytest:

@@ -156,8 +156,8 @@ def sample(base, runner, condition, empty, x, start=1.0, stop=0.0, guidance=4.0,
 
 
 def finer_noise(noise, fresh):
-    """32x32 noise as 48x48 or 64x64 noise that keeps its broad shapes: split every value over k x k smaller ones that
-    add up to it. fresh: new noise, 96x96 for 48 (k = 3, then joined 2x2) or 64x64 for 64 (k = 2, nothing to join).
+    """32x32 noise as 48x48 or 64x64 noise that keeps its broad shapes: split every value over k x k smaller ones;
+    k times their mean gives it back. fresh: new noise, 96x96 for 48 (k = 3, then joined 2x2) or 64x64 for 64 (k = 2, nothing to join).
     Neighbours stay independent, as the model expects."""
     k = fresh.shape[-1] // noise.shape[-1]
 

@@ -102,7 +102,7 @@ We drew the same 16 prompts and seeds at 64×64 with stretched positions: direct
 **What changed for 64×64:**
 
 - **Enlarging:** 64 is exactly twice 32, so [Scale2x](https://www.scale2x.it/algorithm) does it in one go, after the same colour merge. From 48 to 64, we apply Scale2x twice and turn each 3×3 block into its most typical pixel.
-- **Noise in the partial pass:** each value is split over 2×2 pixels that add up to it. At 48×48 it is split over 3×3 and joined again in twos; here there is nothing to join.
+- **Noise in the partial pass:** each value is split over 2×2 pixels, and twice their mean gives it back. At 48×48 it is split over 3×3 and joined again in twos; here there is nothing to join.
 
 Everything else stayed: start level 0.6, guidance 4, the steps, and positions lined up on pixel centres.
 
@@ -187,7 +187,8 @@ Test: `python -m pytest research/stretched-position-encoding/test_stretched_posi
 - **Used:** rotary positions, from Su and others, [RoFormer](https://arxiv.org/abs/2104.09864); self-conditioning, from Chen, Zhang and Hinton, [Analog Bits](https://arxiv.org/abs/2208.04202); [Scale2x and Scale3x](https://www.scale2x.it/algorithm), from the Scale2x project; hires fix, which comes from a user interface rather than a paper: the [AUTOMATIC1111 web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui/commit/6d7ca54a1a9f448419acb31a54c5e28f3e4bcc4c), and [ComfyUI's version](https://comfyanonymous.github.io/ComfyUI_examples/2_pass_txt2img/).
 - **Adapted:** patches blended at every step, from Bar-Tal and others, [MultiDiffusion](https://arxiv.org/abs/2302.08113).
 - **Related.** These were published earlier by others, though our code didn't start from them:
-  - Stretched positions: Chen and others, [Position Interpolation](https://arxiv.org/abs/2306.15595), and Issachar and others, [DyPE](https://arxiv.org/abs/2510.20766).
+  - Stretched positions: Chen and others, [Position Interpolation](https://arxiv.org/abs/2306.15595), and Issachar and others, [DyPE](https://arxiv.org/abs/2510.20766). Peng and others, [YaRN](https://arxiv.org/abs/2309.00071), don't stretch every frequency alike.
+  - Larger pictures from a finished model, without training and with fewer repeated objects: He and others, [ScaleCrafter](https://arxiv.org/abs/2310.07702), Huang and others, [FouriScale](https://arxiv.org/abs/2403.12963), Zhang and others, [HiDiffusion](https://arxiv.org/abs/2311.17528), and Du and others, [DemoFusion](https://arxiv.org/abs/2311.16973).
   - The matched noise level: Esser and others, [Scaling Rectified Flow Transformers](https://arxiv.org/abs/2403.03206), equation 23.
   - Noise carried over to finer pixels: Chang and others, [How I Warped Your Noise](https://arxiv.org/abs/2504.03072), equation 2.
   - Restarting from a noised picture: Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073).

@@ -39,6 +39,8 @@ An Euler step keeps the velocity at the start of the step. AYS asks how far the 
 
 **Source:** Amirmojtaba Sabour, Sanja Fidler and Karsten Kreis, [Align Your Steps: Optimizing Sampling Schedules in Diffusion Models](https://arxiv.org/abs/2404.14507), [paper](https://arxiv.org/pdf/2404.14507), equations 9–12 and Appendix B.1, Algorithms 1–2. We wrote [our implementation](ays.py) from the paper, not from imported schedules or code. We adapt its additive interval objective and one-time-at-a-time search. The paper derives a bound for stochastic sampling. Here it is a **proxy**, not a KL bound for deterministic, guided, self-conditioned Euler.
 
+**Related, not used:** Watson and others, [Learning to Efficiently Sample from Diffusion Probabilistic Models](https://arxiv.org/abs/2106.03802), also add up a cost for each step, and find the best schedule exactly with dynamic programming. We move one time at a time.
+
 ### Converting to rectified-flow time
 
 For `x_t = (1−t)x_clean + t ε`, set `s=1−t` and `σ=t/(1−t)`. The clean estimate implied by velocity `v` is `D=x_t−t v`: stepping from t to a gives `(a/t)x_t + (1−a/t)D`. In equation 10, `s² σ′/σ³ = ((1−t)/t)³`. For an interval from b down to a, hold the estimate at b fixed and compute the per-entry cost:

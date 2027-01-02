@@ -51,7 +51,7 @@ def test_finer_noise_is_still_noise(size, cells):
     g = torch.Generator().manual_seed(0)
     small = torch.randn(64, 4, 32, 32, generator=g)
     big = C.finer_noise(small, torch.randn(64, 4, cells, cells, generator=g))
-    if size == 64:   # every 2x2 block still adds up to the value it came from
+    if size == 64:   # twice the mean of every 2x2 block is the value it came from
         assert torch.allclose(torch.nn.functional.avg_pool2d(big, 2) * 2, small, atol=1e-4)
     assert big.shape[-1] == size and big.std().item() == pytest.approx(1, abs=0.01)
     for a, b in ((big[..., 1:], big[..., :-1]), (big[..., 1:, :], big[..., :-1, :])):

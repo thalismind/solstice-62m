@@ -39,7 +39,7 @@ To count by colour, such as pips on a card, we use how close each pixel is to th
 | Colour, ground | none | count areas of one colour on another |
 | Other | guidance 4, Prism 60M text encoder | the normal settings |
 
-**Cost.** A step with guidance needs a backward pass, which takes 1.1 times the operations of a model run. We counted that once on Turbo, for one sprite, with PyTorch's operation counter (`FlopCounterMode`): forward and backward together took 2.09 times the forward pass. Nothing was timed, and the script isn't in this folder. A guided Turbo sprite costs 29.9 model runs in place of 20, so **two guided sprites cost the same as three plain ones**.
+**Cost.** A step with guidance needs a backward pass, which takes 1.1 times the operations of a model run. We counted that once on Turbo, for one sprite, with PyTorch's operation counter (`FlopCounterMode`): forward and backward together took 2.095 times the forward pass. Nothing was timed, and the script isn't in this folder. A guided Turbo sprite costs 29.9 model runs in place of 20, so **two guided sprites cost the same as three plain ones**.
 
 ## Results
 
@@ -225,4 +225,7 @@ Test: `python -m pytest research/topological-guidance/test_topological_guidance.
 
 - **Used:** the loss, equation 3 of Clough, Byrne, Oksuz, Zimmer, Schnabel and King, [A Topological Loss Function for Deep-Learning based Image Segmentation using Persistent Homology](https://arxiv.org/abs/1910.01877). They train a network with it. We don't train.
 - **Adapted:** correcting a finished diffusion model with a topological loss at every step, from Maksymiuk, Duplessis, Bronstein, Tong, Duarte and Ceylan, [MacroGuide: Topological Guidance for Macrocycle Generation](https://arxiv.org/abs/2602.14977). They guide atom positions.
-- **Ours:** the gradient through this model to a noisy sprite, the fixed size of the push, leaving sprites that match the target alone, counting by colour, and when it starts and stops. The code is our own.
+- **Related.** Published earlier by others:
+  - The gradient of a loss on the estimate, back through a finished model to the noisy picture: Chung and others, [Diffusion Posterior Sampling for General Noisy Inverse Problems](https://arxiv.org/abs/2209.14687), and Bansal and others, [Universal Guidance for Diffusion Models](https://arxiv.org/abs/2302.07121).
+  - Training with a loss from persistent homology, so that a picture gets the right number of parts and holes: Hu and others, [Topology-Preserving Deep Image Segmentation](https://arxiv.org/abs/1906.05404).
+- **Ours:** using that gradient on sprites with this model, the fixed size of the push, leaving sprites that match the target alone, counting by colour, and when it starts and stops. The code is our own.

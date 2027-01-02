@@ -41,6 +41,8 @@ One AI reader inspected all eight sheets enlarged 5× with nearest-neighbour sca
 
 **Source:** Bao Nguyen, Binh Nguyen and Viet Anh Nguyen, [Bellman Optimal Stepsize Straightening of Flow-Matching Models](https://arxiv.org/pdf/2312.16414v3), §§3.1–3.3, equations 5–8. We wrote [our implementation](bellman.py) from the equations. The paper first chooses step sizes and then refines the velocity network. We tested **only the grid selection**, keeping the released weights fixed.
 
+**Related, not compared:** Watson and others, [Learning to Efficiently Sample from Diffusion Probabilistic Models](https://arxiv.org/abs/2106.03802), used dynamic programming earlier to choose a fixed number of time steps for a trained diffusion model. Sabour and others, [Align Your Steps](https://arxiv.org/abs/2404.14507), optimize the steps for a given model and solver.
+
 1. **Price each possible jump.** On a saved 40-step Euler path, predict the state at a later point `k` with one step from `j`, using only the velocity at `j`. Measure the squared Euclidean distance to the saved path at `k` and average across sprites:
 
    ```text

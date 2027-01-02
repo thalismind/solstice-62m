@@ -20,6 +20,8 @@ We used previously generated sprites and measured how the losses responded to sy
 
 **Supplement:** [Pixel replication and shared gradients](replication.md) turns every pixel of a made-up panel into a 2 × 2 block and checks which losses still ask for the same correction.
 
+**Supplement:** [Width and depth in source pixels](width.md) changes the edge and profile rules so that exact copies give the original correction back, and shows what skipping pixels can miss.
+
 **See also:** [Material-specific adjacency](../material-specific-adjacency) checks on synthetic panels how a shared colour average carries a gradient from one material to another.
 
 **See also:** [Nearest-palette reversal](../nearest-palette-reversal) checks when the palette penalty in step distillation pulls a pixel towards the wrong colour. [Palette margin](../palette-margin) compares masks and margins for that penalty.

@@ -8,6 +8,8 @@ Take a small made-up sprite and turn every pixel into a 2 × 2 block of the same
 
 **No model was trained or run, and nothing was drawn or judged by eye.** We measured gradients on one made-up 32 × 32 panel and its enlarged copy. This is a check of how the losses add up, not advice for sprites of any size.
 
+**Follow-up:** [Measuring width and depth in source pixels](width.md) gets the shared gradient back on exact copies by widening the edges and reweighting the profiles. It also shows how looking at every second pixel can miss an error.
+
 ## Three ways to get a larger sprite
 
 | Way | What happens to the drawing | Tested |

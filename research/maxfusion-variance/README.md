@@ -6,7 +6,7 @@ If two controls disagree at one spot, does the one with more spread across its c
 
 **No sprites were drawn or tested.** These examples show what can happen, not what happens in our model. This is a CPU check of the selection rule on synthetic vectors. We know the effect because we chose the function that reads those vectors. We didn't run a model, combine features or judge pictures. It remains unknown how well the rule predicts what the Solstice decoder will do.
 
-**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another.
+**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another. [Cocktail](../cocktail-spatial-guidance) checks where an edit to the attention of one spot can spread.
 
 ## What MaxFusion measures
 

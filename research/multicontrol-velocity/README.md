@@ -6,7 +6,7 @@ Can we add the changes from two control maps? **Sometimes.** In our Gaussian exa
 
 [The prototype](multicontrol_velocity.py) combines predictions for **one** rectified-flow evaluation. Two maps cost three backbone predictions per text input. **No sprites were drawn or tested.** This is a CPU check of the maths and call order, not a sampler option, a speed measurement or evidence that sprites follow the maps better.
 
-**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another.
+**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another. [Cocktail](../cocktail-spatial-guidance) checks where an edit to the attention of one spot can spread.
 
 ## How it works
 

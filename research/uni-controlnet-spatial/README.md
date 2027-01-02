@@ -8,7 +8,7 @@ Can one branch take an edge map, a rough colour map or both, and still tell a bl
 
 Three sister pages look at the same problem from other sides. [MIControlNet](../micontrolnet-balancing) shows a blank map changing the output of a toy branch; here we see it with the real hooks and weights set by hand. [MixDiffusion](../multicontrol-velocity) mixes the velocities of separate controls, and [MaxFusion](../maxfusion-variance) picks between their features. This page instead puts both maps into one branch.
 
-**See also:** [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another.
+**See also:** [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another. [Cocktail](../cocktail-spatial-guidance) checks where an edit to the attention of one spot can spread.
 
 ## How it works
 

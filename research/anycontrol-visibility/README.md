@@ -8,7 +8,7 @@ In one overlap, hiding covered pixels removed 80 hidden claims but left **10 wro
 
 **No model was trained, and no sprites were drawn or tested.** This is an exact CPU comparison on two made-up rectangles. **The rules only work if two things are known beforehand: how the two maps line up, and which object owns each pixel.** Nothing here works those out from the maps. We test what a map can assert about the visible picture, not what information might help a model draw it.
 
-Four sister pages ask how to combine controls once the maps are right: [Uni-ControlNet](../uni-controlnet-spatial) (one branch for both maps), [MIControlNet](../micontrolnet-balancing) (balancing features), [MaxFusion](../maxfusion-variance) (picking between features) and [MixDiffusion](../multicontrol-velocity) (mixing velocities).
+Four sister pages ask how to combine controls once the maps are right: [Uni-ControlNet](../uni-controlnet-spatial) (one branch for both maps), [MIControlNet](../micontrolnet-balancing) (balancing features), [MaxFusion](../maxfusion-variance) (picking between features) and [MixDiffusion](../multicontrol-velocity) (mixing velocities). [Cocktail](../cocktail-spatial-guidance) checks where an edit to the attention of one spot can spread.
 
 ## What we took from AnyControl
 

@@ -14,6 +14,8 @@ Three sister pages look at the same problem from other sides. [MIControlNet](../
 
 [Zhao and colleagues, *Uni-ControlNet: All-in-One Control to Text-to-Image Diffusion Models*](https://arxiv.org/pdf/2305.16322v3) concatenate seven local controls. Their shared extractor supplies a spatial scale and shift to normalized features at four resolutions of a copied encoder (§3.2, Fig. 3, Eqs. 3–4). They zero the channels of dropped conditions, with individual and group decisions (§3.3; §4 notes an exception for pose). Zero fill alone can't distinguish omission from a supplied all-zero map.
 
+**Earlier work:** Park and others, [SPADE](https://arxiv.org/abs/1903.07291), set the scale and shift of normalized features at each position from a map. Zhang, Rao and Agrawala, [ControlNet](https://arxiv.org/abs/2302.05543), introduced the copied encoder with zero-initialized links, and add the outputs of several controls.
+
 **Where ours differs.** We keep the shared extractor and the scale and shift, and change the rest:
 
 | | Paper and [authors' code](https://github.com/ShihaoZhaoZSH/Uni-ControlNet) | This page |

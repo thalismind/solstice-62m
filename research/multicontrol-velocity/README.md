@@ -10,7 +10,7 @@ Can we add the changes from two control maps? **Sometimes.** In our Gaussian exa
 
 ## How it works
 
-[MixDiffusion](https://arxiv.org/pdf/2607.17634v1) (Wan, Han, Xu, Xiao and Nie) already gives the velocity rule in “Generalization to Flow Matching”, equations 10–20. Run the model without maps, then with each map alone. Add the **changes from the same base**, not the predictions themselves. We keep the text fixed within each calculation and count only maps as extra conditions.
+[MixDiffusion](https://arxiv.org/pdf/2607.17634v1) (Wan, Han, Xu, Xiao and Nie) already gives the velocity rule in “Generalization to Flow Matching”, equations 10–20. Run the model without maps, then with each map alone. Add the **changes from the same base**, not the predictions themselves. We keep the text fixed within each calculation and count only maps as extra conditions. Nan Liu and others, [Composable Diffusion](https://arxiv.org/abs/2206.01714), earlier added such changes from a shared unconditional prediction, for several prompts.
 
 ```text
 b   = no-map velocity on this text input

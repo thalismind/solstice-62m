@@ -100,3 +100,9 @@ python -m unittest -v test_micontrolnet_balancing
 
 - Shikun Sun and colleagues, [Minimal Impact ControlNet: Advancing Multi-ControlNet Integration](https://arxiv.org/pdf/2506.01672v1), ICLR 2025, arXiv v1. Sections 3–5, Appendices D–F. Our own code from the equations. The shortest-blend comparison, singularity handling, toy branch and synthetic loss checks are ours.
 - [Solstice ControlNet](../controlnet), source at `028207f`: `Control.run` and `Control.add`, `Branch`, `maps.edge`, the training loop, `loss_weights` and the `x0` conversion linked above. Read for comparison, not run. No result here measures texture suppression or the response of a trained network.
+- **Background:**
+  - Zhang, Rao and Agrawala, [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543): zero-initialized links, and adding the outputs of several controls.
+  - MGDA: Désidéri, [Multiple-gradient descent algorithm (MGDA) for multiobjective optimization](https://doi.org/10.1016/j.crma.2012.03.014), and Sener and Koltun, [Multi-Task Learning as Multi-Objective Optimization](https://arxiv.org/abs/1810.04650). It takes the shortest blend of task gradients. Here the vectors are features.
+  - Xingchao Liu, Gong and Qiang Liu, [Flow Straight and Fast](https://arxiv.org/abs/2209.03003): rectified flow.
+  - Hutchinson, [A Stochastic Estimator of the Trace of the Influence Matrix for Laplacian Smoothing Splines](https://doi.org/10.1080/03610918908812806): the trace from random sign vectors. We average over all of them instead.
+  - Heusel and others, [GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium](https://arxiv.org/abs/1706.08500): FID.

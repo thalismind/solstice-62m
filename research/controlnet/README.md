@@ -577,7 +577,13 @@ Test: `python -m pytest research/controlnet`
 - **Adapted:** Zhang, Rao and Agrawala, [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543): the frozen model, the trainable copy, the zero convolutions and the empty captions. They copy the middle block too, and work on a latent U-Net.
 - **Two nets at once:** the sum is section 3.4 of the same paper. Nair, Valanarasu and Patel, [MaxFusion](https://arxiv.org/abs/2404.09977): the rule for merging two nets, of which we use the last step only.
 - **Used for the maps:** Depth Anything V2 Small, SAM 2.1 small and ViTPose++ large, all with Apache-2.0 on their model cards.
-- **Compared with:** Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073), in [our version](../sdedit/README.md), alone and with our [Doodle LoRA](https://huggingface.co/ThalisAI/solstice-doodle-lora).
+- **Compared with:** Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073), in [our version](../sdedit/README.md), alone and with our [Doodle LoRA](https://huggingface.co/ThalisAI/solstice-doodle-lora). Lugmayr and others, [RePaint](https://arxiv.org/abs/2201.09865), in [our version](../diffedit/README.md): the free method for inpaint.
+- **Related, not compared:**
+  - Small trained adapters: Mou and others, [T2I-Adapter](https://arxiv.org/abs/2302.08453), for maps such as sketches and colours, and Ye and others, [IP-Adapter](https://arxiv.org/abs/2308.06721), for a reference picture.
+  - Training a net to follow its map more closely: Li and others, [ControlNet++](https://arxiv.org/abs/2404.07987).
+  - Control without training: Bansal and others, [Universal Guidance](https://arxiv.org/abs/2302.07121), and Tumanyan and others, [Plug-and-Play Diffusion Features](https://arxiv.org/abs/2211.12572).
+  - An object seen from another side: Ruoshi Liu and others, [Zero-1-to-3](https://arxiv.org/abs/2303.11328).
+  - Inpainting from a prompt and a shape: Xie and others, [SmartBrush](https://arxiv.org/abs/2212.05034).
 - **Used to judge:** Zhai and others, [SigLIP](https://arxiv.org/abs/2303.15343).
 
 The code is written from the paper. We didn't use the authors' code.

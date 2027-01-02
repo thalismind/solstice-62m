@@ -1,15 +1,17 @@
 """The test of the rough net: a flat placeholder to a finished sprite.
 
     python research/controlnet/evaluate_gamedev.py limits --held held.npz --out limits.json      # before any drawing
-    python research/controlnet/evaluate_gamedev.py draw rough --tuning --control rough-1.safetensors --out tune
+    python research/controlnet/evaluate_gamedev.py draw rough --tuning --control rough-1.safetensors \\
+        --doodle doodle.safetensors --out tune
     python research/controlnet/evaluate_gamedev.py score rough tune --limits limits.json          # writes tune-best.json
     python research/controlnet/evaluate_gamedev.py draw rough --control rough-1.safetensors rough-2.safetensors \\
-        --best tune-best.json --held held.npz --out test
+        --doodle doodle.safetensors --best tune-best.json --held held.npz --out test
     python research/controlnet/evaluate_gamedev.py score rough test --limits limits.json
     python research/controlnet/evaluate_gamedev.py sheets rough test
     python research/controlnet/evaluate_gamedev.py table rough                                    # our own results
 
 --held: sprites with captions that no net was trained on (arrays rgba [N, 32, 32, 4] and captions).
+--doodle: the Doodle LoRA, https://huggingface.co/ThalisAI/solstice-doodle-lora. Without it, that free method isn't drawn.
 
 The test: 24 subjects drawn by hand as placeholders (placeholders.py), in their usual and in unusual colours, as they are and
 squashed; and the held-out sprites, simplified as in training. With `draw --named`, the prompts also name the placeholder's

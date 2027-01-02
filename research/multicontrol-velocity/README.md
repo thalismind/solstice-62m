@@ -6,6 +6,8 @@ Can we add the changes from two control maps? **Sometimes.** In our Gaussian exa
 
 [The prototype](multicontrol_velocity.py) combines predictions for **one** rectified-flow evaluation. Two maps cost three backbone predictions per text input. **No sprites were drawn or tested.** This is a CPU check of the maths and call order, not a sampler option, a speed measurement or evidence that sprites follow the maps better.
 
+**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another.
+
 ## How it works
 
 [MixDiffusion](https://arxiv.org/pdf/2607.17634v1) (Wan, Han, Xu, Xiao and Nie) already gives the velocity rule in “Generalization to Flow Matching”, equations 10–20. Run the model without maps, then with each map alone. Add the **changes from the same base**, not the predictions themselves. We keep the text fixed within each calculation and count only maps as extra conditions.

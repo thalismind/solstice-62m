@@ -8,6 +8,8 @@ Can one branch take an edge map, a rough colour map or both, and still tell a bl
 
 Three sister pages look at the same problem from other sides. [MIControlNet](../micontrolnet-balancing) shows a blank map changing the output of a toy branch; here we see it with the real hooks and weights set by hand. [MixDiffusion](../multicontrol-velocity) mixes the velocities of separate controls, and [MaxFusion](../maxfusion-variance) picks between their features. This page instead puts both maps into one branch.
 
+**See also:** [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another.
+
 ## How it works
 
 [Zhao and colleagues, *Uni-ControlNet: All-in-One Control to Text-to-Image Diffusion Models*](https://arxiv.org/pdf/2305.16322v3) concatenate seven local controls. Their shared extractor supplies a spatial scale and shift to normalized features at four resolutions of a copied encoder (§3.2, Fig. 3, Eqs. 3–4). They zero the channels of dropped conditions, with individual and group decisions (§3.3; §4 notes an exception for pose). Zero fill alone can't distinguish omission from a supplied all-zero map.

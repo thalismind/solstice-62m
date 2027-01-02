@@ -6,6 +6,8 @@ Does MIControlNet's printed rule give the shortest blend of two controls? Does a
 
 **Research only. No model was trained and no sprites were drawn or tested.** We checked the equations printed in the paper, not the authors' implementation. We found no public code from them (searched on 1 January 2027), so we can't say which vector their own code gives the larger weight. The ICLR proceedings print the same equations as arXiv v1. These examples show why we keep ordinary feature addition as a reference, not that it draws better pictures. Two other rules for combining controls: [MixDiffusion](../multicontrol-velocity) and [MaxFusion](../maxfusion-variance).
 
+**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another.
+
 ## What the paper balances
 
 [Sun and colleagues](https://arxiv.org/pdf/2506.01672v1) describe a problem with two controls: a blank area of an edge map often goes with a smooth patch of the target image. A network can learn to suppress detail there, even when the other map calls for it.

@@ -6,6 +6,8 @@ If two controls disagree at one spot, does the one with more spread across its c
 
 **No sprites were drawn or tested.** These examples show what can happen, not what happens in our model. This is a CPU check of the selection rule on synthetic vectors. We know the effect because we chose the function that reads those vectors. We didn't run a model, combine features or judge pictures. It remains unknown how well the rule predicts what the Solstice decoder will do.
 
+**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another.
+
 ## What MaxFusion measures
 
 [MaxFusion](https://arxiv.org/abs/2404.09977v1) combines features from separately trained controls, layer by layer. The merged features go to the image model's decoder, and on to both controls' next layers. Where the two disagree, the losing control gets the winner's vector, rescaled to its own spread. At a grid cell, Algorithm 1 averages two similar vectors. Below a cosine similarity of 0.7, it takes the **whole vector** with the larger relative spread, not the largest value in each channel. We check just the ranking on that second path.

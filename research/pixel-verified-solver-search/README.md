@@ -10,6 +10,8 @@ Does Turbo choose the same eight sampling times when we fit them to the sprite's
 
 *Left to right: uniform, MSE fit, pixel fit, Regular. First four prompts, seed 18276341. Look at the colour of the rod in the bottom row. The columns differ only in sampling times for the first three draws; the last is a different model and sampler.*
 
+**See also:** [Solver error cross](../solver-error-cross) looks at rounding instead of step placement: in made-up numbers, equal counts of changed pixels can hide different changes.
+
 ## Results
 
 Solstice 62M 1.0, 32×32, Turbo 8 Euler, guidance 4, Prism 60M. Every row uses the same [32 prompts](development.json) and two seeds (18276341 and 90427163). Equal means over the 64 cases, judged numerically. Lower for both losses and the structure penalty, higher for cosine similarity.

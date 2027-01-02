@@ -6,6 +6,8 @@ Can we choose eight Euler steps by measuring how much the model changes its mind
 
 **Not as well on these prompts.** Our adaptation of Align Your Steps (AYS) reduced the summed interval cost from **0.55041 to 0.13845** compared with the endpoint fit. But on 16 replay prompts, mean squared error to Regular Heun 30 **rose from 0.048022 to 0.074822**. Both fits took 14 model calls per draw after calibration. We saw no clear visual advantage.
 
+**See also:** [Solver error cross](../solver-error-cross) looks at rounding instead of step placement: in made-up numbers, equal counts of changed pixels can hide different changes.
+
 ## Results
 
 Solstice 62M 1.0 Regular, 32×32, Prism 60M, classifier-free guidance (CFG) 4. Each row uses **16 designs and one shared seed for fitting, then 16 different designs and another shared seed for replay**. Lower means closer to the matching Heun 30 result, not necessarily a better sprite.

@@ -8,6 +8,8 @@ Can ten Euler steps get closer to a 40-step draw just by moving the steps? **Yes
 
 *Top to bottom on every sheet: the 40-step reference, BOSS 10, uniform 10. At seed 104, BOSS loses the green trail beside the carrot but keeps the pale patch. Its mask disagrees with the reference at 49 pixels instead of 64. Both short runs draw a blue engine instead of a turquoise one.*
 
+**See also:** [Solver error cross](../solver-error-cross) looks at rounding instead of step placement: in made-up numbers, equal counts of changed pixels can hide different changes.
+
 ## Results
 
 [16 object prompts](inputs.json) × four seeds, with the same starting noise for all prompts at each seed. Each entry is a mean over the 64 paired cases. Lower means closer to the matching 40-step draw, not closer to ground truth.

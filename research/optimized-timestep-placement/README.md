@@ -12,6 +12,8 @@ To judge for yourself without labels, start with the [shuffled sheets](images/bl
 
 *Seeds 11–14, left to right. In the first column on each side, look at the base of the cupcake and the space behind the woman's back. These are examples of opposite outcomes, not a random sample.*
 
+**See also:** [Solver error cross](../solver-error-cross) looks at rounding instead of step placement: in made-up numbers, equal counts of changed pixels can hide different changes.
+
 ## Results
 
 Solstice 62M 1.0, Turbo 8-step Euler, distilled guidance 4, Prism 60M, 32×32. Each number is the **mean squared error (MSE)** to Regular on the same prompts and starting noise. Lower means closer, not necessarily better looking.

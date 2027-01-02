@@ -12,6 +12,8 @@ Can the distillation trainer pair the teacher's starting noise with its final sp
 
 **See also:** [Conditional minibatch OT](../conditional-minibatch-ot) checks another way to pair noise and sprites, by distance, and why it can give a prompt the wrong noise.
 
+**See also:** [Flow map matching](../flow-map-matching) checks jumps between any two noise levels, and what a round trip can notice.
+
 ## Background
 
 An ordinary Solstice distillation round starts between a training sprite and fresh noise. It asks the teacher how far to move over **one student step**. Reflow asks a different question: where would this very noise end up after **all the teacher's steps**? The straight line between the two supplies the target. The teacher needn't have followed that line.

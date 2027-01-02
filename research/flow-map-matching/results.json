@@ -1,0 +1,72 @@
+{
+  "rows_per_family": 60,
+  "linear": {
+    "identity": 0.0,
+    "diagonal": 5.551115123125783e-17,
+    "endpoint": 1.1102230246251565e-16,
+    "inverse": 2.220446049250313e-16,
+    "composition": 1.1102230246251565e-16,
+    "wrong_sign": 1.725
+  },
+  "curved": {
+    "identity": 0.0,
+    "diagonal": 0.0,
+    "endpoint": 2.220446049250313e-16,
+    "inverse": 2.220446049250313e-16,
+    "composition": 2.220446049250313e-16,
+    "wrong_sign": 1.725
+  },
+  "direct": {
+    "derivative": 2.220446049250313e-16,
+    "cycle": 2.220446049250313e-16,
+    "total_instead": 0.8625000000000005,
+    "skip_inverse": 0.27083333333333326,
+    "translation_derivative_loss": 1.5407439555097887e-33,
+    "translation_cycle_loss": 0.0625,
+    "translation_full_loss": 0.0625,
+    "collision_mean": 0.0,
+    "collision_loss": 4.0
+  },
+  "differential": {
+    "lmd": 1.1102230246251565e-16,
+    "emd": 2.220446049250313e-16,
+    "wrong_state": 0.5416666666666665,
+    "wrong_time": 1.1666666666666665,
+    "wrong_sign": 2.85,
+    "use_average": 0.5625,
+    "start_only": 0.5625,
+    "biased_lmd": 0.49374999999999997,
+    "biased_emd": 0.6250000000000002,
+    "biased_composition": 0.1392966941550926
+  },
+  "gradients": {
+    "direct": {
+      "loss": 0.05049042123319172,
+      "gradient": 0.862835956942545,
+      "blocked": 0.6159574381511008,
+      "central": 0.8628359573284449
+    },
+    "lmd": {
+      "loss": 0.02370640565938643,
+      "gradient": 0.37930249055018284,
+      "blocked": 0.37070556018228995,
+      "central": 0.3793024905506675
+    },
+    "progressive": {
+      "student": 0.07365156222504243,
+      "teacher": null
+    }
+  },
+  "euler_linear": [
+    0.0,
+    2.220446049250313e-16,
+    6.106226635438361e-16,
+    2.886579864025407e-15
+  ],
+  "euler_curved": [
+    0.5625,
+    0.12823355506282336,
+    0.032048801979817465,
+    0.008018783401164686
+  ]
+}

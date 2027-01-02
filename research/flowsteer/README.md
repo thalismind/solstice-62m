@@ -6,6 +6,8 @@ Can we start a short step on the teacher's path without losing the original imag
 
 This is a [CPU equation check](flowsteer_equations.py), not a training or image-quality comparison.
 
+**See also:** [Flow map matching](../flow-map-matching) checks jumps between any two noise levels, and what a round trip can notice.
+
 ## Step 0: dataset decision
 
 The unit is one velocity calculation at a known boundary. We need to vary the image while holding the noise and conditioning fixed, distinguish inside from outside a silhouette, and know the teacher's next state independently. A dataset image or a generated sprite wouldn't give a known trajectory or derivative. Use a literal 32×32 RGBA tensor with a 3×3 opaque square on transparent background. Change its red values without changing its mask. Reuse the same inputs for both starts and include both ends of the grid. No selection, split, seed, external labels, model weights, calibration or held-out data. These fixtures check arithmetic only.

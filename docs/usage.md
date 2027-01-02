@@ -148,6 +148,8 @@ python generate.py --control controlnet/edge.safetensors --control-image knight.
   --prompt "knight made of blue ice, front view" --output ice.png
 ```
 
+**From your own outline:** draw black lines on white and add `--control-lines`. One outline gives a whole set of matching objects: see [One outline, a matching set](techniques.md#one-outline-a-matching-set).
+
 **Two or more at once:** give `--control` again, each with its own options after it. The nets add up. Here one small 3D render, 32×32 with a transparent background, gives both the lines and the colours:
 
 ```sh
@@ -164,6 +166,7 @@ python generate.py --control controlnet/edge.safetensors --control-image render.
 |---|---|
 | `--control` | the ControlNet file. Its kind is read from the file. Can be given more than once |
 | `--control-image` | your sprite: a 32×32 PNG with a transparent background. The map is made from it. For rough, your placeholder, without an outline |
+| `--control-lines` | edge and scribble only: the picture is a line drawing, dark lines on white or transparent. What the lines close off is filled first. **Without it, lines on a transparent background give hollow sprites, and no error** |
 | `--control-mask` or `--control-box` | inpaint only: the area to redraw, as a 32×32 picture (white is redrawn) or as a box: left, top, right and bottom in pixels |
 | `--control-colours` | palette only: 4 to 16 colours, a preset name or `"#rrggbb,#rrggbb,..."`. Or give `--control-image` to take a sprite's main colours |
 | `--control-strength` | default: 0.6 for inpaint, edge and depth, 1.2 for segmentation, scribble, palette and rough, 1.0 for pose |

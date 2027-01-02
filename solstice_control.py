@@ -201,6 +201,31 @@ def scribble(sprite):
     return torch.cat([lines, torch.zeros_like(lines), torch.zeros_like(lines)], 1)
 
 
+def fill_drawing(pixels):
+    """A line drawing, RGBA [32, 32, 4] in 0..1 with dark lines on white or transparent -> the same lines around a white fill, on
+    a transparent background, so that edge() and scribble() read it like a sprite. Filled is what the lines close off from the
+    border of the canvas; lines that only touch at a corner count as closed."""
+    line = pixels[..., 3] * (1 - pixels[..., :3].mean(-1)) > 0.5
+    free = np.pad(~line, 1, constant_values=True)
+    outside = np.zeros_like(free)
+    outside[0] = True
+    while True:
+        wider = outside.copy()
+        wider[1:] |= outside[:-1]
+        wider[:-1] |= outside[1:]
+        wider[:, 1:] |= outside[:, :-1]
+        wider[:, :-1] |= outside[:, 1:]
+        wider &= free
+        if (wider == outside).all():
+            break
+        outside = wider
+    inside = ~outside[1:-1, 1:-1]
+    if (inside == line).all():
+        raise ValueError("the line drawing closes off no area: it needs dark lines on white or transparent, and an outline without "
+                         "gaps")
+    return np.concatenate([np.repeat((inside & ~line)[..., None], 3, -1), inside[..., None]], -1).astype(np.float32)
+
+
 def draw_pose(joints):
     """joints [B, 15, 3]: x, y in pixels (0..32) and visible (1), hidden (0.5: drawn at half strength) or absent (0)."""
     joints = joints.float()
@@ -424,16 +449,19 @@ def read_kind(path):
     return meta["kind"]
 
 
-def read_sprite(picture):
-    """A 32x32 picture with a transparent background (an image or a path) -> [1, 4, 32, 32] in -1..1."""
+def read_sprite(picture, lines=False):
+    """A 32x32 picture with a transparent background (an image or a path) -> [1, 4, 32, 32] in -1..1. lines: it is a line
+    drawing, for fill_drawing."""
     image = picture if isinstance(picture, Image.Image) else Image.open(picture)
     if image.size != (32, 32):
         raise ValueError(f"the control image must be a 32x32 sprite, not {image.width}x{image.height}")
-    pixels = torch.from_numpy(np.asarray(image.convert("RGBA"), np.float32) / 255).permute(2, 0, 1)[None]
+    pixels = np.asarray(image.convert("RGBA"), np.float32) / 255
+    pixels = torch.from_numpy(fill_drawing(pixels) if lines else pixels).permute(2, 0, 1)[None]
     opaque = (pixels[:, 3:] > 0.5).float()
     sprite = torch.cat([(pixels[:, :3] * 2 - 1) * opaque, opaque * 2 - 1], 1)
     if not (sprite[:, 3] < 0).any() or not (sprite[:, 3] > 0).any():
-        raise ValueError("the control image needs a transparent background and a visible sprite")
+        raise ValueError("the control image needs a transparent background and a visible sprite (for a line drawing on white, give "
+                         "edge or scribble --control-lines)")
     return sprite
 
 
@@ -459,13 +487,14 @@ def read_area(mask=None, box=None):
     return area
 
 
-def make_control(path, image=None, mask=None, box=None, colours=None, strength=None, start=0.0, end=1.0):
+def make_control(path, image=None, mask=None, box=None, colours=None, strength=None, start=0.0, end=1.0, lines=False):
     """A ControlNet for generate(control=...).
 
     image: the 32x32 sprite the map is made from, or for rough the placeholder itself (a PIL image or a path). mask or box: what an inpaint net redraws. colours:
     for a palette net, 4 to 16 of them as for --palette (or give image, and its own main colours are used). strength: default
     the one recommended for the net's kind (STRENGTH). start, end: the part of the drawing the net works in, from 0 (noise) to 1
-    (finished): end=0.5 leaves it out of the second half."""
+    (finished): end=0.5 leaves it out of the second half. lines: for edge and scribble, image is a line drawing, dark on white or
+    transparent, and is filled up to its outline first."""
     kind = read_kind(path)
     if not 0 <= start < end <= 1:
         raise ValueError("a net's start and end are parts of the drawing, from 0 to 1, and the start comes first")
@@ -473,13 +502,15 @@ def make_control(path, image=None, mask=None, box=None, colours=None, strength=N
         raise ValueError(f"a mask or a box is for inpaint nets; this is a net for {kind}")
     if kind != "palette" and colours is not None:
         raise ValueError(f"control colours are for palette nets; this is a net for {kind}")
+    if lines and kind not in ("edge", "scribble"):
+        raise ValueError(f"a line drawing is for edge and scribble nets; this is a net for {kind}")
     if image is None and (kind != "palette" or colours is None):
         raise ValueError("a palette net needs colours, or an image to take them from" if kind == "palette" else
                          "a rough net needs a placeholder: the shape in flat colours" if kind == "rough" else
                          f"a net for {kind} needs the sprite its map is made from")
     if image is not None and colours is not None:
         raise ValueError("give a palette net colours or an image, not both")
-    source = None if image is None else read_sprite(image)
+    source = None if image is None else read_sprite(image, lines)
     if colours is not None:
         colours = parse_palette(colours)
         if not 4 <= len(colours) <= 16:

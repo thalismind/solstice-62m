@@ -175,6 +175,48 @@ def test_several_nets(toy):
         draw(control=[inpaint, inpaint])
 
 
+def test_line_drawing(toy):
+    """Black lines on white or on transparent give the map of the same lines around a white fill."""
+    line = np.zeros((32, 32), bool)
+    for i in range(10):   # a diamond whose pixels only touch at the corners, with a line across
+        line[[6 + i, 25 - i, 6 + i, 25 - i], [15 - i, 15 - i, 16 + i, 16 + i]] = True
+    line[15, 7:25] = True
+    inside = (line.cumsum(1) > 0) & (line[:, ::-1].cumsum(1)[:, ::-1] > 0)
+    black, white, clear = (0, 0, 0, 255), (255, 255, 255, 255), (0, 0, 0, 0)
+    for name, page in (("filled", clear), ("white", white), ("clear", clear)):
+        pixels = np.where(inside[..., None], clear if name == "clear" else white, page)
+        pixels[line] = black
+        Image.fromarray(pixels.astype(np.uint8)).save(toy.folder / f"{name}.png")
+    Image.open(toy.folder / "white.png").convert("RGB").save(toy.folder / "white.png")
+    for kind in ("edge", "scribble"):
+        make = lambda name, **more: S.make_map(S.make_control(toy(kind), toy.folder / f"{name}.png", **more))  # noqa: B023
+        want = make("filled")
+        assert (want[0, 0].numpy()[line] == 1).all() and (kind == "scribble" or (want[0, 1].numpy() == inside).all())
+        for name in ("filled", "white", "clear"):
+            assert torch.equal(make(name, lines=True), want), (kind, name)
+    hollow = S.make_map(S.make_control(toy("edge"), toy.folder / "clear.png"))
+    assert (hollow[0, 1].numpy() == line).all()   # without the option it is read as a sprite, as before
+    for picture in (line & (np.arange(32) > 9)[:, None] & (np.arange(32) != 15)[:, None], line | True, line & False):
+        Image.fromarray((~picture * 255).astype(np.uint8)).save(toy.folder / "open.png")   # a gap, all black, all white
+        with pytest.raises(ValueError, match="without gaps"):
+            S.make_control(toy("edge"), toy.folder / "open.png", lines=True)
+    with pytest.raises(ValueError, match="for edge and scribble"):
+        S.make_control(toy("rough"), toy.sprite, lines=True)
+
+
+def test_line_drawing_on_the_command_line(toy, monkeypatch):
+    monkeypatch.setattr(G.solstice_hub, "checkpoint", lambda name=None: Path("toy.safetensors"))
+    page = np.full((32, 32), 255, np.uint8)
+    page[8:24, 8:24] = 0
+    page[9:23, 9:23] = 255
+    Image.fromarray(page).save(toy.folder / "box.png")
+    out, edge = toy.folder / "out.png", str(toy("edge"))
+    monkeypatch.setattr(sys, "argv", ["generate.py", "--prompt", "a red box", "--output", str(out), "--device", "cpu", "--control", edge,
+                                      "--control-lines", "--control-image", str(toy.folder / "box.png"), "--control-strength", "0.8"])
+    G.main()
+    assert (np.asarray(Image.open(out)) == draw(control=S.make_control(edge, toy.folder / "box.png", lines=True, strength=0.8))).all()
+
+
 def test_start_and_end(toy):
     make = lambda **more: draw(control=S.make_control(toy("edge"), toy.sprite, **more))
     assert (make(start=0, end=1) == make()).all()

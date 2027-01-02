@@ -1165,7 +1165,7 @@ class ControlOption(argparse.Action):
     """Collects --control and its options in args.control_given, in the order of the command line."""
 
     def __call__(self, parser, args, value, option=None):
-        args.control_given = [*(getattr(args, "control_given", None) or []), (self.dest, value)]
+        args.control_given = [*(getattr(args, "control_given", None) or []), (self.dest, True if self.nargs == 0 else value)]
 
 
 def control_from_args(args):
@@ -1441,6 +1441,9 @@ def main():
     parser.add_argument("--control-image", type=Path, action=ControlOption,
                         help="the 32x32 sprite, with a transparent background, that the net follows or repaints; for a "
                              "rough net, your placeholder in flat colours; for a palette net, a sprite to take the colours from")
+    parser.add_argument("--control-lines", nargs=0, action=ControlOption,
+                        help="edge and scribble: the control image is a line drawing, dark lines on white or transparent; "
+                             "what they close off is filled before the map is made")
     parser.add_argument("--control-mask", type=Path, action=ControlOption,
                         help="inpaint: a 32x32 picture, white where the sprite is redrawn; the rest stays as it is")
     parser.add_argument("--control-box", type=int, nargs=4, action=ControlOption, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),

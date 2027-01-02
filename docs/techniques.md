@@ -7,6 +7,7 @@ What Solstice 62M can do beyond a plain prompt, each with a command or workflow 
 | Sample Regular in 19 or 15 model calls (Prism 60M only) | `generate.py`, `generate_sieved.py` | [BNS and fitted schedules](usage.md#bns-and-fitted-schedules) |
 | Draw inside a fixed palette, or lean toward a colour scheme | `generate.py`, ComfyUI, browser | [Palette lock and colour guidance](#palette-lock-and-colour-guidance) |
 | Replace part of a sprite, follow another sprite's edges or depth, or finish a rough placeholder | `generate.py`, ComfyUI | [ControlNet](usage.md#controlnet) |
+| Draw one outline and get a matching set of objects from it, in stone, ice, gold... | `generate.py`, ComfyUI | [One outline, a matching set](#one-outline-a-matching-set) |
 | Turn a picture or doodle into a sprite | `generate.py`, ComfyUI, browser | [Picture or doodle to sprite](#picture-or-doodle-to-sprite) |
 | Make a sprite lighter or darker, warmer or cooler | `generate.py`, ComfyUI | [Sliders](#sliders) |
 | Restyle any sprite: tarot card, watercolour, gold, ugly sweater... | `generate.py`, ComfyUI | [Style and holiday LoRAs](#style-and-holiday-loras) |
@@ -77,6 +78,52 @@ python generate.py pytorch/d62-1224/teacher.safetensors --init-image cat-cutout.
 - **Limits:** the Doodle LoRA darkens a little; on Turbo below strength 0.8 the sprite comes out dark and soft, worse at LoRA strength 1.0. The Turbo ONNX exports have no input for the reference picture. Image to image runs only `steps × strength` steps, so it is faster than a full draw.
 - **ComfyUI:** Load Image → Connected Corner Chroma Key → **Pixel Art Image To Sprite Grid** → **Pixel Art Edit** (`sdedit`, strength as above); example workflow `doodle-to-sprite`. **Browser:** the playground's Doodle tab.
 - **Other grid sizes:** the Krea 2 pixel-art LoRA draws N×N sprites at 16·N px (512 px for 32×32, 1024 px for 64×64, read out with block centres); see its [card](https://huggingface.co/ThalisAI/Krea-2-Pixel-Art-LoRAs#grid-size-any-n-from-one-lora).
+
+## One outline, a matching set
+
+![Four outlines, each drawn in two materials with the edge net alone and with the Isometric LoRA added](../images/techniques-outline.png)
+
+*Left: the outlines, 1-pixel lines at 32×32. Then two prompts for each outline, first with the edge net alone, then with the edge net and the [Isometric LoRA](https://huggingface.co/ThalisAI/solstice-isometric-lora) at 0.5. Turbo 20-step, Prism 60M, seed 42 everywhere, not retouched.*
+
+**What it does:** you draw a plain outline, and the prompt chooses the material. The [edge ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet) keeps your lines, so every object made from one outline has the same angle and size. With only a prompt, each object gets an angle of its own.
+
+**For a line drawing, always add `--control-lines`** (in ComfyUI, turn on `line_drawing`). The net also needs to know what is solid. Without the option, black lines on a transparent background give hollow sprites, and no error.
+
+```sh
+hf download ThalisAI/solstice-62m-controlnet edge.safetensors --local-dir controlnet
+hf download ThalisAI/solstice-isometric-lora isometric.safetensors --local-dir loras
+
+# the edge net alone
+python generate.py --control controlnet/edge.safetensors --control-image images/outline-crate.png --control-lines \
+  --prompt "grey stone crate" --seed 42 --output crate.png
+
+# the same with the Isometric LoRA
+python generate.py --control controlnet/edge.safetensors --control-image images/outline-crate.png --control-lines \
+  --lora loras/isometric.safetensors --lora-strength 0.5 \
+  --prompt "isomtrx, grey stone crate" --seed 42 --output crate-lora.png
+```
+
+**The outlines to try,** all 32×32, black on white: [crate](../images/outline-crate.png), [block](../images/outline-block.png), [house](../images/outline-house.png), [chest](../images/outline-chest.png).
+
+| | Setting |
+|---|---|
+| Edge net | `--control-strength 0.6`, the default. Follows your lines closely |
+| Scribble net, for a loose sketch | `controlnet/scribble.safetensors` at 1.2, its default. Changes more |
+| Isometric LoRA with the net | 0.5 keeps the contrast of stone. 1.0 is flatter on stone |
+| Model | Turbo 20-step with Prism 60M. Regular works with the same settings |
+
+- **Drawing:** a 32×32 canvas, a black pen of 1 pixel, and a white or transparent background. Close the outline: what the lines close off is filled. A hole, such as the one in a cup's handle, is filled too.
+- **Already filled?** A drawing with a white fill on a transparent background is read like a sprite and works without the option.
+- **Prompt:** the object and its material, such as `block of light blue ice`. Name only parts that you drew.
+- **Only a prompt, no drawing?** Use the [Isometric LoRA](https://huggingface.co/ThalisAI/solstice-isometric-lora) alone at 1.0. It works best for boxy things.
+- **Other views** work the same way. We tried a shield and a bottle from the front, and a boat from the side:
+
+![A shield, a boat and a bottle, each drawn as an outline and in two materials with the edge net](../images/techniques-outline-views.png)
+
+*The edge net alone, seed 42, with a view in the prompt, such as `blue shield with a gold cross, front view`. Outlines: [shield](../images/outline-shield.png), [boat](../images/outline-boat.png), [bottle](../images/outline-bottle.png).*
+
+- **Limits:** chest lids come out rounder than drawn with the net alone; with the LoRA they stayed flat in our sheets. The model adds parts of its own, such as panels on a crate or a window in a wall. A colour or material can miss one part: one of our golden boats kept white sails. Stone drawn with the LoRA sometimes gets a few pixels in a stray colour. Draw a few seeds.
+- **ComfyUI:** the [`controlnet-outline`](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/example_workflows/README.md#controlnet-outline) example workflow draws both, with and without the LoRA. It needs the GitHub version of the nodes.
 
 ## Sliders
 

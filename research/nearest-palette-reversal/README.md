@@ -15,6 +15,8 @@ In the single-pixel test, 19 of 152 eligible cases reversed. **We constructed th
 
 This is about the optional palette term in [distillation](../../distill.py), which compares plain RGB. [Palette guidance](../palette-guidance) is a different tool: it pulls colours while a sprite is drawn, and matches them in OKLab. The [training guide](../../docs/fine-tuning.md) reports fewer stray colours in a 5-step student trained with this term, an outline weight and a better teacher together. Nothing here measures that model or contradicts its score.
 
+**See also:** [Palette margin](../palette-margin) checks whether a mask or a margin against the other colours avoids this reversal.
+
 ## How we judged the direction
 
 In a rectified-flow round, the teacher takes a step of length `Δ` from `z_t` to `z_end`. The target velocity is `v* = (z_t − z_end)/Δ`. Compare two implied clean estimates, without clipping:

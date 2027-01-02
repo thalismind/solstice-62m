@@ -6,7 +6,7 @@ Does it help to hold a sprite to a palette *while* it is drawn, instead of chang
 
 **This is already in the tools.** `generate.py --palette` uses it by default, and so does the Pixel Art Palette node in [ComfyUI](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/example_workflows/README.md#palette). For everyday use, start with the [techniques page](../../docs/techniques.md#palette-lock-and-colour-guidance). This page is the test behind those defaults.
 
-**See also:** [Nearest-palette reversal](../nearest-palette-reversal) checks when the palette penalty in step distillation pulls a pixel towards the wrong colour.
+**See also:** [Nearest-palette reversal](../nearest-palette-reversal) checks when the palette penalty in step distillation pulls a pixel towards the wrong colour. [Palette margin](../palette-margin) compares masks and margins for that penalty.
 
 ![Six subjects in the PICO-8 palette: no palette, snapped at the end, locked, locked with 6 colours, pulled at full strength from the middle, and pulled early](experiment-pico8.png)
 

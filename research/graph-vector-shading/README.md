@@ -20,7 +20,7 @@ We used previously generated sprites and measured how the losses responded to sy
 
 **See also:** [Material-specific adjacency](../material-specific-adjacency) checks on synthetic panels how a shared colour average carries a gradient from one material to another.
 
-**See also:** [Nearest-palette reversal](../nearest-palette-reversal) checks when the palette penalty in step distillation pulls a pixel towards the wrong colour.
+**See also:** [Nearest-palette reversal](../nearest-palette-reversal) checks when the palette penalty in step distillation pulls a pixel towards the wrong colour. [Palette margin](../palette-margin) compares masks and margins for that penalty.
 
 ## Background
 

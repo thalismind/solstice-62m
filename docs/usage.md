@@ -157,7 +157,7 @@ python generate.py --control controlnet/edge.safetensors --control-image render.
 ```
 
 - Start with each net's usual strength. In our tuning test, half strengths were mostly worse.
-- Name only what this view shows. A door in the prompt is often drawn on a wall that has none.
+- Name only what this view shows.
 - Only one of the nets can be an inpaint net.
 
 | Option | What it does |

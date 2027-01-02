@@ -4,7 +4,7 @@
 
 Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. For pose we looked at sheets: [most poses carry over](#pose) to another character, but kicks come out lower. A net for [rough art](#rough-art) turns a flat placeholder into a sprite that looks finished more often than with SDEdit, but keeps its colours less well.
 
-[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [rough art](#rough-art), [inpaint](#inpaint) and [palette](#palette) included. A net for [another view](#another-view) of a character is tested but not released.
+[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [rough art](#rough-art), [inpaint](#inpaint) and [palette](#palette) included. A net for [another view](#another-view) of a character is tested but not released. [Two nets at once](#two-nets-at-once) also work, such as lines from one and colours from the other.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -123,12 +123,13 @@ By automatic checks. These are the strict ones; the section above says what the 
 ### Check the numbers
 
 ```sh
-# the tables above, and those of rough art, inpaint, palette and another view below, with every interval, from our scores (seconds, on a CPU)
+# the tables above, and those of rough art, inpaint, palette, another view and two nets below, with every interval, from our scores (seconds, on a CPU)
 python research/controlnet/evaluate_controlnet.py table
 python research/controlnet/evaluate_inputs.py table inpaint
 python research/controlnet/evaluate_inputs.py table palette
 python research/controlnet/evaluate_views.py table            # another view
 python research/controlnet/evaluate_gamedev.py table rough    # rough art
+python research/controlnet/evaluate_multi.py table            # two nets
 
 # score our drawings again: first Turbo, then Regular
 python research/controlnet/evaluate_controlnet.py score --kind edge
@@ -456,6 +457,80 @@ python research/controlnet/draw_controlnet.py --control runs/view/control.safete
 
 End each caption with its view, such as "side view, facing right".
 
+## Two nets at once
+
+**Two nets that control different things work together, without training anything.** Give each its own map and its usual strength, and their features add up. In our test, five of the seven pairs got both things right more often than either net alone. Depth with segmentation didn't.
+
+![Fourteen sprites: the source, its two maps, and what the first net, the second net and both together drew](multi.png)
+
+*Two requests for each pair, a third and two thirds down its list, with the first seed, chosen before drawing. Turbo 20-step with Solstice Prism 60M, each net at its usual strength. The ninja in the first row takes the new pose, and the key keeps its exact outline. Not everything works: the second viking doesn't raise his arm, the ninja's hood isn't green, the motorcycle gets blue parts that aren't in its palette, and the last bow stays brown.*
+
+```sh
+# one small render gives the lines and the colours
+python generate.py --control controlnet/edge.safetensors --control-image render.png \
+    --control controlnet/rough.safetensors --control-image render.png \
+    --prompt "small house with cream walls, a red roof and a brown door, three-quarter view" --output house.png
+```
+
+- **Name only what this view shows.** This house has a door on the side that the render shows.
+- **Each `--control` starts a new net.** The options after it, such as `--control-strength`, belong to that net.
+- **`--control-start` and `--control-end`** limit a net to part of the drawing: 0 is pure noise, 1 the finished sprite. We tried stopping one net halfway. It was the best setting for one pair while tuning, and no better than the plain sum in the test.
+- **One net draws the same pixels as before.** More nets take more time, one extra branch for each.
+- **In ComfyUI,** chain two [Pixel Art ControlNet](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#pixel-art-controlnet) nodes (GitHub version).
+
+### Which pairs help?
+
+Turbo 20-step. Success means the right subject and both maps kept. The last two columns are the differences in points, with 95% intervals over the subjects.
+
+| Nets | For | First alone | Second alone | Both | Both minus first | Both minus second |
+|---|---|---:|---:|---:|---:|---:|
+| **inpaint + pose** | Keep a character's head, redraw the body in a new pose | 22% | 54% | **52%** | +30 (+19 to +41) | -2 (-10 to +8) |
+| **inpaint + pose** | New headwear for a posed character | 47% | 54% | **60%** | +12 (+4 to +21) | +5 (+1 to +9) |
+| **edge + rough** | The lines of a sprite and its flat colours | 33% | 0% | **42%** | +9 (+2 to +16) | +42 (+33 to +50) |
+| **pose + rough** | A placeholder and a stick figure | 35% | 30% | **56%** | +21 (+15 to +26) | +26 (+16 to +35) |
+| **depth + segmentation** | The same object in another material | 35% | 37% | **38%** | +3 (-4 to +9) | +1 (-4 to +6) |
+| **scribble + palette** | A scribble and a palette | 41% | 2% | **47%** | +6 (+1 to +12) | +46 (+36 to +54) |
+| **edge + palette** | A filled outline and a palette | 55% | 3% | **68%** | +12 (+8 to +17) | +65 (+58 to +71) |
+
+- **Edge or scribble with palette, edge with rough, pose with rough:** one net places the shape, the other the colours. With pose and rough, a sprite can come out paler than with either net alone, like the ninja in the picture. That isn't the rule: over the whole pair, the range from dark to bright stays the same.
+- **New headwear on a posed character:** a small gain. Most hats already come out right with one net.
+- **A new body under the same head:** the pose net does the work. In this test every method puts the kept pixels back, so the pose net alone keeps the head too, and the inpaint net adds nothing we could measure. `generate.py` still needs the inpaint net for this, since that is what takes the mask.
+- **Depth with segmentation:** no clear gain. Both maps describe the same shape, and one of them is enough.
+- **Naming the colours is still better than the palette net with a filled outline:** the edge net alone, with the colours in the prompt, succeeds in 85% of the drawings, and edge with palette in 68% (-17, -22 to -12). With a scribble the two are about equal (47% each).
+- **Only Turbo 20-step was tested** with two nets, not Regular.
+
+### Sum, average or something smarter?
+
+| Nets | Sum | Average | MaxFusion's rule | Best setting while tuning | The same in the test | No net |
+|---|---:|---:|---:|---|---:|---:|
+| inpaint + pose (head) | 52% | 32% | 46% | 1+1, second to half | 52% | 15% | - |
+| inpaint + pose (hat) | 60% | 54% | 55% | 1+1 | 60% | 23% | - |
+| edge + rough | 42% | 12% | 20% | 1+1 | 42% | 0% | - |
+| pose + rough | 56% | 43% | 47% | 1+0.75 | 54% | 2% | - |
+| depth + segmentation | 38% | 41% | 35% | 1+0.5 | 40% | 1% | - |
+| scribble + palette | 47% | 33% | 29% | 1+1 | 47% | 0% | 47% |
+| edge + palette | 68% | 43% | 58% | 1+1 | 68% | 1% | 85% |
+
+**Use the sum.** In the setting column, "1+0.75" means the first net at its usual strength and the second at three quarters of it.
+
+- **The average,** each net at half strength, is clearly worse for five of the seven pairs. On our sheets the arms often stay down when the stick figure raises them. Depth with segmentation is the only pair where it scores higher, and not clearly (+4, -2 to +9).
+- **[MaxFusion](https://arxiv.org/abs/2404.09977)** takes the mean where two nets agree and one net's features where they don't. It is never clearly better than the sum here, and clearly worse for four pairs. Ours merges only what reaches the model, while the paper also feeds the result back into the nets, so this isn't a test of the full method. [Our page on its rule](../maxfusion-variance) shows that it also ignores how strong each net is.
+- **Mixing the velocities** instead of the features, as on [our MixDiffusion page](../multicontrol-velocity) needs one more model run for each net. We didn't run it on these pairs.
+
+### Limits
+
+- **Our own sprites as sources.** The maps come from sprites that Solstice drew, so they are clean and fit what the model can draw. Your own drawings may do worse.
+- **Many drawings still miss something.** The best pair reaches 68%, the weakest 38%. Draw several seeds.
+- **The scores are strict and indirect.** "Kept" means as close to the map as three quarters of that net's own drawings on the tuning subjects. They don't measure beauty.
+- **Maps that contradict each other weren't tested.** All pairs here fit together, or nearly.
+- **We didn't test every pair,** and no three nets together.
+
+**The rule,** fixed before the test: *better than either alone* if the 95% interval of the difference in success is above zero against both nets. The plain sum meets it for five of the seven pairs. Strengths were chosen on other subjects than the test's.
+
+`python research/controlnet/evaluate_multi.py table` prints these numbers and every interval from [our scores](scores-multi.npz), the choice of the settings included. The drawings aren't in the repository. The test is [`evaluate_multi.py`](evaluate_multi.py), and the other ways to combine two nets are in [`combine.py`](combine.py).
+
+**More on combining controls,** none of it tested on sprites: [MixDiffusion](../multicontrol-velocity), [MaxFusion](../maxfusion-variance), [MIControlNet](../micontrolnet-balancing), [AnyControl](../anycontrol-visibility), [Uni-ControlNet](../uni-controlnet-spatial), [UniControl](../unicontrol-routing) and [Cocktail](../cocktail-spatial-guidance).
+
 ## Train one on your own sprites
 
 Install as for [training](../../docs/train-your-own.md). Your sprites are a folder of 32×32 PNGs with captions, as for a LoRA.
@@ -490,7 +565,8 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
 - [`maps.py`](maps.py): the kinds of map.
 - [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
 - [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
-- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape. [`evaluate_views.py`](evaluate_views.py) and [`view_judge.py`](view_judge.py): the test for another view. [`evaluate_gamedev.py`](evaluate_gamedev.py) and [`placeholders.py`](placeholders.py): the test for rough art.
+- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape. [`evaluate_views.py`](evaluate_views.py) and [`view_judge.py`](view_judge.py): the test for another view. [`evaluate_gamedev.py`](evaluate_gamedev.py) and [`placeholders.py`](placeholders.py): the test for rough art. [`evaluate_multi.py`](evaluate_multi.py): the test for two nets.
+- [`combine.py`](combine.py): other ways to combine two nets than adding them up.
 
 [`solstice_control.py`](../../solstice_control.py) in the main folder is the part that `generate.py` needs.
 
@@ -499,6 +575,7 @@ Test: `python -m pytest research/controlnet`
 ## Sources
 
 - **Adapted:** Zhang, Rao and Agrawala, [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543): the frozen model, the trainable copy, the zero convolutions and the empty captions. They copy the middle block too, and work on a latent U-Net.
+- **Two nets at once:** the sum is section 3.4 of the same paper. Nair, Valanarasu and Patel, [MaxFusion](https://arxiv.org/abs/2404.09977): the rule for merging two nets, of which we use the last step only.
 - **Used for the maps:** Depth Anything V2 Small, SAM 2.1 small and ViTPose++ large, all with Apache-2.0 on their model cards.
 - **Compared with:** Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073), in [our version](../sdedit/README.md), alone and with our [Doodle LoRA](https://huggingface.co/ThalisAI/solstice-doodle-lora).
 - **Used to judge:** Zhai and others, [SigLIP](https://arxiv.org/abs/2303.15343).

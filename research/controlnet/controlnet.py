@@ -140,6 +140,10 @@ class Control:
 
     def __init__(self, model, branch):
         self.branch, self.map, self.strength, self.features = branch, None, 1.0, None
+        self.start, self.end = 0.0, 1.0   # the part of the drawing it works in: 0 is pure noise, 1 the finished sprite
+        self.hook(model)
+
+    def hook(self, model):
         width = model.outer_dim, model.stem_conv.out_channels
         self.hooks = [model.register_forward_pre_hook(self.run, with_kwargs=True),
                       model.up_16.register_forward_pre_hook(lambda m, a: self.add(a, 2, 0)),
@@ -153,10 +157,17 @@ class Control:
             return
         given = {**dict(zip(("x", "t", "pool", "tokens", "mask", "w", "sc"), args)), **kwargs}
         given.pop("w", None)
+        if (self.start, self.end) != (0.0, 1.0) and not self.now(given["t"]):
+            return
         rows, maps = len(given["x"]), self.map.to(given["x"])
         if rows % len(maps):
             raise ValueError(f"{len(maps)} maps for a batch of {rows}")
         self.features = self.branch(maps.repeat(rows // len(maps), 1, 1, 1), **given)
+
+    def now(self, t):
+        """Is the drawing, at time t (1 noise, 0 finished), between start and end?"""
+        done = 1 - float(t.flatten()[0]) + 1e-6
+        return self.start <= done and (done < self.end or self.end >= 1)
 
     def add(self, args, level, start):
         """Add a feature map to the channels from `start` on (the fuse convolutions read [decoder, skip])."""

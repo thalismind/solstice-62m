@@ -28,7 +28,6 @@ import json
 from pathlib import Path
 
 import controlnet as C
-import draw_controlnet as D
 import evaluate_controlnet as E
 import evaluate_gamedev as V
 import evaluate_inputs as I
@@ -119,7 +118,7 @@ def draw(a):
                 x = d.sample(text, empty, [r["noise"] for r in part], keep)
                 if task == "inpaint":   # as in evaluate_inputs.py
                     area = torch.from_numpy(given["area"]).to(x.device)[:, None]
-                    x = torch.where(area, D.tidy(x), E.to_sprites(given["source"], x.device))
+                    x = torch.where(area, I.D.tidy(x), E.to_sprites(given["source"], x.device))
                 return E.to_bytes(x)
             found = {f"given/{k}": v for k, v in given.items()}
             for k in kinds:
@@ -259,6 +258,7 @@ def table(a):
 
 # --- sheets --------------------------------------------------------------------------------------------------------------
 
+@torch.inference_mode()
 def sheets(a):
     """OUT-TASK-example.png: evenly spaced drawings, chosen without looking."""
     for task in [t for t in a.tasks if Path(f"{a.out}-{t}.npz").exists()]:

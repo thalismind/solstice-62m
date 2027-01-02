@@ -1,0 +1,49 @@
+{
+  "rf": 1.176909847981562,
+  "alignment": -0.09519261135806201,
+  "total": 1.1293135423025311,
+  "pairings": {
+    "matched": {
+      "perfect": -1.0,
+      "noisy": -0.09519261135806201,
+      "gradient_change": 0.0
+    },
+    "sample_swap": {
+      "perfect": -0.8832677453285462,
+      "noisy": -0.08813364790485506,
+      "gradient_change": 0.05573910334950161
+    },
+    "horizontal_flip": {
+      "perfect": -0.877835740685442,
+      "noisy": -0.07922199113623879,
+      "gradient_change": 0.07778829468218006
+    },
+    "transpose": {
+      "perfect": -0.8887513363266912,
+      "noisy": -0.07833914972584935,
+      "gradient_change": 0.07195354436402061
+    },
+    "one_cell_roll": {
+      "perfect": -0.9520673464613129,
+      "noisy": -0.07147648489742178,
+      "gradient_change": 0.053851574387890754
+    }
+  },
+  "marker": {
+    "9": {
+      "loss": -1.0,
+      "gradient_sites": []
+    },
+    "8": {
+      "loss": -1.0,
+      "gradient_sites": []
+    },
+    "10": {
+      "loss": -0.999356741683455,
+      "gradient_sites": [
+        52,
+        53
+      ]
+    }
+  }
+}

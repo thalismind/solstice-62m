@@ -6,6 +6,8 @@ Would a frozen image encoder make a useful teacher for 32 px sprites? We asked w
 
 **Mixed.** Moving colours around, removing a door handle and erasing a wizard's hat band beat both controls in every view. Deleting a single contour pixel did so in just 16 of 40 views. Matching the same sprite across backgrounds looked perfect, but even flat silhouettes nearly always matched. **That's not enough evidence to use these features as training targets.**
 
+**See also:** [Representation alignment (REPA)](../repa/README.md) explains a loss that uses such features as targets, and what it can't notice.
+
 ![The original sprites beside their silhouettes, shuffled colours, shifts, reflections, pixel deletions and individual edits](edits.png)
 
 *Preview only. In the door row, `binding` swaps the window with a block of wood below it. The outline and the number of pixels of each colour stay the same. `handle` removes the handle instead.*

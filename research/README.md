@@ -37,6 +37,7 @@ Drawing and editing with the released weights, without any training.
 
 | Project | Question | Result |
 |---|---|---|
+| [MaxFusion: a variance diagnostic for two controls](maxfusion-variance) | Does the control with more relative channel spread have more effect at that spot? | Not necessarily. The score tracked a moving stripe, but missed a change in strength. Adding a direction ignored by the readout reversed every scored choice. Synthetic CPU examples only, not a test of generated images. |
 | [MixDiffusion: multi-control velocity mixing](multicontrol-velocity) | When can we add the changes from two control maps? | In Gaussian examples, independent axes add, but a copied observation counts once. Identical single-map predictions can require different joint velocities. Three backbone predictions per text input for two maps. CPU arithmetic only, not an image test. |
 | [ToCa sensitivity ranking](toca-ranking) | Which MLP positions should we refresh? | Mean opacity differences from dense sampling were 2.00 pixels for ranking, 3.06 for rotation and 1.78 for outline protection. Ranking lost fewer thin pixels but showed no batch-16 speedup over dense in separate runs |
 | [DPM-Solver-v3](dpm-solver-v3) | Can Regular use empirical model statistics within 19 sampling calls? | Yes, after calibration. CPU checks give 19 calls per draw and a separate 96 derivative calls plus one ordinary call per calibration example. No speed or image-quality comparison. |

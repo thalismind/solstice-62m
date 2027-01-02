@@ -19,7 +19,7 @@ M   = b + Σ a_i (v_i − b) = (1 − Σ a_i)b + Σ a_i v_i
 
 - **Full** intensity is 1. Two unit gains give `v1 + v2 − b` (Eq. 20). Two half gains give the average. The code doesn't normalise the gains.
 - **Quadratic** intensity is `t²`. We transfer the paper's noise schedule (Eqs. 8–9) to velocities using actual evaluation time, including substeps. With two unit weights the base coefficient is `1 − 2t²`. This fades even a single map towards the base. It is not an estimate of overlap. Squared remaining step fraction agrees on a uniform full reverse grid, not in general.
-- **Feature addition** is different. [Zhang, Rao and Agrawala](https://arxiv.org/pdf/2302.05543v3), ControlNet §3.4, add branch outputs inside one backbone. [Solstice's control hooks](../../solstice_control.py) scale features before nonlinear decoding. Summing features need not sum velocity changes. We use that distinction for the cost comparison only. The weights here act on outputs, not on those hooks.
+- **Feature addition** is different. [Zhang, Rao and Agrawala](https://arxiv.org/pdf/2302.05543v3), ControlNet §3.4, add branch outputs inside one backbone. [Solstice's control hooks](../../solstice_control.py) scale features before nonlinear decoding. Summing features need not sum velocity changes. We use that distinction for the cost comparison only. The weights here act on outputs, not on those hooks. [MaxFusion](../maxfusion-variance) is another rule for features: it picks by relative spread across channels.
 
 ### Example: one evaluation
 

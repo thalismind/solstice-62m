@@ -4,11 +4,11 @@
 
 Can a palette loss correct a wrong colour without just adding more weight to pixel error?
 
-**A strict target mask can't. A relative margin can.** The [nearest-palette loss](../nearest-palette-reversal) can pull a pixel towards the wrong teacher colour. Counting the loss only when the intended colour wins stops that pull, but the term then gives **no correction** at the wrong colour. Asking the intended colour to win by a margin pushes across the boundary between the colours instead.
+**A strict target mask can't. A relative margin can push back, but we don't recommend it:** one step can also lose a colour that was already right. The [nearest-palette loss](../nearest-palette-reversal) can pull a pixel towards the wrong teacher colour. Counting the loss only when the intended colour wins stops that pull, but the term then gives **no correction** at the wrong colour. Asking the intended colour to win by a margin pushes across the boundary between the colours instead.
 
-That push need not point straight back to the target. At equal gradient length, ordinary squared error corrects the pixel at least as fast to first order. And with three colours, improving the pixel can make the worst margin violation **larger**.
+That push need not point straight back to the target. At equal gradient length, ordinary squared error corrects the pixel at least as fast to first order. And with three colours, improving the pixel can make the worst margin violation **larger**. The first checks below look only at the direction of a very small step. In [larger steps](#one-finite-step) from constructed starts, the margin sometimes moved a pixel with the right nearest colour to a wrong one. Plain RGB error moving the pixel equally far never did. So we **rejected the relative margin as a replacement**.
 
-**No model was trained, and no sprites were drawn or tested.** These are CPU gradient checks on RGB errors that we built to sit near the switch between two colours, so the counts below aren't how often anything happens in real training. The masks and margins are comparisons, not options in the trainer or in [palette guidance during sampling](../palette-guidance).
+**No model was trained, and no sprites were drawn or tested.** These are CPU gradient and output-step checks on RGB errors that we built to sit near the switch between two colours, so the counts below aren't how often anything happens in real training. The masks and margins are comparisons, not options in the trainer or in [palette guidance during sampling](../palette-guidance).
 
 ## What we measured
 
@@ -112,9 +112,45 @@ RGB numbers below are in units of `1/128`. The rival is `c = (8,16,−8)`, with 
 
 The sign result concerns independent output velocities. It doesn't guarantee simultaneous separation, a successful finite step, the direction of a shared parameter update, or better model quality.
 
+## One finite step
+
+**Can the nearest colour change even as the pixel gets closer to its target?** Yes. In the two conflicts above the nearest colour was already wrong. Instead start inside the target's region, with `e = (3.96875, 13.953125, 1)` in grid units. The rivals are still `a = (8,0,0)` and `b = (−16,16,0)` relative to T. Their squared distances minus T's are **0.5 and 192.5**. M picks b alone: its violation is `256 − 192.5`, against `32 − 0.5` for a.
+
+For one velocity update `v − ηg` at `.2`, write `h = 2η/N`, `W = w + o`. With only one edited pixel the total B+O+M step is
+
+```text
+e′ = e − h (W e + 8 c)       c = active winner, mean at a positive tie, zero if inactive
+```
+
+Inside (`W = 1`), `h = 1/2048` moves red from 3.96875 to **4.02931**, past the midpoint at 4. **a wins**. Squared error falls from 211.441 to 209.995. The move is only 0.092 against an initial error length of 14.54.
+
+**Matched RGB** rescales the whole B+O+H gradient per example to the length of B+O+M, not just the auxiliary. At the same η it moves the same distance L straight towards T: `e′ = (1 − L/‖e‖)e`. Here T stays nearest and squared error falls to 208.772. For `L ≤ ‖e‖` that segment cannot lose a strict T win: every rival's squared distance minus T's is linear along it and positive at both ends.
+
+**What we counted.** A start is **strictly correct** when T is strictly nearest, and **strictly wrong** when one rival is strictly nearest. A strictly correct start is **lost** when a rival is strictly nearest after the step. A strictly wrong start is **fixed** when T is. Ties count as neither. In the grid below, T is strictly nearest when `x < 4` and `y − x < 16`, for `e = (x, y, 1)`. Of 64 errors, 28 meet both tests, seven tie T with a and 29 have one nearer winner. Four layouts give 112 strictly correct starts, 116 strictly wrong and 28 tied.
+
+**The steps.** Each start takes one fresh step at each of nine sizes: `h = 1/4096, 1/2048, 1/512, 1/256, 1/128, 1/64, 1/32, 1/16, 1/8`. So there are `112 × 9 = 1,008` correct starts and `116 × 9 = 1,044` wrong ones. **These steps move one pixel's velocity directly. The trainer doesn't do that:** it updates shared weights with Muon and AdamW over whole batches, so no `h` here stands for one of its learning rates. Many starts sit just beside a colour boundary on purpose. The counts depend on those choices and aren't rates.
+
+| Total step (B+O plus) | Correct starts lost, of 1,008 | Wrong starts fixed, of 1,044 |
+|---|---:|---:|
+| Relative M | 314 | 136 |
+| Matched RGB | 0 | 432 |
+| RGB H, unmatched | 0 | 445 |
+| Nearest P, unmatched | 0 | 0 |
+
+The smallest step lost none of its 112 correct starts, `h = 1/2048` lost 16 and `h = 1/8` lost 66. Half of the 314 losses started 1/32 of a grid unit from the boundary at `x = 4`. In **245** the error still decreased and `L < ‖e‖`. M can also help: at `(0,17,1)` inside, `h = 1/256` restores T while matched RGB leaves b nearest. Both fixed 96 wrong starts, M alone 40 and matched RGB alone 332 with strict outcomes. Matched RGB also fixed four where M ended tied. These are paired arithmetic checks, not independent samples. They don't establish training quality or the safety of P. In the [saved counts](finite_steps.csv), `evict` means lost and `inverse_h` is `1/h`.
+
+Use three blocks as below: T, T+a and T+b. Interior and outline give `W = 1` and `2.5`. Keeping the teacher interior, remove the input's diagonal neighbour `(12,6)` for `1.5`, or empty the input mask for `.15`. Unlike the first grid, batch one example per time `.2, .4, .6, .8, 1` together (`N = 20,480`). Only `.2` enables the auxiliaries. The [CPU calculation](palette_margin_step.py) reproduces that time directly from `e = (x, 1.5x + 7 + r, 1)` using its `XS` and `RS` lists.
+
+Print the counts and [check them](test_palette_margin_step.py) from this folder (Python 3.10+, pytest for the test):
+
+```sh
+python palette_margin_step.py
+python -m pytest -q --confcutdir=. test_palette_margin_step.py
+```
+
 ## Settings and reproduction
 
-The saved CPU float64 measurements used PyTorch 2.15.0, one thread, `v* = 0`. At rows `[12,15)` from column 6, place adjacent 3×3 opaque blocks: target `(16,−8,4)`, then target plus each listed offset. Elsewhere use transparent black, alpha `−1` versus `+1`. Edit `(13,7)` inside or `(12,7)` on the outline, zero-based. Grid blocks repeat c twice. Use `k = −2, 0, 1, 2−1/64, 2, 2+1/64, 3, 4−1/64, 4, 4+1/64, 5, 6, 8, 10`. Hold d fixed at `.4`, doubling e. [The settings generator](palette_margin.py) lists all stress offsets and errors at `.2`. Singleton keeps only the edited opaque pixel; empty removes all; background edits `(2,2)` outside the grid blocks. No subjects or seeds, no visual judgement or sampling intervals: the cases were chosen to hit boundaries, not to estimate frequencies.
+The original gradient grid and stress cases used CPU float64, PyTorch 2.15.0, one thread, `v* = 0`. At rows `[12,15)` from column 6, place adjacent 3×3 opaque blocks: target `(16,−8,4)`, then target plus each listed offset. Elsewhere use transparent black, alpha `−1` versus `+1`. Edit `(13,7)` inside or `(12,7)` on the outline, zero-based. Grid blocks repeat c twice. Use `k = −2, 0, 1, 2−1/64, 2, 2+1/64, 3, 4−1/64, 4, 4+1/64, 5, 6, 8, 10`. Hold d fixed at `.4`, doubling e. [The settings generator](palette_margin.py) lists all stress offsets and errors at `.2`. Singleton keeps only the edited opaque pixel; empty removes all; background edits `(2,2)` outside the grid blocks. No subjects or seeds, no visual judgement or sampling intervals: the cases were chosen to hit boundaries, not to estimate frequencies.
 
 From this folder, Python 3.10+ (standard library for the first command; CPU PyTorch and pytest for the second):
 
@@ -131,5 +167,5 @@ The [CPU tests](test_palette_margin.py) also differentiate new small opaque RGB 
 
 - **Background:** Liu, Gong and Liu, [Flow Straight and Fast](https://arxiv.org/abs/2209.03003) (straight paths), and Salimans and Ho, [Progressive Distillation](https://arxiv.org/abs/2202.00512) (teaching a shorter sampler). [How Solstice adapts them](../graph-vector-shading/README.md#sources).
 - **Related form:** the fixed margin on a difference of squared distances, cut off at zero, has the form of the triplet loss in Schroff, Kalenichenko and Philbin, [FaceNet](https://arxiv.org/abs/1503.03832). There the distances are between learned image embeddings, not RGB colours.
-- **Used:** Solstice (same files in `5c30af1` and `45a510b`), [step target, outline, nearest-palette loss and five-step settings](../../distill.py), [channel weights](../../solstice_data.py), and the [nearest-palette reversal and own-pixel comparison](../nearest-palette-reversal).
+- **Used:** Solstice (same files in `5c30af1`, `45a510b` and `a3b248c`), [step target, outline, nearest-palette loss and five-step settings](../../distill.py), [channel weights](../../solstice_data.py), and the [nearest-palette reversal and own-pixel comparison](../nearest-palette-reversal).
 - **Ours:** the mask and margin comparisons, tie conventions and counterexamples here. The background papers aren't sources for these losses.

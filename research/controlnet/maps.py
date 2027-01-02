@@ -28,8 +28,9 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from palette import oklab  # noqa: E402
 
-KINDS = ("edge", "scribble", "depth", "segmentation", "pose", "inpaint", "palette", "view", "view-map", "rough")
+KINDS = ("edge", "scribble", "depth", "segmentation", "pose", "inpaint", "palette", "view", "view-map", "rough")   # one net each
 CHANNELS = {"inpaint": 5, "palette": 125, "view": 4, "view-map": 4, "rough": 4}   # all others: 3
+UNION = ("edge", "scribble", "depth", "segmentation", "pose", "inpaint", "rough")   # what one net for all of them reads
 STORED = ("depth", "segmentation", "pose")
 PARTS = ("inpaint", "rough")   # can read a segmentation file
 JOINTS = ("head", "nose", "neck", "r_shoulder", "r_elbow", "r_hand", "l_shoulder", "l_elbow", "l_hand", "r_hip", "r_knee",
@@ -518,6 +519,57 @@ class Maps:
         if self.kind == "depth":
             return torch.cat([data[:, None].float() / 255, shape(sprites), torch.zeros_like(data[:, None].float())], 1)
         return region_colours(data, generator)
+
+
+class Several:
+    """Maps of several kinds for the same sprites, for a net that reads any of them together. files: estimate.py's .npz files for
+    depth, segmentation and pose; names: the data set's sprites, in order. has [N, kinds]: which maps a sprite can have."""
+
+    def __init__(self, files, names, kinds=UNION):
+        found = {}
+        for file in files:
+            with np.load(file) as z:
+                found[str(z["kind"])] = file
+        if gone := [k for k in STORED if k in kinds and k not in found]:
+            raise SystemExit(f"--maps: no file of {', '.join(gone)} maps")
+        self.kinds, self.missing, self.pairs = tuple(kinds), [], None
+        self.sources = {k: Maps(k, found.get("segmentation" if k in PARTS else k), names) for k in kinds}
+        self.has = torch.ones(len(names), len(kinds), dtype=torch.bool)
+        for n, k in enumerate(kinds):
+            if k in STORED:   # inpaint and rough only use a segmentation where there is one
+                self.has[self.sources[k].missing, n] = False
+
+    def keep(self, rows):
+        self.has = self.has[torch.as_tensor(rows)]
+        for source in self.sources.values():
+            source.keep(rows)
+        return self
+
+    def pick(self, count, generator, shares=(0.5, 0.35, 0.15)):
+        """What to train on: rows [count] and their maps [count, kinds]. Every kind comes first equally often, with a sprite that
+        has it; then more kinds that the sprite has. shares: of one map, two, three..."""
+        first = torch.randint(len(self.kinds), (count,), generator=generator)
+        place = torch.rand(count, generator=generator)
+        rows = torch.empty(count, dtype=torch.long)
+        for n in range(len(self.kinds)):
+            mine, have = first == n, self.has[:, n].nonzero()[:, 0]
+            if mine.any():
+                rows[mine] = have[(place[mine] * len(have)).long().clamp(max=len(have) - 1)]
+        more = torch.multinomial(torch.tensor(shares), count, replacement=True, generator=generator) + 1
+        order = torch.rand(count, len(self.kinds), generator=generator).masked_fill(~self.has[rows], 2.0)
+        order[torch.arange(count), first] = -1.0
+        return rows, (order.argsort(1).argsort(1) < more[:, None]) & self.has[rows]
+
+    def get(self, sprites, rows, present, flip=None, generator=None):
+        """{kind: maps} of `sprites`, as in Maps.get: zeros where present [B, kinds] says no."""
+        out = {}
+        for n, kind in enumerate(self.kinds):
+            out[kind] = torch.zeros(len(sprites), CHANNELS.get(kind, 3), 32, 32, device=sprites.device)
+            mine = present[:, n].nonzero()[:, 0]
+            if len(mine):
+                out[kind][mine.to(sprites.device)] = self.sources[kind].get(
+                    sprites[mine.to(sprites.device)], rows[mine], None if flip is None else flip[mine], generator).to(out[kind])
+        return out
 
 
 def region_colours(regions, generator=None):

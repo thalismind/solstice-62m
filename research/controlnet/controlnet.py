@@ -11,6 +11,12 @@ Regular and on Turbo. Without a map the hooks do nothing.
     control = attach(model)                  # a fresh branch, copied from the model: changes nothing until it is trained
     control = load(model, "control.safetensors")
     control.map = maps.edge(sprite)          # [1 or B, 3, 32, 32] (more channels for some kinds), see maps.py; None switches it off
+
+One branch for several kinds of map (UnionBranch), trained with train_controlnet.py --kind union:
+
+    control = load(model, "union.safetensors")
+    control.map = {"edge": maps.edge(sprite), "pose": figure}       # any of its kinds; what isn't in it is absent
+    control = load(model, "union.safetensors@edge")                 # the same file as an edge net: control.map = maps.edge(sprite)
 """
 import copy
 import sys
@@ -26,6 +32,7 @@ import generate as G  # noqa: E402
 from model import sinusoidal  # noqa: E402
 
 FORMAT = "solstice-controlnet-v1"
+UNION_FORMAT = "solstice-controlnet-union-v1"
 # what the branch copies from the model (the adaLN map only exists in models with ada_rank)
 COPIED = ("time_mlp", "pool_mlp", "pool_norm", "text_norm", "text_proj_outer", "stem_conv", "stem_blocks", "down_32",
           "ada_shared_outer", "outer_encoder", "down_16")
@@ -64,8 +71,8 @@ class Branch(nn.Module):
         if hasattr(self, "pool_mlp"):
             cond = cond + self.pool_mlp(self.pool_norm(pool))
         text = self.text_proj_outer(self.text_norm(tokens))
+        h, cond = self.read(control, self.stem_conv(x), cond)
         shared = self.ada_shared_outer(cond) if hasattr(self, "ada_shared_outer") else None
-        h = self.stem_conv(x) + self.read_map(control)
         for block in self.stem_blocks:
             h = block(h, cond)
         z = self.down_32(h)
@@ -75,6 +82,74 @@ class Branch(nn.Module):
             z = block(z, cond, self.rope, text, mask, shared)
         z = z.transpose(1, 2).reshape(size)
         return self.link_32(h), self.link_16(z), self.link_8(self.down_16(z))
+
+    def read(self, control, h, cond):
+        """Put the map into the stem's input h. cond: what the time and the prompt tell every block."""
+        return h + self.read_map(control), cond
+
+
+class Fusion(nn.Module):
+    """What several maps and the drawing tell each other: each one's features, averaged over the whole picture, are one token
+    of a transformer layer, and every map gets a shift for each channel back, the same at all positions. Starts at zero."""
+
+    def __init__(self, kinds, width, heads=8):
+        super().__init__()
+        self.heads = heads
+        self.name = nn.Parameter(torch.randn(kinds, width))
+        self.norm_1, self.norm_2 = nn.LayerNorm(width), nn.LayerNorm(width)
+        self.qkv, self.out = nn.Linear(width, 3 * width), nn.Linear(width, width)
+        self.mlp = nn.Sequential(nn.Linear(width, 4 * width), nn.GELU(), nn.Linear(4 * width, width))
+        self.shift = nn.Linear(width, width)
+        nn.init.zeros_(self.shift.weight)
+        nn.init.zeros_(self.shift.bias)
+
+    def forward(self, means, present, drawing):
+        """means [B, K, C], present [B, K] of bool, drawing [B, C] -> shifts [B, K, C]. Absent maps are not looked at."""
+        x = torch.cat([means + self.name, drawing[:, None]], 1)
+        b, n, c = x.shape
+        seen = F.pad(present, (0, 1), value=True)[:, None, None]
+        q, k, v = self.qkv(self.norm_1(x)).view(b, n, 3, self.heads, c // self.heads).permute(2, 0, 3, 1, 4).unbind(0)
+        x = x + self.out(F.scaled_dot_product_attention(q, k, v, attn_mask=seen).transpose(1, 2).reshape(b, n, c))
+        x = x + self.mlp(self.norm_2(x))
+        return self.shift(x[:, :-1])
+
+
+class UnionBranch(Branch):
+    """One branch for several kinds of map, one or more at a time, after xinsir's ControlNet++ for SDXL,
+    https://github.com/xinsir6/ControlNetPlus (not the paper of that name, arXiv 2404.07987):
+
+      which maps  one on/off number for each kind, through two layers, added to what the time tells every block
+      fusion      the maps' features are added up, each with its shift from Fusion
+
+    Ours: every kind has a small reader of its own, because their maps have different channels. The on/off numbers come from the
+    maps themselves, so a kind without a map leaves no trace, and a row without any map gets zeros."""
+
+    def __init__(self, model, channels):
+        """channels: {kind: channels of its map}"""
+        super().__init__(model)
+        del self.read_map
+        stem, wide = self.stem_conv.out_channels, self.time_mlp[-1].out_features
+        self.kinds = tuple(channels)
+        self.readers = nn.ModuleDict({k: nn.Sequential(nn.Conv2d(n, 32, 3, padding=1), nn.SiLU(), zero_conv(32, stem)) for k, n in channels.items()})
+        self.which = nn.Sequential(nn.Linear(len(channels), wide), nn.SiLU(), nn.Linear(wide, wide))
+        nn.init.zeros_(self.which[-1].weight)
+        nn.init.zeros_(self.which[-1].bias)
+        self.fusion = Fusion(len(channels), stem)
+
+    def read(self, control, h, cond):
+        """control: ({kind: maps [B, C, 32, 32]}, present [B, kinds])"""
+        maps, present = control
+        on = present[..., None].to(h.dtype)
+        seen = {k: self.readers[k](m) for k, m in maps.items()}
+        none = torch.zeros_like(h)
+        seen = torch.stack([seen.get(k, none) for k in self.kinds], 1)               # [B, kinds, C, 32, 32]
+        shift = self.fusion(seen.mean((3, 4)), present, h.mean((2, 3)))
+        h = h + ((seen + shift[..., None, None]) * on[..., None, None]).sum(1)
+        return h, cond + self.which(present.to(cond.dtype))
+
+    def forward(self, control, *args, **kwargs):
+        some = control[1].any(1)[:, None, None, None]
+        return tuple(torch.where(some, v, 0.0) for v in super().forward(control, *args, **kwargs))
 
 
 class ReferenceBranch(Branch):
@@ -159,10 +234,15 @@ class Control:
         given.pop("w", None)
         if (self.start, self.end) != (0.0, 1.0) and not self.now(given["t"]):
             return
-        rows, maps = len(given["x"]), self.map.to(given["x"])
+        self.features = self.branch(self.maps_for(given["x"]), **given)
+
+    def maps_for(self, x):
+        return self.fit(self.map.to(x), len(x))
+
+    def fit(self, maps, rows):
         if rows % len(maps):
             raise ValueError(f"{len(maps)} maps for a batch of {rows}")
-        self.features = self.branch(maps.repeat(rows // len(maps), 1, 1, 1), **given)
+        return maps.repeat(rows // len(maps), *[1] * (maps.dim() - 1))
 
     def now(self, t):
         """Is the drawing, at time t (1 noise, 0 finished), between start and end?"""
@@ -184,23 +264,79 @@ class Control:
             hook.remove()
 
 
+class UnionControl(Control):
+    """Control for a UnionBranch. map: {kind: maps}, as in Control for each; an empty one switches it off. present [B, kinds]
+    of bool says which rows have which map (None: every row has all that are given)."""
+
+    present = None
+
+    def run(self, model, args, kwargs):
+        if self.map is not None and not isinstance(self.map, dict):
+            raise TypeError("this net reads several kinds of map: give {kind: map}, or load FILE@KIND")
+        if self.map is not None and (odd := set(self.map) - set(self.branch.kinds)):
+            raise ValueError(f"no map of this net: {', '.join(sorted(odd))}; it reads {', '.join(self.branch.kinds)}")
+        self.features = None
+        if self.map:
+            super().run(model, args, kwargs)
+
+    def maps_for(self, x):
+        maps = {k: self.fit(m.to(x), len(x)) for k, m in self.map.items()}
+        if self.present is not None:
+            return maps, self.fit(self.present.to(x.device), len(x))
+        return maps, torch.tensor([[k in maps for k in self.branch.kinds]], device=x.device).expand(len(x), -1)
+
+
+class OneKind:
+    """A UnionControl used as a net for one kind: map and strength as in Control."""
+
+    def __init__(self, control, kind):
+        self.control, self.kind = control, kind
+
+    map = property(lambda self: (self.control.map or {}).get(self.kind), lambda self, m: setattr(self.control, "map", None if m is None else {self.kind: m}))
+    strength = property(lambda self: self.control.strength, lambda self, v: setattr(self.control, "strength", v))
+    start = property(lambda self: self.control.start, lambda self, v: setattr(self.control, "start", v))
+    end = property(lambda self: self.control.end, lambda self, v: setattr(self.control, "end", v))
+
+    def __getattr__(self, name):
+        return getattr(self.control, name)
+
+
 def attach(model, channels=3, hidden=None, reference=False):
-    """reference: the map is another sprite, and the branch looks at it (ReferenceBranch)."""
+    """reference: the map is another sprite, and the branch looks at it (ReferenceBranch). channels: for a net that reads
+    several kinds of map, {kind: channels}."""
     device = next(model.parameters()).device
+    if isinstance(channels, dict):
+        return UnionControl(model, UnionBranch(model, channels).to(device))
     return Control(model, (ReferenceBranch(model) if reference else Branch(model, channels, hidden)).to(device))
 
 
 def save(control, path, meta):
     from safetensors.torch import save_file
     state = {k: v.detach().float().cpu().contiguous() for k, v in control.branch.state_dict().items()}
-    save_file(state, str(path), metadata={"format_version": FORMAT, **{k: str(v) for k, v in meta.items()}})
+    kinds = getattr(control.branch, "kinds", None)
+    form = {"format_version": UNION_FORMAT, "kinds": ",".join(kinds)} if kinds else {"format_version": FORMAT}
+    save_file(state, str(path), metadata={**form, **{k: str(v) for k, v in meta.items()}})
 
 
 def load(model, path):
-    """Attach a trained branch to Regular or Turbo of the same release -> Control."""
+    """Attach a trained branch to Regular or Turbo of the same release -> Control. FILE@KIND: a net for several kinds of map,
+    used as a net for this one."""
     from safetensors import safe_open
-    with safe_open(str(path), framework="pt", device="cpu") as f:
+    path, _, kind = str(path).partition(".safetensors@")
+    path += ".safetensors" if kind else ""
+    with safe_open(path, framework="pt", device="cpu") as f:
         meta, state = f.metadata() or {}, {k: f.get_tensor(k) for k in f.keys()}
+    if meta.get("format_version") == UNION_FORMAT:
+        kinds = meta["kinds"].split(",")
+        if kind and kind not in kinds:
+            raise SystemExit(f"{path} reads {', '.join(kinds)}, not {kind}")
+        control = attach(model, {k: state[f"readers.{k}.0.weight"].shape[1] for k in kinds})
+        control.branch.load_state_dict(state)
+        control.branch.eval().requires_grad_(False)
+        control.kind = "union"
+        return OneKind(control, kind) if kind else control
+    if kind:
+        raise SystemExit(f"{path} reads one kind of map: leave out @{kind}")
     if meta.get("format_version") != FORMAT:
         raise SystemExit(f"{path}: not a control branch")
     hidden, channels = state["read_map.0.weight"].shape[:2] if "mark" not in state else (None, 4)

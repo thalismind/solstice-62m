@@ -459,7 +459,7 @@ End each caption with its view, such as "side view, facing right".
 
 ## Two nets at once
 
-**Two nets that control different things work together, without training anything.** Give each its own map and its usual strength, and their features add up. In our test, five of the seven pairs got both things right more often than either net alone. The other two didn't: depth with segmentation, and a new body under the same head.
+**Two nets that control different things work together, without training anything.** Give each its own map and its usual strength, and their features add up. In our test on Turbo, five of the seven pairs got both things right more often than either net alone. The other two didn't: depth with segmentation, and a new body under the same head. On Regular we tried three pairs, and the gain wasn't clear for any of them.
 
 ![Fourteen sprites: the source, its two maps, and what the first net, the second net and both together drew](multi.png)
 
@@ -480,7 +480,7 @@ python generate.py --control controlnet/edge.safetensors --control-image render.
 
 ### Which pairs help?
 
-Turbo 20-step. Success means the right subject and both maps kept. The last two columns are the differences in points, with 95% intervals over the subjects.
+**Turbo 20-step.** Success means the right subject and both maps kept. The last two columns are the differences in points, with 95% intervals over the subjects.
 
 | Nets | For | First alone | Second alone | Both | Both minus first | Both minus second |
 |---|---|---:|---:|---:|---:|---:|
@@ -497,7 +497,16 @@ Turbo 20-step. Success means the right subject and both maps kept. The last two 
 - **A new body under the same head:** the pose net does the work. In this test every method puts the kept pixels back, so the pose net alone keeps the head too, and the inpaint net adds nothing we could measure. `generate.py` still needs the inpaint net for this, since that is what takes the mask.
 - **Depth with segmentation:** no clear gain. Both maps describe the same shape, and one of them is enough.
 - **Naming the colours is still better than the palette net with a filled outline:** the edge net alone, with the colours in the prompt, succeeds in 85% of the drawings, and edge with palette in 68% (-17, -22 to -12). With a scribble the two are about equal (47% each).
-- **Only Turbo 20-step was tested** with two nets, not Regular.
+
+**Regular,** three of the pairs, 1 seed, with the limits and strengths from Turbo:
+
+| Nets | For | First alone | Second alone | Both | Both minus first | Both minus second |
+|---|---|---:|---:|---:|---:|---:|
+| **edge + rough** | The lines of a sprite and its flat colours | 33% | 0% | **40%** | +6 (-2 to +15) | +40 (+25 to +54) |
+| **pose + rough** | A placeholder and a stick figure | 36% | 30% | **54%** | +18 (+0 to +38) | +23 (+5 to +41) |
+| **inpaint + pose** | New headwear for a posed character | 47% | 52% | **56%** | +9 (-1 to +18) | +4 (+0 to +8) |
+
+**On Regular the rates are close to Turbo's, but no pair clearly beats both nets alone.** Two of the three tests have fewer drawings than on Turbo, so the intervals are wider. The sum is again clearly better than the average and MaxFusion's rule for edge with rough. For the other two pairs there is no clear difference.
 
 ### Sum, average or something smarter?
 
@@ -525,7 +534,7 @@ Turbo 20-step. Success means the right subject and both maps kept. The last two 
 - **Maps that contradict each other weren't tested.** All pairs here fit together, or nearly.
 - **We didn't test every pair,** and no three nets together.
 
-**The rule,** fixed before the test: *better than either alone* if the 95% interval of the difference in success is above zero against both nets. The plain sum meets it for five of the seven pairs. Strengths were chosen on other subjects than the test's.
+**The rule,** fixed before the test: *better than either alone* if the 95% interval of the difference in success is above zero against both nets. The plain sum meets it for five of the seven pairs on Turbo, and for none of the three on Regular. Strengths were chosen on other subjects than the test's.
 
 `python research/controlnet/evaluate_multi.py table` prints these numbers and every interval from [our scores](scores-multi.npz), the choice of the settings included. The drawings aren't in the repository. The test is [`evaluate_multi.py`](evaluate_multi.py), and the other ways to combine two nets are in [`combine.py`](combine.py).
 

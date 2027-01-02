@@ -182,13 +182,16 @@ def test_the_whole_test_runs(tmp_path, monkeypatch):
 def test_the_published_scores_give_the_numbers_of_the_page():
     z = dict(np.load(Path(X.__file__).with_name("scores-multi.npz")))
     limit, page = json.loads(str(z["chosen"]))["limits"], Path(X.__file__).with_name("README.md").read_text()
-    mine = {k.removeprefix("turbo/"): v for k, v in z.items() if k.startswith("turbo/")}
-    for task, about in json.loads(str(mine.pop("about"))).items():
-        who = np.array(about["who"])
-        found = X.results(mine, task, who, limit[task])
-        rate = [f"{100 * found[m]['success'].mean():.0f}%" for m in ("first", "second", "sum")]
-        assert "| {} | {} | **{}** |".format(*rate) in page, task
-        assert (X.verdict(found, "sum", who) == "better than either alone") == (task not in ("new-pose", "depth-parts"))
+    for run, better in ("turbo", set(X.TASKS) - {"new-pose", "depth-parts"}), ("regular", set()):
+        mine = {k.removeprefix(run + "/"): v for k, v in z.items() if k.startswith(run + "/")}
+        tasks = json.loads(str(mine.pop("about")))
+        assert len(tasks) == {"turbo": 7, "regular": 3}[run]
+        for task, about in tasks.items():
+            who = np.array(about["who"])
+            found = X.results(mine, task, who, limit[task])
+            rate = [f"{100 * found[m]['success'].mean():.0f}%" for m in ("first", "second", "sum")]
+            assert "| {} | {} | **{}** |".format(*rate) in page, task
+            assert (X.verdict(found, "sum", who) == "better than either alone") == (task in better)
 
 
 sample = X.G.sample

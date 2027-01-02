@@ -2,7 +2,7 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. Pose is trained but not tested yet.
+Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. For pose we looked at sheets: [most poses carry over](#pose) to another character, but kicks come out lower.
 
 [`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [inpaint](#inpaint) and [palette](#palette) included. A net for [another view](#another-view) of a character is tested but not released.
 
@@ -142,7 +142,7 @@ python research/controlnet/evaluate_controlnet.py score --kind edge --drawings m
 
 The source sprites, the plain prompt and the guide can be redrawn from the public weights. So can one of the two trainings of each net: `edge-2`, `depth-1`, `segmentation-1` and `scribble-1` are [the published files](https://huggingface.co/ThalisAI/solstice-62m-controlnet). The other training's drawings can be scored again but not redrawn. A redraw isn't identical to the last bit: in ours, under 0.4% of the pixels changed by more than 8 of 255 levels.
 
-**Not tested yet:** pose. Its net is trained, but the test needs poses marked by hand. For edge, depth, segmentation and scribble, the strengths other than the chosen one have no published scores.
+**Looked at, but not scored:** [pose](#pose). A score needs poses marked by hand. For edge, depth, segmentation and scribble, the strengths other than the chosen one have no published scores.
 
 ## Use the trained nets
 
@@ -159,6 +159,14 @@ python research/controlnet/draw_controlnet.py --control controlnet/edge.safetens
 ```
 
 The source is a 32×32 PNG with a transparent background, and both make the map from it. They draw the same pixels for the same seed. In the second command, use strength 0.6 for edge and depth, 1.2 for segmentation and scribble, and 1.0 for pose.
+
+## Pose
+
+![Five characters, their stick figures, and a skeleton and a goblin drawn in the same poses](pose.png)
+
+*Top to bottom: the source sprite, its stick figure, and two new characters. The prompts are "skeleton" and "green goblin in a brown tunic", each with the view. Turbo 20-step, strength 1.0.*
+
+**Most poses carry over.** The punch, the sitting pose and the run come through in both characters. Both kicks came out lower than the ninja's, and the goblin didn't raise its arms like the knight. This is what we saw on sheets, not a score.
 
 ## Inpaint
 

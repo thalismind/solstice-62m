@@ -182,7 +182,7 @@ python generate.py --control controlnet/all-in-one.safetensors --control-kind ed
 - **Give two maps that fit together.** If they disagree, stray pieces can be left in the sprite.
 - Three maps work too, but we didn't test that.
 
-**From a finished map:** use `--control-map pose.png` instead of `--control-image`. It works with every net. The map is a 32×32 PNG in the net's own colours, which are the same as in our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet).
+**From a finished map:** use `--control-map pose.png` instead of `--control-image`. It works with every net. The map is a 32×32 PNG in the net's own colours, which are the same as in our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet). Ready-made pose and depth maps are in the [control map library](https://huggingface.co/datasets/ThalisAI/solstice-62m-control-maps).
 
 | Option | What it does |
 |---|---|

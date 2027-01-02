@@ -18,6 +18,8 @@ We used previously generated sprites and measured how the losses responded to sy
 
 **Supplement:** [Transparent padding and gradient support](padding-support.md) shows why a transparent border and a frame-touching edge give different gradients for the same edit.
 
+**See also:** [Material-specific adjacency](../material-specific-adjacency) checks on synthetic panels how a shared colour average carries a gradient from one material to another.
+
 ## Background
 
 Solstice learns red, green, blue and alpha (RGBA) pixels. In step distillation, an optional penalty measures how far a pixel is from the nearest colour in the teacher's sprite. Swapping two shades already in that palette costs nothing under that penalty alone. The ordinary pixel loss still sees the swap.

@@ -18,6 +18,8 @@ We used previously generated sprites and measured how the losses responded to sy
 
 **Supplement:** [Transparent padding and gradient support](padding-support.md) shows why a transparent border and a frame-touching edge give different gradients for the same edit.
 
+**Supplement:** [Pixel replication and shared gradients](replication.md) turns every pixel of a made-up panel into a 2 × 2 block and checks which losses still ask for the same correction.
+
 **See also:** [Material-specific adjacency](../material-specific-adjacency) checks on synthetic panels how a shared colour average carries a gradient from one material to another.
 
 **See also:** [Nearest-palette reversal](../nearest-palette-reversal) checks when the palette penalty in step distillation pulls a pixel towards the wrong colour. [Palette margin](../palette-margin) compares masks and margins for that penalty.

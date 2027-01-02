@@ -43,7 +43,7 @@ Two deterministic synthetic fixtures, one edit each, no seeds. These are numeric
 
 Specifically, alpha is mapped to [0, 1], so the jump error is −0.25. The silhouette averages over 16 exposed sides. Because the clean estimate is `−v` and the jump is inside minus outside, the derivative of the jump with respect to the outside velocity is +0.5. Its contribution to the silhouette gradient is `2 × (−0.25) × 0.5 / 16`. J halves it to **−1/128**. This is the only extra entry, at padded row 31, column 15. It accounts for the entire rescaled mismatch. No scalar can add that entry to the smaller field.
 
-This checks [padding with fixed art](prior-gradients.md#padding-without-changing-the-drawing), not transfer between native resolutions. Changing the drawing can change the contacts, perimeter and profiles. The area factor is a scale reference, not a training recommendation or evidence of better drawings.
+This checks [padding with fixed art](prior-gradients.md#padding-without-changing-the-drawing), not transfer between native resolutions. [Repeating pixels](replication.md) is a different change again. Changing the drawing can change the contacts, perimeter and profiles. The area factor is a scale reference, not a training recommendation or evidence of better drawings.
 
 ## CPU replay
 

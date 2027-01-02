@@ -19,6 +19,8 @@ Solstice knows where a pixel is from [rotary position encoding](https://arxiv.or
 
 Stretching isn't a new idea. [Position Interpolation](https://arxiv.org/abs/2306.15595) does the same to let language models read longer texts, and [DyPE](https://arxiv.org/abs/2510.20766) changes positions while drawing large images. Both are related work: our code wasn't based on them.
 
+[How the stretched positions are worked out](#how-the-stretched-positions-are-worked-out), with every grid checked, is at the end of this page.
+
 ## Sampling methods
 
 - **Direct:** start from noise at 48×48. You get a different sprite from the 32×32 one with the same seed, and it fills more of the canvas.
@@ -194,3 +196,62 @@ Test: `python -m pytest research/stretched-position-encoding/test_stretched_posi
   - Restarting from a noised picture: Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073).
   - Patches that count less towards their edges: Barbero Jiménez, [Mixture of Diffusers](https://arxiv.org/abs/2302.02412).
 - **Ours:** sharing the last estimate between patches, and the colour merge before Scale2x and Scale3x and the reduction after them.
+
+## How the stretched positions are worked out
+
+Enlarging a sprite takes each place on the **small grid**, the one the model was trained on, to a place on the **large grid**, the new canvas. The sampler needs the way back, the *inverse mapping*: for each place on the large grid, where would it lie on the small one? It gives the model that position, often a fraction. The sprite itself isn't shrunk; only the position numbers change.
+
+**This section checks coordinates only.** No model was trained or run for it, no sprites were drawn, and it says nothing about better drawings. The pictures and counts above are a separate test.
+
+**One pixel by hand.** Take pixel 10 in a row of 64, counting from 0.
+
+1. Its middle is 10.5 pixels from the left edge.
+2. The small grid has 32 pixels over the same width, so each is twice as wide. The same spot is 10.5 / 2 = 5.25 small pixels from the edge.
+3. Small pixel 0 has its middle at ½, so take off ½: the position is **4.75**.
+
+Pixel 11 gets 5.25. The two cover small pixel 5, and their average is exactly 5. Counting on (extended) would call them 10 and 11.
+
+### The rule for every grid
+
+The model works on three grids: every pixel, a middle grid with half as many places per side, and a core grid with a quarter. Let `s` be a grid's side in the 32×32 model, `n` its side on the new canvas, and `j` a row or column there, from 0 to `n − 1`:
+
+- **Stretched:** `p(j) = (j + ½) × s/n − ½`. At 64×64 that's `j/2 − ¼`.
+- **Extended:** `p(j) = j`.
+
+Rows and columns use the same rule. These are the stretched positions in [`canvas.py`](canvas.py):
+
+| Canvas | Side: pixel / middle / core | Step | First position | Last position: pixel / middle / core |
+|---|---|---:|---:|---|
+| 32×32 | 32 / 16 / 8 | 1 | 0 | 31 / 15 / 7 |
+| 48×48 | 48 / 24 / 12 | 2/3 | −1/6 | 31 1/6 / 15 1/6 / 7 1/6 |
+| 64×64 | 64 / 32 / 16 | 1/2 | −1/4 | 31 1/4 / 15 1/4 / 7 1/4 |
+
+**It's the edges of the canvas that line up, not the first and last pixel centres.** That's why the ends fall just outside the trained range. Lining up those centres instead would give each grid its own step: at 64×64, 31/63, 15/31 and 7/15. With the edges lined up, the step is the same on all three, and each place on a coarser grid sits exactly between the two finer ones it covers. Resizing images with half-pixel centres works the same way.
+
+### Does the quarter pixel matter?
+
+Hardly, in this model. Rotary encoding turns the numbers of each image place by an angle that grows with its position. When two image places are compared, only the **difference** between their angles counts ([RoFormer](https://arxiv.org/pdf/2104.09864v5), equation 16). `j/2` and `j/2 − ¼` have the same differences, so they agree apart from rounding. Extended positions have differences twice as large at 64×64. Attention to the prompt doesn't use positions at all in [`model.py`](../../model.py).
+
+### The check
+
+[12 CPU tests](test_stretched_position_geometry.py) cover the positions, edges, way back and neighbouring grids at 32, 48 and 64, and the sine and cosine tables for both numberings. They call `positions` and `rotary` from `canvas.py`, not the model, and need no weights:
+
+```sh
+python -m pytest -q research/stretched-position-encoding/test_stretched_position_geometry.py
+```
+
+### Training with such positions
+
+Others have done it, as listed below. We haven't tested it here. At commit 6654330 the public [`train_model.py`](../../train_model.py) trains on 32×32 sprites with whole-number positions and has no option for a larger canvas. [`train_head.py`](../../train_head.py) is something else: it adds layers around the frozen 32×32 model.
+
+### Earlier work on these positions
+
+None of this is a new method. We read the linked code for comparison and didn't run it.
+
+- **Diffusion, without training:** Zhuo and others, [Lumina-Next](https://arxiv.org/pdf/2406.18583v1) (§2.2), compare both numberings for large pictures. They too find that counting on repeats content. They also report a cost of stretching: places close together become harder to tell apart. Lu and others, [FiT](https://arxiv.org/pdf/2402.12376v4) (Table 4), found that stretching made their own model worse at all three sizes tried. So it isn't a safe choice for every model.
+- **Diffusion, in training:** Li and others, [Hunyuan-DiT](https://arxiv.org/pdf/2405.08748v1) (§2.1), compare extended and "centralized interpolative" positions for training at several sizes, and prefer the second. In their [code](https://github.com/Tencent/HunyuanDiT/blob/bf37693476a86e281006173ddd364debbb3c3624/hydit/modules/posemb_layers.py#L13-L59), a square 1024 px picture with a [512 px base](https://github.com/Tencent/HunyuanDiT/blob/bf37693476a86e281006173ddd364debbb3c3624/hydit/modules/posemb_layers.py#L213-L243) gets `j/2`.
+- **Pixel centres on several grids:** Crowson and others, [HDiT](https://arxiv.org/pdf/2401.11605v2) (appendix E.2), [number centres between fixed edges](https://github.com/crowsonkb/k-diffusion/blob/4601bf085320592473f681a62808ed873d17fad5/k_diffusion/models/axial_rope.py#L31-L68) and [average them](https://github.com/crowsonkb/k-diffusion/blob/4601bf085320592473f681a62808ed873d17fad5/k_diffusion/models/image_transformer_v2.py#L52-L54) for coarser grids. Same geometry, different [frequencies](https://github.com/crowsonkb/k-diffusion/blob/4601bf085320592473f681a62808ed873d17fad5/k_diffusion/models/image_transformer_v2.py#L234-L248).
+- **Not every frequency alike:** Wang and others, [FiTv2](https://arxiv.org/pdf/2410.13925v2), train further at higher resolution with an [NTK-aware rule](https://github.com/whlzy/FiT/blob/b22b7b0ac4bf841242711f5c20703d072708270e/configs/fitv2/config_fitv2_hr_xl.yaml#L24-L53), which leaves the fastest frequency as it was. Ours slows all of them equally.
+- **Recognizing images:** Fang and others, [EVA-02](https://arxiv.org/pdf/2303.11331v2), go from 16 to 32 places per side with [`j/2`](https://github.com/baaivision/EVA/blob/5623d08bb08a8268c7bc18e1d9b8b4bd651fe4d9/EVA-02/asuka/rope.py#L120-L131).
+- **Language models:** Chen and others, [Position Interpolation](https://arxiv.org/pdf/2306.15595v2), credit [SuperHOT](https://kaiokendev.github.io/til#extending-context-to-8k) by kaiokendev for the same idea at the same time.
+- **Positions added to the input instead of rotary ones:** Xie and others, [DiffFit](https://arxiv.org/pdf/2304.06648v6) (§4.3), halve the coordinates to go from 256 to 512 px. Chen and others, [PixArt-α](https://arxiv.org/pdf/2310.00426v3) (appendix A.5), follow them ([code](https://github.com/PixArt-alpha/PixArt-alpha/blob/cac2fd3b4544cf7620d8fbbf8b19d97ffcb85892/diffusion/model/nets/PixArt.py#L217-L228)). Esser and others, [SD3](https://arxiv.org/pdf/2403.03206v1) (§5.3.2), also rescale the grid. There a shared shift needn't cancel.

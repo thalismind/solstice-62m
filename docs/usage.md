@@ -148,19 +148,32 @@ python generate.py --control controlnet/edge.safetensors --control-image knight.
   --prompt "knight made of blue ice, front view" --output ice.png
 ```
 
+**Two or more at once:** give `--control` again, each with its own options after it. The nets add up. Here one small 3D render, 32×32 with a transparent background, gives both the lines and the colours:
+
+```sh
+python generate.py --control controlnet/edge.safetensors --control-image render.png \
+  --control controlnet/rough.safetensors --control-image render.png \
+  --prompt "small house with cream walls, a red roof and a brown door, three-quarter view" --output house.png
+```
+
+- Start with each net's usual strength. In our tuning test, half strengths were mostly worse.
+- Name only what this view shows. A door in the prompt is often drawn on a wall that has none.
+- Only one of the nets can be an inpaint net.
+
 | Option | What it does |
 |---|---|
-| `--control` | the ControlNet file. Its kind is read from the file |
+| `--control` | the ControlNet file. Its kind is read from the file. Can be given more than once |
 | `--control-image` | your sprite: a 32×32 PNG with a transparent background. The map is made from it. For rough, your placeholder, without an outline |
 | `--control-mask` or `--control-box` | inpaint only: the area to redraw, as a 32×32 picture (white is redrawn) or as a box: left, top, right and bottom in pixels |
 | `--control-colours` | palette only: 4 to 16 colours, a preset name or `"#rrggbb,#rrggbb,..."`. Or give `--control-image` to take a sprite's main colours |
 | `--control-strength` | default: 0.6 for inpaint, edge and depth, 1.2 for segmentation, scribble, palette and rough, 1.0 for pose |
+| `--control-start` and `--control-end` | the part of the drawing in which the net works, from 0 (the first step) to 1 (the last). Default: all of it |
 
 - **For exact colours,** use [`--palette`](#palette-lock), not the palette net. It works together with the other nets; with inpaint it only changes the area.
 - **Rough takes its colours mostly from the prompt.** Without them it keeps the layout but often picks other colours. To keep the placeholder's own colours more closely, use [`--init-image`](#picture-and-doodle-to-sprite), which looks less finished.
 - **Depth, segmentation and pose** download a small extra model that makes the map. Pose also needs `scipy`.
 - **Works with** `--batch`, `--prompts-file`, `--lora`, and Regular as well as Turbo. It needs a `.safetensors` model of 1.0 and the torch engine, without `--compile`, `--cuda-graph`, BNS or fitted schedules.
-- **In Python:** `generate(prompt, control=solstice_control.make_control("inpaint.safetensors", image="knight.png", box=(0, 0, 32, 13)))`.
+- **In Python:** `generate(prompt, control=solstice_control.make_control("inpaint.safetensors", image="knight.png", box=(0, 0, 32, 13)))`. For several nets, give a list.
 
 How the nets work and how they were tested: [the ControlNet research page](https://github.com/thalismind/solstice-62m/tree/main/research/controlnet).
 

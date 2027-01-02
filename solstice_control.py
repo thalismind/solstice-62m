@@ -19,6 +19,8 @@ trained on; a test there compares the two.
     spec = make_control("inpaint.safetensors", image="knight.png", box=(0, 0, 32, 13))
     image = generate.generate("knight wearing a golden crown, front view", control=spec)
 
+Two or more at once, control=[spec, spec]: each reads its own map, and what they find is added up (section 3.4 of the paper).
+
 depth, segmentation and pose need transformers, pose also scipy, and download their model on first use.
 """
 import copy
@@ -102,6 +104,10 @@ class Control:
 
     def __init__(self, model, branch):
         self.branch, self.map, self.strength, self.features = branch, None, 1.0, None
+        self.start, self.end = 0.0, 1.0   # the part of the drawing it works in: 0 is pure noise, 1 the finished sprite
+        self.hook(model)
+
+    def hook(self, model):
         width = model.outer_dim, model.stem_conv.out_channels
         self.hooks = [model.register_forward_pre_hook(self.run, with_kwargs=True),
                       model.up_16.register_forward_pre_hook(lambda m, a: self.add(a, 2, 0)),
@@ -115,10 +121,17 @@ class Control:
             return
         given = {**dict(zip(("x", "t", "pool", "tokens", "mask", "w", "sc"), args)), **kwargs}
         given.pop("w", None)
+        if (self.start, self.end) != (0.0, 1.0) and not self.now(given["t"]):
+            return
         rows, maps = len(given["x"]), self.map.to(given["x"])
         if rows % len(maps):
             raise ValueError(f"{len(maps)} maps for a batch of {rows}")
         self.features = self.branch(maps.repeat(rows // len(maps), 1, 1, 1), **given)
+
+    def now(self, t):
+        """Is the drawing, at time t (1 noise, 0 finished), between start and end?"""
+        done = 1 - float(t.flatten()[0]) + 1e-6
+        return self.start <= done and (done < self.end or self.end >= 1)
 
     def add(self, args, level, start):
         """Add a feature map to the channels from `start` on (the fuse convolutions read [decoder, skip])."""
@@ -394,6 +407,8 @@ class Spec:
     source: torch.Tensor = None    # the sprite, [1, 4, 32, 32] in -1..1
     area: torch.Tensor = None      # inpaint: 1 where it is redrawn, [1, 1, 32, 32]
     colours: torch.Tensor = None   # palette: [K, 3] in 0..1
+    start: float = 0.0             # the part of the drawing it works in: 0 is pure noise, 1 the finished sprite
+    end: float = 1.0
 
 
 def read_kind(path):
@@ -444,13 +459,16 @@ def read_area(mask=None, box=None):
     return area
 
 
-def make_control(path, image=None, mask=None, box=None, colours=None, strength=None):
+def make_control(path, image=None, mask=None, box=None, colours=None, strength=None, start=0.0, end=1.0):
     """A ControlNet for generate(control=...).
 
     image: the 32x32 sprite the map is made from, or for rough the placeholder itself (a PIL image or a path). mask or box: what an inpaint net redraws. colours:
     for a palette net, 4 to 16 of them as for --palette (or give image, and its own main colours are used). strength: default
-    the one recommended for the net's kind (STRENGTH)."""
+    the one recommended for the net's kind (STRENGTH). start, end: the part of the drawing the net works in, from 0 (noise) to 1
+    (finished): end=0.5 leaves it out of the second half."""
     kind = read_kind(path)
+    if not 0 <= start < end <= 1:
+        raise ValueError("a net's start and end are parts of the drawing, from 0 to 1, and the start comes first")
     if kind != "inpaint" and (mask is not None or box is not None):
         raise ValueError(f"a mask or a box is for inpaint nets; this is a net for {kind}")
     if kind != "palette" and colours is not None:
@@ -469,7 +487,7 @@ def make_control(path, image=None, mask=None, box=None, colours=None, strength=N
     elif kind == "palette":
         colours = colours_of(source)[0]
     area = read_area(mask, box) if kind == "inpaint" else None
-    return Spec(Path(path), kind, STRENGTH[kind] if strength is None else strength, source, area, colours)
+    return Spec(Path(path), kind, STRENGTH[kind] if strength is None else strength, source, area, colours, start, end)
 
 
 @torch.inference_mode()
@@ -506,19 +524,27 @@ class KeepRest:
 
 
 @torch.inference_mode()
-def attach(backend, spec, hook=None):
-    """Put the net on a PyTorch backend -> the hook for generate.sample(palette=...). hook: the one it would have had."""
+def attach(backend, specs, hook=None):
+    """Put the net, or each of a list of nets, on a PyTorch backend -> the hook for generate.sample(palette=...). hook: the one
+    it would have had. Several nets add up: each one's features go to the same places in the model."""
     from safetensors.torch import load_file
+    specs = [specs] if isinstance(specs, Spec) else list(specs)
     if not hasattr(backend, "model") or getattr(backend, "engine", None) is not None or getattr(backend, "compiled", False) \
             or getattr(backend, "cuda_graph", False):
         raise ValueError("a ControlNet needs a .safetensors model with the torch engine, without --compile and --cuda-graph")
-    state = load_file(str(spec.path))
-    hidden, channels = state["read_map.0.weight"].shape[:2]
-    branch = Branch(backend.model, channels, hidden).to(backend.device)
-    try:
-        branch.load_state_dict(state)
-    except RuntimeError as e:
-        raise ValueError(f"{spec.path.name} doesn't fit this model; the nets are for Solstice 62M 1.0 (d62-1224): {e}") from e
-    control = Control(backend.model, branch.eval().requires_grad_(False))
-    control.map, control.strength = make_map(spec, backend.device).to(backend.device), spec.strength
-    return KeepRest(spec.source, spec.area, hook) if spec.kind == "inpaint" else hook
+    if sum(spec.kind == "inpaint" for spec in specs) > 1:
+        raise ValueError("only one inpaint net at a time: each keeps everything outside its own area. Give one net both areas in a mask")
+    for spec in specs:
+        state = load_file(str(spec.path))
+        hidden, channels = state["read_map.0.weight"].shape[:2]
+        branch = Branch(backend.model, channels, hidden).to(backend.device)
+        try:
+            branch.load_state_dict(state)
+        except RuntimeError as e:
+            raise ValueError(f"{spec.path.name} doesn't fit this model; the nets are for Solstice 62M 1.0 (d62-1224): {e}") from e
+        control = Control(backend.model, branch.eval().requires_grad_(False))
+        control.map, control.strength = make_map(spec, backend.device).to(backend.device), spec.strength
+        control.start, control.end = spec.start, spec.end
+        if spec.kind == "inpaint":
+            hook = KeepRest(spec.source, spec.area, hook)
+    return hook

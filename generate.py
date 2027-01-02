@@ -1014,7 +1014,7 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
 
     control: a ControlNet and what it reads, from solstice_control.make_control: an inpaint net with a sprite and the area to
     redraw, a net that follows a sprite's edges, depth, parts, scribble or pose, or a palette net (.safetensors with the
-    torch engine).
+    torch engine). Or a list of them, to use several at once.
 
     settings: a dict to receive the steps, sampler and scheduler actually used (defaults filled in), e.g.
     for a1111_parameters().
@@ -1051,8 +1051,9 @@ def generate(prompt, checkpoint=None, seed=0, steps=None, guidance=4.0, device="
 
 
 def attach_control(backend, control, palette=None):
-    """Put a ControlNet (solstice_control.make_control, or None) on a backend -> the hook for sample(palette=...)."""
-    if control is None:
+    """Put a ControlNet (solstice_control.make_control, a list of them, or None) on a backend -> the hook for
+    sample(palette=...)."""
+    if not control:
         return palette
     import solstice_control
     return solstice_control.attach(backend, control, palette)
@@ -1160,15 +1161,35 @@ _LORA_TAG_NAME = re.compile(r"^[a-zA-Z0-9_.-]+$")  # what Civitai's <lora:name:w
 _HASH_MEMO = {}   # (absolute path, size, mtime_ns) -> SHA-256, for this process
 
 
+class ControlOption(argparse.Action):
+    """Collects --control and its options in args.control_given, in the order of the command line."""
+
+    def __call__(self, parser, args, value, option=None):
+        args.control_given = [*(getattr(args, "control_given", None) or []), (self.dest, value)]
+
+
 def control_from_args(args):
-    """The ControlNet of --control and its options, or None."""
-    if not args.control:
-        if any(v is not None for v in (args.control_image, args.control_mask, args.control_box, args.control_colours, args.control_strength)):
+    """The ControlNets of --control, a list, or None. The options after a --control belong to it; with a single one, they may
+    also come before it."""
+    given = getattr(args, "control_given", None) or []
+    nets = [value for name, value in given if name == "control"]
+    if not nets:
+        if given:
             raise ValueError("the --control-... options need --control")
         return None
+    if len(nets) > 1 and given[0][0] != "control":
+        raise ValueError("with more than one --control, put each net's options after its own --control")
+    options = [{} for _ in nets]
+    n = -1
+    for name, value in given:
+        if name == "control":
+            n += 1
+        elif name in options[max(n, 0)]:
+            raise ValueError(f"--{name.replace('_', '-')} is given twice for {nets[max(n, 0)]}: put each net's options after its own --control")
+        else:
+            options[max(n, 0)][name] = value
     import solstice_control
-    return solstice_control.make_control(args.control, args.control_image, args.control_mask, args.control_box,
-                                         args.control_colours, args.control_strength)
+    return [solstice_control.make_control(net, **{k.removeprefix("control_"): v for k, v in more.items()}) for net, more in zip(nets, options)]
 
 
 def file_sha256(path, cache=HASH_CACHE):
@@ -1345,8 +1366,9 @@ def cli_parameters(args, settings, prompt, seed, extra=()):
         extra.append(("Source prompt", args.source_prompt))
     if getattr(args, "palette", None):
         extra.append(("Palette", f"{args.palette} ({args.palette_mode})"))
-    if getattr(args, "control_spec", None) is not None:
-        extra.append(("ControlNet", f"{args.control_spec.kind} {args.control_spec.strength:g}"))
+    if getattr(args, "control_spec", None):
+        extra.append(("ControlNet", " + ".join(
+            f"{c.kind} {c.strength:g}" + (f" ({c.start:g} to {c.end:g})" if (c.start, c.end) != (0, 1) else "") for c in args.control_spec)))
     return a1111_parameters(
         prompt, steps=settings["steps"], sampler=settings["sampler"], guidance=args.guidance, seed=seed,
         checkpoint=args.checkpoint, loras=[(args.lora, args.lora_strength)] if args.lora else [],
@@ -1412,20 +1434,25 @@ def main():
                         help="feed this picture as the self-conditioning input while t >= "
                              "--reference-until, a hint the model refines (works with or without --init-image)")
     parser.add_argument("--reference-until", type=float, default=0.5)
-    parser.add_argument("--control", type=Path,
+    parser.add_argument("--control", type=Path, action=ControlOption,
                         help="a ControlNet file from https://huggingface.co/ThalisAI/solstice-62m-controlnet: inpaint, edge, "
-                             "depth, segmentation, scribble, pose, palette or rough (see solstice_control.py)")
-    parser.add_argument("--control-image", type=Path,
+                             "depth, segmentation, scribble, pose, palette or rough (see solstice_control.py). Give it again for a second "
+                             "net, each followed by its own options: they add up")
+    parser.add_argument("--control-image", type=Path, action=ControlOption,
                         help="the 32x32 sprite, with a transparent background, that the net follows or repaints; for a "
                              "rough net, your placeholder in flat colours; for a palette net, a sprite to take the colours from")
-    parser.add_argument("--control-mask", type=Path,
+    parser.add_argument("--control-mask", type=Path, action=ControlOption,
                         help="inpaint: a 32x32 picture, white where the sprite is redrawn; the rest stays as it is")
-    parser.add_argument("--control-box", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
+    parser.add_argument("--control-box", type=int, nargs=4, action=ControlOption, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
                         help="inpaint: redraw this box instead of a mask, in pixels")
-    parser.add_argument("--control-colours", help="palette: 4 to 16 colours, a preset or \"#rrggbb,#rrggbb,...\"")
-    parser.add_argument("--control-strength", type=float,
+    parser.add_argument("--control-colours", action=ControlOption, help="palette: 4 to 16 colours, a preset or \"#rrggbb,#rrggbb,...\"")
+    parser.add_argument("--control-strength", type=float, action=ControlOption,
                         help="default: the one recommended for the kind of net (0.6 for inpaint, edge and depth, 1.2 for "
                              "segmentation, scribble, palette and rough, 1.0 for pose)")
+    parser.add_argument("--control-start", type=float, action=ControlOption,
+                        help="the net joins in after this part of the drawing, 0 to 1 (default 0: from the start)")
+    parser.add_argument("--control-end", type=float, action=ControlOption,
+                        help="the net stops after this part of the drawing, 0 to 1 (default 1: never)")
     parser.add_argument("--tileset", nargs=2, metavar=("FIRST", "SECOND"),
                         help="draw a 16-tile Wang tileset with the Solstice Tileset LoRA (pass it with --lora): FIRST "
                              "fills the corners set in each tile's number, SECOND the rest; --output is a folder "

@@ -159,3 +159,45 @@ def test_command_line(toy, monkeypatch, capsys):
     with pytest.raises(SystemExit):
         G.main()
     assert "need --control" in capsys.readouterr().err
+
+
+def test_several_nets(toy):
+    edge, rough, palette = (S.make_control(toy(k), toy.sprite) for k in ("edge", "rough", "palette"))
+    one, both = draw(control=edge), draw(control=[edge, rough])
+    assert (draw(control=[edge]) == one).all() and (draw(control=[]) == draw()).all()
+    assert (both != one).any() and (both != draw(control=rough)).any()
+    off = S.make_control(toy("rough"), toy.sprite, strength=0)
+    assert (draw(control=[edge, off]) == one).all()                  # a net at strength 0 changes nothing
+    inpaint = S.make_control(toy("inpaint"), toy.sprite, box=(0, 0, 32, 12))
+    for pair in ([inpaint, palette], [palette, inpaint]):
+        assert (draw(control=pair)[12:] == toy.pixels[12:]).all()    # in any order, the rest is kept
+    with pytest.raises(ValueError, match="only one inpaint"):
+        draw(control=[inpaint, inpaint])
+
+
+def test_start_and_end(toy):
+    make = lambda **more: draw(control=S.make_control(toy("edge"), toy.sprite, **more))
+    assert (make(start=0, end=1) == make()).all()
+    assert len({make(**w).tobytes() for w in ({}, {"end": 0.5}, {"start": 0.5})} | {draw().tobytes()}) == 4
+    for start, end in ((0.5, 0.5), (0.6, 0.2), (-1, 1), (0, 2)):
+        with pytest.raises(ValueError, match="from 0 to 1"):
+            make(start=start, end=end)
+
+
+def test_several_nets_on_the_command_line(toy, monkeypatch, capsys):
+    monkeypatch.setattr(G.solstice_hub, "checkpoint", lambda name=None: Path("toy.safetensors"))
+    out, sprite = toy.folder / "out.png", str(toy.sprite)
+    edge, rough = (["--control", str(toy(k)), "--control-image", sprite] for k in ("edge", "rough"))
+
+    def command(*given):
+        monkeypatch.setattr(sys, "argv", ["generate.py", "--prompt", "a red box", "--output", str(out), "--device", "cpu", *given])
+        G.main()
+        return np.asarray(Image.open(out)), Image.open(out).text["parameters"]
+    got, text = command(*edge, "--control-strength", "0.4", *rough, "--control-end", "0.5")
+    want = [S.make_control(toy("edge"), toy.sprite, strength=0.4), S.make_control(toy("rough"), toy.sprite, end=0.5)]
+    assert (got == draw(control=want)).all() and "ControlNet: edge 0.4 + rough 1.2 (0 to 0.5)" in text
+    assert (command(*edge)[0] == command(*edge[2:], *edge[:2])[0]).all()   # one net: its options may come first
+    for wrong, says in (([*edge[2:], *edge[:2], *rough], "after its own --control"), ([*edge, *edge[2:]], "given twice")):
+        with pytest.raises(SystemExit):
+            command(*wrong)
+        assert says in capsys.readouterr().err

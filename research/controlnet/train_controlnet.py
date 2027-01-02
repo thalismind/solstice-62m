@@ -1,15 +1,16 @@
 """Train a ControlNet branch for one kind of map on a folder or pack of captioned sprites. The maps come from the sprites
-themselves: edge and scribble are computed on the way, depth, segmentation and pose are read from a file (estimate.py).
+themselves: edge, scribble and rough are computed on the way, depth, segmentation and pose are read from a file (estimate.py).
 
     python research/controlnet/train_controlnet.py --kind edge --data my-sprites --val-frac 0.05 --eval-every 1000 --out runs/edge
     python research/controlnet/train_controlnet.py --kind depth --maps depth.npz --data my-sprites ... --out runs/depth
     python research/controlnet/train_controlnet.py --kind inpaint --maps segmentation.npz --data my-sprites ... --out runs/inpaint
     python research/controlnet/train_controlnet.py --kind view --maps groups.json --held-ids held.txt --data my-sprites ... --out runs/view
+    python research/controlnet/train_controlnet.py --kind rough --maps segmentation.npz --data my-sprites ... --out runs/rough
 
 The options are train_lora.py's own (python train_lora.py train --help), and so are the data reading, captions, mirroring,
 text encoders, loss, learning rate schedule and validation. The base model is frozen. Different defaults: batch 32, half
-of the captions left empty (--p-empty 0.5, as in the paper; 0.1 for inpaint, which would otherwise learn to guess from what
-is left of the sprite instead of reading the prompt, and for view, which needs to read which side is asked for), Prism 60M, no prior sprites. LoRA options such as --rank do
+of the captions left empty (--p-empty 0.5, as in the paper; 0.1 for inpaint and rough, which would otherwise learn to guess
+from what they are given instead of reading the prompt, and for view, which needs to read which side is asked for), Prism 60M, no prior sprites. LoRA options such as --rank do
 nothing here, and the options in UNSUPPORTED stop the run.
 
 Ctrl-C or a TERM signal pauses the run: it finishes the step, writes state.pt next to the log and ends. The same command with
@@ -29,6 +30,7 @@ import train_lora as T   # controlnet.py puts the repository on the path
 
 G = T.G
 DEFAULTS = ["--batch", "32", "--p-empty", "0.5", "--text-encoder", "prism-60m", "--prior-frac", "0", "--warmup", "500"]
+FEW_EMPTY = (*M.PARTS, *M.VIEWS)
 UNSUPPORTED = ("neg_dir", "set_batch", "consistency", "init_lora", "init_b", "patience", "extra_val", "score_images",
                "adaptive_repeats", "caption_mix", "epoch_shuffle", "extend_to", "prior_frac")
 
@@ -216,7 +218,7 @@ def train(a, kind, maps_file="", held_ids="", draw=16, resume=False, only_view=0
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--kind", choices=M.KINDS, required=True)
-    p.add_argument("--maps", default="", help=f"the file estimate.py wrote, for {', '.join(M.STORED)}; for inpaint, a segmentation file (optional); for view, which sprites belong together, {{name: [group, view]}} as JSON")
+    p.add_argument("--maps", default="", help=f"the file estimate.py wrote, for {', '.join(M.STORED)}; for {' and '.join(M.PARTS)}, a segmentation file (optional); for view, which sprites belong together, {{name: [group, view]}} as JSON")
     p.add_argument("--held-ids", default="", help="file of names or pack ids to hold out, one per line, instead of --val-frac")
     p.add_argument("--draw", type=int, default=16, help="held-out sprites drawn at each evaluation (default 16; 0: none)")
     p.add_argument("--only-view", type=float, default=0.5, help="view: share of the captions cut down to the view's words (default 0.5)")
@@ -225,7 +227,7 @@ def main(argv=None):
     original = T.train
     T.train = lambda a: train(a, own.kind, own.maps, own.held_ids, own.draw, own.resume, own.only_view)   # train_lora.py parses the rest and picks the base model
     try:
-        T.main(["train", *DEFAULTS, *(["--p-empty", "0.1"] if own.kind in ("inpaint", *M.VIEWS) else []), *rest])
+        T.main(["train", *DEFAULTS, *(["--p-empty", "0.1"] if own.kind in FEW_EMPTY else []), *rest])
     finally:
         T.train = original
 

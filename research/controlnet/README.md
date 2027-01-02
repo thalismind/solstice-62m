@@ -2,9 +2,9 @@
 
 *Part of [Solstice 62M](../../README.md). More pages: [research](../README.md), [docs index](../../docs/README.md).*
 
-Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. For pose we looked at sheets: [most poses carry over](#pose) to another character, but kicks come out lower.
+Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. For pose we looked at sheets: [most poses carry over](#pose) to another character, but kicks come out lower. A net for [rough art](#rough-art) turns a flat placeholder into a sprite that looks finished more often than with SDEdit, but keeps its colours less well.
 
-[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [inpaint](#inpaint) and [palette](#palette) included. A net for [another view](#another-view) of a character is tested but not released.
+[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [rough art](#rough-art), [inpaint](#inpaint) and [palette](#palette) included. A net for [another view](#another-view) of a character is tested but not released.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -123,11 +123,12 @@ By automatic checks. These are the strict ones; the section above says what the 
 ### Check the numbers
 
 ```sh
-# the tables above, and those of inpaint, palette and another view below, with every interval, from our scores (seconds, on a CPU)
+# the tables above, and those of rough art, inpaint, palette and another view below, with every interval, from our scores (seconds, on a CPU)
 python research/controlnet/evaluate_controlnet.py table
 python research/controlnet/evaluate_inputs.py table inpaint
 python research/controlnet/evaluate_inputs.py table palette
 python research/controlnet/evaluate_views.py table            # another view
+python research/controlnet/evaluate_gamedev.py table rough    # rough art
 
 # score our drawings again: first Turbo, then Regular
 python research/controlnet/evaluate_controlnet.py score --kind edge
@@ -138,7 +139,7 @@ python research/controlnet/evaluate_controlnet.py draw --control runs/edge/contr
 python research/controlnet/evaluate_controlnet.py score --kind edge --drawings my-test/turbo --out my-test.npz
 ```
 
-[`scores.npz`](scores.npz) has every score behind the tables, strict and tolerant. [`scores-inputs.npz`](scores-inputs.npz) has those of inpaint and palette, on Turbo, on Regular and from the choice of the strength; their drawings aren't included. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
+[`scores.npz`](scores.npz) has every score behind the tables, strict and tolerant. [`scores-inputs.npz`](scores-inputs.npz) has those of inpaint and palette, on Turbo, on Regular and from the choice of the strength; their drawings aren't included. [`scores-rough.npz`](scores-rough.npz) has those of rough art, also without the drawings. [`drawings/`](drawings) has all drawings on Regular, and the first of the four seeds on Turbo. On an RTX A6000, scoring these drawings again with this script gave exactly the scores in the file.
 
 The source sprites, the plain prompt and the guide can be redrawn from the public weights. So can one of the two trainings of each net: `edge-2`, `depth-1`, `segmentation-1` and `scribble-1` are [the published files](https://huggingface.co/ThalisAI/solstice-62m-controlnet). The other training's drawings can be scored again but not redrawn. A redraw isn't identical to the last bit: in ours, under 0.4% of the pixels changed by more than 8 of 255 levels.
 
@@ -167,6 +168,109 @@ The source is a 32×32 PNG with a transparent background, and both make the map 
 *Top to bottom: the source sprite, its stick figure, and two new characters. The prompts are "skeleton" and "green goblin in a brown tunic", each with the view. Turbo 20-step, strength 1.0.*
 
 **Most poses carry over.** The punch, the sitting pose and the run come through in both characters. Both kicks came out lower than the ninja's, and the goblin didn't raise its arms like the knight. This is what we saw on sheets, not a score.
+
+## Rough art
+
+![Twelve placeholders in flat colours, and the finished sprites that SDEdit and the rough net made from them](rough.png)
+
+*Top to bottom: the placeholder, [SDEdit](../sdedit/README.md), and this net. The prompts name the colours, such as "blue shield with a gold cross, front view" and "gold key, side view". Turbo 20-step, strength 1.2, the first seed. Every second subject of the test, in its usual colours. The net keeps the shield's flat top and the key's two teeth. Its fish keeps only the upper half of the white stripe, with a few white spots elsewhere. SDEdit's fish has several white stripes instead of one.*
+
+This net gets a flat, blocky placeholder and draws a finished sprite with the same layout. **Draw the rough shape in flat colours, and name those colours in the prompt.**
+
+```sh
+# one sprite
+python generate.py --control controlnet/rough.safetensors --control-image placeholder.png \
+    --prompt "blue shield with a gold cross, front view" --output shield.png
+
+# a sheet of four seeds, next to the plain prompt and SDEdit
+python research/controlnet/draw_controlnet.py --control controlnet/rough.safetensors --strength 1.2 \
+    --source placeholder.png --prompt "blue shield with a gold cross, front view" --out shield-sheet.png
+```
+
+- **The placeholder:** a 32×32 PNG with a transparent background, in a few flat colours, without an outline or shading. [The one for the shield](https://huggingface.co/ThalisAI/solstice-62m-controlnet/blob/main/images/rough-placeholder.png) is on Hugging Face.
+- **Map, 4 channels:** the placeholder's colours and its filled shape.
+- **Training:** a new placeholder from the sprite at every step. The dark outline goes, and the rest is cut into flat parts by colour or by SAM region. Each part is painted as it is (40%), as a rectangle or oval (40%), or in square blocks (20%), and moved by up to a pixel, with its colour a little off. A tenth of the captions are empty, not half.
+- **Held-out loss:** 0.1019 before training, 0.0854 and 0.0863 after it in the two trainings. The first is the published file.
+
+### Is it better than SDEdit?
+
+**Not overall. It looks finished more often, and SDEdit keeps the colours better.** SDEdit is the free method here: it starts from the placeholder instead of pure noise, with no extra file.
+
+24 subjects, each drawn by hand from a few rectangles, ovals and polygons. Each comes in its usual colours and in ones nobody would guess, and each as it is and squashed: 96 requests. **The prompts name the colours.**
+
+**Turbo 20-step,** 4 seeds:
+
+| Method | Layout kept | Colours kept | Looks finished | Success | Success without colours in the prompt |
+|---|---:|---:|---:|---:|---:|
+| **Net, first training (published)** | 92.7% | 42.7% | 74.5% | 25.5% | 7.8% |
+| Net, second training | 90.4% | 41.7% | 73.2% | 24.2% | 6.5% |
+| SDEdit | 97.7% | 71.6% | 52.1% | 34.6% | 26.3% |
+| SDEdit with the Doodle LoRA | 94.3% | 57.6% | 65.1% | 30.7% | 25.0% |
+| The prompt alone | 46.4% | 27.9% | 75.0% | 8.6% | 1.8% |
+
+**Regular,** 1 seed:
+
+| Method | Layout kept | Colours kept | Looks finished | Success | Success without colours in the prompt |
+|---|---:|---:|---:|---:|---:|
+| **Net, first training (published)** | 87.5% | 37.5% | 80.2% | 21.9% | 4.2% |
+| Net, second training | 85.4% | 38.5% | 81.2% | 26.0% | 7.3% |
+| SDEdit | 95.8% | 66.7% | 66.7% | 37.5% | 24.0% |
+| SDEdit with the Doodle LoRA | 100.0% | 74.0% | 36.5% | 27.1% | 22.9% |
+| The prompt alone | 49.0% | 31.2% | 79.2% | 13.5% | 2.1% |
+
+- **Layout kept:** the filled shapes overlap by at least 0.68 (intersection over union).
+- **Colours kept:** the mean colours of 4×4 blocks differ by at most 0.110 in OKLab, dark lines left out.
+- **Looks finished:** at least 42% of the neighbouring pixels differ clearly, and at least 80% of the outline is dark. This measures contrast and an outline, not beauty.
+- **Success:** all three, and SigLIP picks the right subject of 24. The subject was right in at least 99% of every method's drawings with colours named.
+- **Where the limits come from:** 90% of real held-out sprites reach each of them, compared with their own placeholders. All of "kept" together is reached by 82% of those sprites, and so is "finished".
+
+Differences of the published net from SDEdit with the colours named, in points, with 95% intervals over the subjects:
+
+| | Layout | Colours | Finished | Success |
+|---|---:|---:|---:|---:|
+| Turbo | -4.9 (-10.2 to -1.0) | -28.9 (-37.2 to -21.1) | +22.4 (+14.6 to +30.5) | -9.1 (-16.9 to -1.6) |
+| Regular | -8.3 (-16.7 to -1.0) | -29.2 (-42.7 to -14.6) | +13.5 (+4.2 to +24.0) | -15.6 (-26.0 to -5.2) |
+
+**The colours in the prompt were added later.** The test was planned with prompts that name only the subject, such as "treasure chest, front view". The rule written before it wasn't met: on both models, the net was not better than SDEdit or the Doodle LoRA. It mostly kept the layout (96.4% on Turbo) but picked its own colours (10.7% kept). After seeing that, we named the colours and ran the same placeholders, seeds, settings and rule again. Every method succeeded more often with it, on both models, and the net gained the most. It still isn't better than either of the two by that rule.
+
+Against the prompt alone, the net is *better* on Turbo with both kinds of prompt. On Regular it is *not better* with the plain prompts, and *keeps the placeholder better, no clear cost* with the colours named.
+
+### Simplified real sprites
+
+217 held-out sprites, turned into placeholders by the training's own code, which favours the net. The prompts are their own captions, which already name colours. Success here means that SigLIP picks the right caption of 16. One drawing each:
+
+**Turbo 20-step:**
+
+| Method | Layout kept | Colours kept | Looks finished | Success |
+|---|---:|---:|---:|---:|
+| **Net, first training (published)** | 95.9% | 70.5% | 84.3% | 56.2% |
+| Net, second training | 94.5% | 69.6% | 83.9% | 55.3% |
+| SDEdit | 98.2% | 73.3% | 71.4% | 48.8% |
+| SDEdit with the Doodle LoRA | 98.6% | 67.3% | 78.8% | 48.8% |
+| The prompt alone | 60.8% | 42.9% | 84.3% | 24.0% |
+
+**Regular:**
+
+| Method | Layout kept | Colours kept | Looks finished | Success |
+|---|---:|---:|---:|---:|
+| **Net, first training (published)** | 93.1% | 65.4% | 84.3% | 48.8% |
+| Net, second training | 92.6% | 63.6% | 87.6% | 51.2% |
+| SDEdit | 98.6% | 69.1% | 72.8% | 49.8% |
+| SDEdit with the Doodle LoRA | 100.0% | 76.0% | 71.0% | 51.6% |
+| The prompt alone | 60.8% | 46.5% | 86.6% | 30.4% |
+
+- **On Turbo it succeeds more often than SDEdit,** by 7.4 points (+0.9 to +13.8) and 6.5 (0.0 to +12.9) in the two trainings. The second interval touches zero, so by our rule it isn't better. It is better than the Doodle LoRA.
+- **On Regular there is no clear difference in success** to either of them.
+
+### What else we saw
+
+- **Small parts change or disappear.** On our sheets, the purple fish's narrow mint stripe spread over much of its body, the wizard with the orange beard got a mostly pale one, and a light grey mast turned dark on Turbo.
+- **The strength was chosen on 10 other subjects.** 1.2 was the highest of the four we tried, and 0.8 was nearly as good there. Higher ones weren't tried.
+- **One author made all the hand-drawn placeholders,** an AI assistant. Placeholders by other people weren't tested.
+
+**The rule,** fixed before the test: *better* if success is clearly higher in both trainings. *Keeps the placeholder better, no clear cost* if layout and colours together are clearly kept more often, and neither the subject nor "finished" is clearly worse. Otherwise *not better*.
+
+The test is [`evaluate_gamedev.py`](evaluate_gamedev.py), and its placeholders and prompts are in [`placeholders.py`](placeholders.py). `table rough` prints these numbers, every interval and the choice of the settings from [our scores](#check-the-numbers). The held-out sprites aren't included.
 
 ## Inpaint
 
@@ -361,6 +465,10 @@ Install as for [training](../../docs/train-your-own.md). Your sprites are a fold
 python research/controlnet/train_controlnet.py --kind edge --data my-sprites --val-frac 0.05 \
     --steps 5000 --eval-every 1000 --schedule cosine --out runs/edge
 
+# rough: no preparation either, but --maps segmentation.npz lets half of the placeholders follow whole parts
+python research/controlnet/train_controlnet.py --kind rough --data my-sprites --val-frac 0.05 \
+    --steps 5000 --eval-every 1000 --schedule cosine --out runs/rough
+
 # depth, segmentation and pose: make the maps first
 python research/controlnet/estimate.py depth --data my-sprites --out depth.npz
 python research/controlnet/train_controlnet.py --kind depth --maps depth.npz --data my-sprites --val-frac 0.05 \
@@ -382,7 +490,7 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
 - [`maps.py`](maps.py): the kinds of map.
 - [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
 - [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
-- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape. [`evaluate_views.py`](evaluate_views.py) and [`view_judge.py`](view_judge.py): the test for another view.
+- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape. [`evaluate_views.py`](evaluate_views.py) and [`view_judge.py`](view_judge.py): the test for another view. [`evaluate_gamedev.py`](evaluate_gamedev.py) and [`placeholders.py`](placeholders.py): the test for rough art.
 
 [`solstice_control.py`](../../solstice_control.py) in the main folder is the part that `generate.py` needs.
 
@@ -392,6 +500,7 @@ Test: `python -m pytest research/controlnet`
 
 - **Adapted:** Zhang, Rao and Agrawala, [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543): the frozen model, the trainable copy, the zero convolutions and the empty captions. They copy the middle block too, and work on a latent U-Net.
 - **Used for the maps:** Depth Anything V2 Small, SAM 2.1 small and ViTPose++ large, all with Apache-2.0 on their model cards.
+- **Compared with:** Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073), in [our version](../sdedit/README.md), alone and with our [Doodle LoRA](https://huggingface.co/ThalisAI/solstice-doodle-lora).
 - **Used to judge:** Zhai and others, [SigLIP](https://arxiv.org/abs/2303.15343).
 
 The code is written from the paper. We didn't use the authors' code.

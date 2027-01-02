@@ -59,7 +59,7 @@ def toy(tmp_path, monkeypatch):
     def net(kind):
         from safetensors.torch import save_file
         torch.manual_seed(0)
-        branch = S.Branch(toy_model(), {"inpaint": 5, "palette": 125}.get(kind, 3))
+        branch = S.Branch(toy_model(), {"inpaint": 5, "palette": 125, "rough": 4}.get(kind, 3))
         path = tmp_path / f"{kind}.safetensors"
         save_file({k: v.contiguous() for k, v in branch.state_dict().items()}, str(path), metadata={"format_version": S.FORMAT, "kind": kind})
         return path
@@ -107,6 +107,9 @@ def test_maps(toy):
     assert {tuple((c * 255).round().int().tolist()) for c in own.colours} == {(30, 30, 30), (200, 40, 40), (250, 220, 90)}
     grid = S.make_map(own)
     assert grid.shape == (1, 125, 32, 32) and (grid == grid[..., :1, :1]).all()
+    flat = S.make_map(S.make_control(toy("rough"), toy.sprite))   # its colours and its shape, nothing else
+    assert flat.shape == (1, 4, 32, 32) and not flat[:, :, :6].any() and flat[0, 3, 6:26, 8:24].all()
+    assert torch.allclose(flat[0, :, 20, 12], torch.tensor([200, 40, 40, 255]) / 255)
     mixed = S.palette(own.colours.flip(0)[None])
     assert torch.equal(mixed, grid)   # neither the order nor repeats matter
 
@@ -114,7 +117,7 @@ def test_maps(toy):
 @pytest.mark.parametrize("kind, given, says", [
     ("inpaint", {"image": 1}, "mask or a box"), ("inpaint", {"image": 1, "box": (0, 0, 40, 8)}, "0 to 32"),
     ("inpaint", {"box": (0, 0, 8, 8)}, "needs the sprite"), ("edge", {"image": 1, "box": (0, 0, 8, 8)}, "for inpaint nets"),
-    ("edge", {}, "needs the sprite"), ("edge", {"image": 1, "colours": "gb"}, "for palette nets"), ("palette", {}, "needs colours"),
+    ("edge", {}, "needs the sprite"), ("rough", {}, "flat colours"), ("edge", {"image": 1, "colours": "gb"}, "for palette nets"), ("palette", {}, "needs colours"),
     ("palette", {"colours": "#000000,#ffffff"}, "4 to 16"), ("palette", {"colours": "gb", "image": 1}, "not both")])
 def test_wrong_input(toy, kind, given, says):
     if given.get("image"):

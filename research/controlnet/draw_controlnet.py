@@ -9,11 +9,14 @@
         --prompt "dragon, side view" --out dragon.png
     python research/controlnet/draw_controlnet.py --control view.safetensors --source knight.png --source-prompt "blue knight, front view" \
         --prompt "blue knight, back view, facing away" --out back.png
+    python research/controlnet/draw_controlnet.py --control rough.safetensors --source placeholder.png \
+        --prompt "brown treasure chest with a gold lock, front view" --out chest.png
 
 Inpaint redraws the box (left, top, right, bottom) and keeps the rest of the source; its free method is the same drawing
 without the net. Palette needs no source, and its free method is generate.py's palette lock.
 View draws the source's character from the side that the prompt asks for; its free method is research/reference-attention,
 which also needs the source's own prompt.
+For rough, the source is the placeholder itself: flat colours, no outline. Its free method is SDEdit, generate.py's --init-image.
 
 The source is a 32x32 PNG with a transparent background. The branch gets the kind of map it was trained on, made from the
 source (depth, segmentation and pose download their estimator); the fixed guide gets the source's filled shape. Rows: the
@@ -42,10 +45,11 @@ def keep_rest(source, area):
 
 
 @torch.inference_mode()
-def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=0, steps=None, strength=1.0, area=None, lock=None, looking=None):
+def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=0, steps=None, strength=1.0, area=None, lock=None, looking=None,
+            redraw=None):
     """{label: sprites}. The guide is the Structure Guide's silhouette alone (dark=0): it copies none of the source's colours.
     area [1, 1, 32, 32]: for inpaint, what may change. lock: for palette, the free method's hook.
-    looking: for view, the backend of the free method."""
+    looking: for view, the backend of the free method. redraw: for rough, how much SDEdit redraws in place of the fixed guide (0..1)."""
     condition, empty = encoder.encode_many([prompt])
     rows = {"source": source.expand(seeds, -1, -1, -1)}
     for label in ("plain prompt", "fixed guide", "ControlNet"):
@@ -55,6 +59,9 @@ def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=
             guide = keep_rest(rows["source"], area)
         if lock is not None and label == "fixed guide":
             guide = lock
+        if redraw is not None and label == "fixed guide":
+            rows["SDEdit"] = G.sample(backend, condition, empty, steps or backend.steps, 4.0, seed, backend.sampler, seeds, init=source, strength=redraw)
+            continue
         if looking is not None:
             guide = None
         rows[label] = G.sample(looking if looking is not None and label == "fixed guide" else backend, condition, empty, steps or backend.steps, 4.0, seed, backend.sampler, seeds, palette=guide)
@@ -63,13 +70,15 @@ def compare(backend, encoder, control, prompt, source, drawn_map, seeds=4, seed=
 
 
 def map_of(kind, image, source):
-    """The source's map of this kind, [1, 3, 32, 32]."""
+    """The source's map of this kind, [1, 3, 32, 32], or more channels (maps.CHANNELS)."""
     if kind in M.VIEWS:   # the source itself
         return torch.cat([source[:, :3] * M.shape(source), M.shape(source) * 2 - 1], 1)
     if kind == "edge":
         return M.edge(source)
     if kind == "scribble":
         return M.scribble(source)
+    if kind == "rough":
+        return M.drawing(source)
     import estimate as E
     run = {"depth": E.Depth, "segmentation": E.Segmentation, "pose": E.Pose}[kind](E.MODELS[kind], source.device)
     found = run(np.asarray(image.convert("RGBA")))
@@ -131,12 +140,13 @@ def main(argv=None):
         else:
             drawn_map = map_of(control.kind, image, source)
         shown = drawn_map if control.kind != "palette" else M.swatches(colours[None])
-        shown = M.picture(control.kind, shown) if control.kind in ("inpaint", *M.VIEWS) else shown
+        shown = M.picture(control.kind, shown) if control.kind in ("inpaint", "rough", *M.VIEWS) else shown
     encoder, looking = G.TextEncoder(a.text_encoder, device), None
     if control.kind in M.VIEWS:
         with torch.inference_mode():
             looking = Reference(backend, drawn_map, encoder.encode_many([a.source_prompt or a.prompt])[0])
-    rows = compare(backend, encoder, control, a.prompt, source, drawn_map, a.seeds, a.seed, strength=a.strength, area=area, lock=lock, looking=looking)
+    rows = compare(backend, encoder, control, a.prompt, source, drawn_map, a.seeds, a.seed, strength=a.strength, area=area, lock=lock, looking=looking,
+                   redraw=0.7 if control.kind == "rough" else None)
     for label, x in list(rows.items())[1:] if control.kind != "palette" else ():
         print(f"{label:14s} shape overlap {C.overlap(x, M.shape(source)).mean():.2f}")
     a.out.parent.mkdir(parents=True, exist_ok=True)

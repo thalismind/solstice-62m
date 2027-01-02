@@ -9,6 +9,7 @@ The files are at https://huggingface.co/ThalisAI/solstice-62m-controlnet. Each o
   segmentation  SAM 2.1 regions, without names, each in a colour of its own
   pose          15 joints found by ViTPose++, drawn as a stick figure
   palette       4 to 16 colours, without any shape or position
+  rough         a placeholder that you draw: flat colours on a transparent background, without an outline
 
 The network is written from Zhang, Rao and Agrawala, https://arxiv.org/abs/2302.05543 (sections 3.1 to 3.3): a copy of the
 model's 32x32 stem and 16x16 encoder reads the map, and what it finds is added to the frozen model. Training code, tests and
@@ -34,7 +35,8 @@ from model import sinusoidal
 from palette import oklab, parse_palette
 
 FORMAT = "solstice-controlnet-v1"
-STRENGTH = {"inpaint": 0.6, "edge": 0.6, "depth": 0.6, "segmentation": 1.2, "scribble": 1.2, "pose": 1.0, "palette": 1.2}
+STRENGTH = {"inpaint": 0.6, "edge": 0.6, "depth": 0.6, "segmentation": 1.2, "scribble": 1.2, "pose": 1.0, "palette": 1.2,
+            "rough": 1.2}
 # what the branch copies from the model (the adaLN map only exists in models with ada_rank)
 COPIED = ("time_mlp", "pool_mlp", "pool_norm", "text_norm", "text_proj_outer", "stem_conv", "stem_blocks", "down_32",
           "ada_shared_outer", "outer_encoder", "down_16")
@@ -340,6 +342,12 @@ def inpaint(sprite, area):
     return torch.cat([(sprite[:, :3] + 1) / 2 * left, left, area], 1)
 
 
+def drawing(sprite):
+    """A placeholder as the rough net reads it, [1, 4, 32, 32]: red, green, blue (0 where clear), and the filled shape."""
+    inside = shape(sprite)
+    return torch.cat([(sprite[:, :3] + 1) / 2 * inside, inside], 1)
+
+
 def palette(colours):
     """colours [B, K, 3] in 0..1 -> [B, 125, 32, 32]: a 5x5x5 grid of colour space, the same at every pixel. Each colour is
     spread over the 8 grid points around it, so its value can be read back. The order of the colours makes no difference, and neither do repeats."""
@@ -439,7 +447,7 @@ def read_area(mask=None, box=None):
 def make_control(path, image=None, mask=None, box=None, colours=None, strength=None):
     """A ControlNet for generate(control=...).
 
-    image: the 32x32 sprite the map is made from (a PIL image or a path). mask or box: what an inpaint net redraws. colours:
+    image: the 32x32 sprite the map is made from, or for rough the placeholder itself (a PIL image or a path). mask or box: what an inpaint net redraws. colours:
     for a palette net, 4 to 16 of them as for --palette (or give image, and its own main colours are used). strength: default
     the one recommended for the net's kind (STRENGTH)."""
     kind = read_kind(path)
@@ -449,6 +457,7 @@ def make_control(path, image=None, mask=None, box=None, colours=None, strength=N
         raise ValueError(f"control colours are for palette nets; this is a net for {kind}")
     if image is None and (kind != "palette" or colours is None):
         raise ValueError("a palette net needs colours, or an image to take them from" if kind == "palette" else
+                         "a rough net needs a placeholder: the shape in flat colours" if kind == "rough" else
                          f"a net for {kind} needs the sprite its map is made from")
     if image is not None and colours is not None:
         raise ValueError("give a palette net colours or an image, not both")
@@ -476,7 +485,7 @@ def make_map(spec, device="cpu"):
         rgba = torch.cat([(source[0, :3] + 1) * 127.5 * shape(source)[0], shape(source)[0] * 255])
         make = ESTIMATORS[spec.kind]((name, {"revision": revision}), device)
         return make(rgba.round().to(torch.uint8).permute(1, 2, 0).cpu().numpy())
-    return {"edge": edge, "scribble": scribble}[spec.kind](source)
+    return {"edge": edge, "scribble": scribble, "rough": drawing}[spec.kind](source)
 
 
 class KeepRest:

@@ -1414,10 +1414,10 @@ def main():
     parser.add_argument("--reference-until", type=float, default=0.5)
     parser.add_argument("--control", type=Path,
                         help="a ControlNet file from https://huggingface.co/ThalisAI/solstice-62m-controlnet: inpaint, edge, "
-                             "depth, segmentation, scribble, pose or palette (see solstice_control.py)")
+                             "depth, segmentation, scribble, pose, palette or rough (see solstice_control.py)")
     parser.add_argument("--control-image", type=Path,
                         help="the 32x32 sprite, with a transparent background, that the net follows or repaints; for a "
-                             "palette net, a sprite to take the colours from")
+                             "rough net, your placeholder in flat colours; for a palette net, a sprite to take the colours from")
     parser.add_argument("--control-mask", type=Path,
                         help="inpaint: a 32x32 picture, white where the sprite is redrawn; the rest stays as it is")
     parser.add_argument("--control-box", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
@@ -1425,7 +1425,7 @@ def main():
     parser.add_argument("--control-colours", help="palette: 4 to 16 colours, a preset or \"#rrggbb,#rrggbb,...\"")
     parser.add_argument("--control-strength", type=float,
                         help="default: the one recommended for the kind of net (0.6 for inpaint, edge and depth, 1.2 for "
-                             "segmentation, scribble and palette, 1.0 for pose)")
+                             "segmentation, scribble, palette and rough, 1.0 for pose)")
     parser.add_argument("--tileset", nargs=2, metavar=("FIRST", "SECOND"),
                         help="draw a 16-tile Wang tileset with the Solstice Tileset LoRA (pass it with --lora): FIRST "
                              "fills the corners set in each tile's number, SECOND the rest; --output is a folder "

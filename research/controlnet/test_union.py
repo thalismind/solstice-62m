@@ -109,7 +109,9 @@ def test_files_and_one_kind_of_them(tmp_path):
     assert rough.kind == "rough" and torch.equal(run(model, inputs), want) and rough.map is not None
     rough.strength = 0.0
     assert torch.equal(run(model, inputs), run(toy_model(), inputs))
-    rough.strength, rough.map = 1.0, None
+    rough.strength, rough.end = 1.0, 0.0   # it stops before the drawing starts
+    assert torch.equal(run(model, inputs), run(toy_model(), inputs))
+    rough.end, rough.map = 1.0, None
     assert torch.equal(run(model, inputs), run(toy_model(), inputs)) and rough.map is None
     with pytest.raises(SystemExit, match="not palette"):
         C.load(toy_model(), f"{tmp_path}/union.safetensors@palette")

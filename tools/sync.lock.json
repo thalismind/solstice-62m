@@ -1,6 +1,6 @@
 {
  "repo": "ThalisAI/solstice-62m-pixel-art",
- "revision": "1924c35d6704d38eabe954653b5177c046857556",
+ "revision": "4a16498aed74fe9ca189f6449efd21249e0dc313",
  "files": {
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "bench_adapter_shapes.py": "3de563872899e7af552c2e7296caa69746e8be615ace96bf3722767c78a7284f",
@@ -44,7 +44,7 @@
   "docs/train-your-own.md": "9fb6b809b468f1be7f0fe72de4ff064d319501922711a72be04490de4ba93e73",
   "docs/training-from-scratch.md": "c7784e336a4c843103cffbcfa485ef34bd8792cdd12e3013ce4291dc9465291f",
   "docs/training-heads.md": "611f58e518264abaa02666ebc5a86d7eaacb02d0893107788507b9bee41421db",
-  "docs/usage.md": "a82d9c6184e5be268dbdae21aa0b353a5034e742203c8488c857ddddfafad933",
+  "docs/usage.md": "fe830b0f71b0af22446b86784f3192f6d41f5eb0c0e29df35c81fff1ee9a3c56",
   "export_onnx.py": "a15fa533e4f9b93dbe5025b6c7736da19cfe16a552b00a6403d6dba97d2a5cc9",
   "fused_adapter.py": "cc9e9375f3760385bb6417ed783bbc70b6429ed52153a7868b1e3f23e529b6e8",
   "generate.py": "730087dc781edc2286145ba5b254692d1dd8bad9d154898192b1023df078d21d",

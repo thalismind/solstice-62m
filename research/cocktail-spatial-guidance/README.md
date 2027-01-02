@@ -10,7 +10,7 @@ Three words used below. An attention **gate** is the learned number that multipl
 
 Our local bias differs from Cocktail's printed rule. Neither edit is a feature of [generate.py](../../generate.py); its ordinary [ControlNet](../controlnet) adds scaled features. That remains our reference.
 
-**See also, on combining controls:** [MixDiffusion](../multicontrol-velocity) mixes the velocities of separate controls, [MaxFusion](../maxfusion-variance) picks between their features, [MIControlNet](../micontrolnet-balancing) balances features and blank maps, [Uni-ControlNet](../uni-controlnet-spatial) puts all maps into one branch, and [AnyControl visibility](../anycontrol-visibility) checks maps that overlap.
+**See also, on combining controls:** [MixDiffusion](../multicontrol-velocity) mixes the velocities of separate controls, [MaxFusion](../maxfusion-variance) picks between their features, [MIControlNet](../micontrolnet-balancing) balances features and blank maps, [Uni-ControlNet](../uni-controlnet-spatial) puts all maps into one branch, and [AnyControl visibility](../anycontrol-visibility) checks maps that overlap. [UniControl routing](../unicontrol-routing) checks what one network that is told both tasks can do when two maps conflict.
 
 ## What Cocktail says
 

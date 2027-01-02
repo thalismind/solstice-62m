@@ -6,7 +6,7 @@ Does MIControlNet's printed rule give the shortest blend of two controls? Does a
 
 **Research only. No model was trained and no sprites were drawn or tested.** We checked the equations printed in the paper, not the authors' implementation. We found no public code from them (searched on 1 January 2027), so we can't say which vector their own code gives the larger weight. The ICLR proceedings print the same equations as arXiv v1. These examples show why we keep ordinary feature addition as a reference, not that it draws better pictures. Two other rules for combining controls: [MixDiffusion](../multicontrol-velocity) and [MaxFusion](../maxfusion-variance).
 
-**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another. [Cocktail](../cocktail-spatial-guidance) checks where an edit to the attention of one spot can spread.
+**See also:** [Uni-ControlNet](../uni-controlnet-spatial) puts both maps into one shared branch. [AnyControl visibility](../anycontrol-visibility) checks which values of two overlapping maps are still right where one object covers another. [Cocktail](../cocktail-spatial-guidance) checks where an edit to the attention of one spot can spread. [UniControl routing](../unicontrol-routing) checks what one network that is told both tasks can do when two maps conflict.
 
 ## What the paper balances
 

@@ -4,7 +4,7 @@
 
 Can a small trained network make the model follow a drawing of edges, a depth map or a stick figure, and does it do that better than the guides that need no training? **Short answer: for edges and depth, yes, but it doesn't clearly get the prompt right more often.** Segmentation's gain is very small. Scribble does worse than the free guide by our strict shape check, and about as well if the outline may be a pixel off. For pose we looked at sheets: [most poses carry over](#pose) to another character, but kicks come out lower. A net for [rough art](#rough-art) turns a flat placeholder into a sprite that looks finished more often than with SDEdit, but keeps its colours less well.
 
-[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [rough art](#rough-art), [inpaint](#inpaint) and [palette](#palette) included. **To draw from your own outline** instead of a finished sprite, see [One outline, a matching set](../../docs/techniques.md#one-outline-a-matching-set). A net for [another view](#another-view) of a character is tested but not released. [Two nets at once](#two-nets-at-once) also work, such as lines from one and colours from the other.
+[`generate.py`](../../docs/usage.md#controlnet) draws with all of them through `--control`. Our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet) have it in the GitHub version. This folder has the code to train one on your own sprites, and our test with its scores. **The trained nets are on Hugging Face:** [Solstice 62M ControlNet](https://huggingface.co/ThalisAI/solstice-62m-controlnet), pose, [rough art](#rough-art), [inpaint](#inpaint) and [palette](#palette) included. **To draw from your own outline** instead of a finished sprite, see [One outline, a matching set](../../docs/techniques.md#one-outline-a-matching-set). A net for [another view](#another-view) of a character is tested but not released. [Two nets at once](#two-nets-at-once) also work, such as lines from one and colours from the other. [One all-in-one net](#all-in-one-one-net-for-seven-kinds-of-map) reads seven kinds of map, about as well as the separate nets.
 
 ![A ship and a backpack, the maps made from them, and the same subjects drawn in a new material after each map](controlnet.png)
 
@@ -540,6 +540,132 @@ python generate.py --control controlnet/edge.safetensors --control-image render.
 
 **More on combining controls,** none of it tested on sprites: [MixDiffusion](../multicontrol-velocity), [MaxFusion](../maxfusion-variance), [MIControlNet](../micontrolnet-balancing), [AnyControl](../anycontrol-visibility), [Uni-ControlNet](../uni-controlnet-spatial), [UniControl](../unicontrol-routing) and [Cocktail](../cocktail-spatial-guidance).
 
+## All in one: one net for seven kinds of map
+
+**Can one net of the same size do the work of seven, and does it combine two maps better than adding two nets? Nearly, and no.** It is about level with the separate nets. It follows a scribble clearly less closely, by a small step. Two maps come out about as well as with two nets added up. So we release it as an extra choice: one file of 71 MB, and two maps in one pass. The separate nets stay as they are.
+
+![Seven sprites, the map made from each, and what the separate net and the all-in-one net drew](all-in-one.png)
+
+*Top to bottom: the sprite, or for rough art the placeholder; its map; the separate net; the all-in-one net. The prompts are, from left to right: snake made of autumn leaves, skeleton warrior made of green emerald, hammer made of autumn leaves, tent made of green emerald, princess in a pink gown, green goblin holding a wooden bow, and gold crown with red gems. Only part of the skeleton turned green, and the hammer's head stayed stone with both. Turbo 20-step, both at their recommended strengths, the first seed. Places in the lists fixed before looking: one eighth down the first test, two eighths down the second, and so on.*
+
+```sh
+hf download ThalisAI/solstice-62m-controlnet all-in-one.safetensors --local-dir controlnet
+
+# one map
+python generate.py --control controlnet/all-in-one.safetensors --control-kind edge --control-image sprite.png \
+    --prompt "snake made of autumn leaves, side view" --output snake.png
+
+# two maps in one pass
+python generate.py --control controlnet/all-in-one.safetensors --control-kind edge --control-image render.png \
+    --control controlnet/all-in-one.safetensors --control-kind rough --control-image render.png \
+    --prompt "small house with cream walls, a red roof and a brown door, three-quarter view" --output house.png
+
+# a sheet, as for the other nets: FILE@KIND
+python research/controlnet/draw_controlnet.py --control controlnet/all-in-one.safetensors@edge --strength 0.6 \
+    --source sprite.png --prompt "snake made of autumn leaves, side view" --out snake-sheet.png
+```
+
+- **It reads** edge, scribble, depth, segmentation, pose, inpaint and rough art. Palette is left out.
+- **Strength, one map:** 0.6 for edge, 0.8 for depth and inpaint, 1.0 for rough art, 1.2 for scribble, segmentation and pose.
+- **Strength, two maps:** one for both, 1.0, or 1.2 if one is a pose.
+
+### How the all-in-one net works
+
+The design follows xinsir's [ControlNet++ (Union) for SDXL](https://github.com/xinsir6/ControlNetPlus): the separate nets' trained copy and links, with two parts in front.
+
+- **Which maps are there:** one on/off number for each kind, through two layers, added to what the time tells every block.
+- **Fusion:** each map's features are averaged over the whole picture into one vector. One transformer layer lets these vectors see each other and the drawing, and gives each map a shift for every channel, the same at all positions. Then the maps are added up, and the copy runs once.
+- **Ours:** every kind has a small reader of its own, because the maps have 3, 4 or 5 channels. The on/off numbers come from the maps themselves, so a kind without a map leaves no trace.
+- **Size:** 17.8M parameters.
+
+**Fusion can't settle a conflict at one spot,** because its shift is the same everywhere. Only the layers after it can.
+
+**Training:** 20,000 steps on Regular at batch 32, where each separate net had 5,000. AdamW at 1e-4 with cosine decay to 0.1×. Every sprite gets a first kind, each kind equally often, and then one map in all (50%), two (35%) or three (15%). Half of the captions are empty, or a tenth with inpaint or rough art. All maps of a row come from the same sprite. We trained it twice and tested the save with the lowest mean held-out loss, which was the last one both times.
+
+**The released file is the second training, chosen by eye** on the sheets of both. The scores don't separate the two.
+
+### Against the separate nets
+
+The same requests, sources, maps, noise and scores as in the tests on this page. Both sides were drawn in the same run. The differences are all-in-one minus separate, with 95% intervals over the subjects. Success is in points.
+
+**Turbo 20-step** decides:
+
+| Map | Score | Separate | Released file | Difference, first training | Difference, released file | |
+|---|---|---:|---:|---:|---:|---|
+| Edge, at 1.0 | map | 0.825 | 0.878 | +0.056 (+0.050 to +0.062) | +0.053 (+0.047 to +0.059) | clearly better, but [only through strength](#strength-explains-the-gains) |
+| | success | 76.8% | 75.8% | -1.9 (-3.7 to -0.2) | -1.0 (-2.6 to +0.7) | no clear difference |
+| Scribble | map | 0.936 | 0.930 | -0.004 (-0.006 to -0.001) | -0.007 (-0.010 to -0.004) | **clearly worse** |
+| | success | 67.7% | 71.5% | +2.5 (-0.4 to +5.7) | +3.8 (+0.7 to +7.4) | no clear difference |
+| Depth | map | 0.893 | 0.894 | 0.000 (-0.003 to +0.004) | +0.001 (-0.004 to +0.006) | no clear difference |
+| | success | 78.8% | 77.9% | -0.6 (-2.0 to +1.0) | -0.9 (-2.3 to +0.4) | no clear difference |
+| Segmentation | map | 0.944 | 0.939 | -0.003 (-0.007 to 0.000) | -0.005 (-0.007 to -0.002) | no clear difference |
+| | success | 78.8% | 78.0% | -0.6 (-1.9 to +0.9) | -0.8 (-2.2 to +0.7) | no clear difference |
+| Inpaint | success | 89.2% | 89.5% | -0.6 (-1.6 to +0.4) | +0.3 (-1.0 to +1.8) | no clear difference |
+| | join, lower is better | 48.4 | 50.0 | -0.14 (-1.02 to +0.76) | +1.65 (+0.83 to +2.49) | no clear difference |
+| Rough art | success | 25.5% | 25.0% | -0.8 (-6.0 to +4.7) | -0.5 (-5.5 to +4.7) | no clear difference |
+| | layout and colours kept | 39.1% | 34.6% | -4.7 (-9.9 to +1.0) | -4.4 (-9.6 to +1.0) | no clear difference |
+| Pose | joints, px, lower is better | 2.20 | 2.05 | -0.13 (-0.38 to +0.15) | -0.16 (-0.36 to +0.06) | no clear difference |
+| | right character | 98.2% | 97.6% | +0.6 (0.0 to +1.8) | -0.6 (-1.8 to 0.0) | no clear difference |
+
+**"Clear" means clear in both trainings.** The released file alone also joins an inpainted part a little less smoothly and follows a segmentation map slightly less closely.
+
+| Two maps, success | Two nets added up | Released file | Difference, first training | Difference, released file | |
+|---|---:|---:|---:|---:|---|
+| Inpaint + pose, new pose | 52.4% | 59.5% | +6.5 (-6.0 to +19.6) | +7.1 (-7.1 to +21.4) | no clear difference |
+| Inpaint + pose, new hat | 59.8% | 55.4% | -3.6 (-9.8 to +2.7) | -4.5 (-10.7 to +0.9) | no clear difference |
+| Edge + rough art | 41.1% | 52.1% | +13.0 (+5.2 to +21.9) | +10.9 (+3.6 to +18.8) | clearly better, but [mostly through strength](#strength-explains-the-gains) |
+| Depth + segmentation | 36.6% | 38.8% | +0.4 (-4.5 to +5.4) | +2.2 (-4.0 to +8.5) | no clear difference |
+| Pose + rough art | 56.0% | 51.8% | +0.6 (-6.0 to +7.1) | -4.2 (-10.7 to +1.2) | no clear difference |
+
+**Regular,** the same requests with 1 seed for the single maps: none of the 12 comparisons is clearly worse in both trainings. Edge success is clearly lower in the first training (-5.4, -9.4 to -1.8) and not in the released one (-2.2, -5.4 to +0.9).
+
+![Ten sprites, two maps for each, and what two separate nets and the all-in-one net drew](all-in-one-two.png)
+
+*"Parts" is segmentation. A third and two thirds down each list, the first seed, chosen before drawing. The ninja raises his arms and the key keeps its outline with both. The all-in-one net gave the second viking an axe in each hand and hid his face, and the last one got a few stray purple pixels beside his raised hand.*
+
+### Strength explains the gains
+
+The all-in-one net's strengths were tuned for each task, and the separate nets kept their usual ones. So after the first results we tuned the separate nets the same way, with every pair of the four strengths.
+
+- **Edge:** the tuning gave the all-in-one net 1.0, against 0.6 for the separate net. At the same strength, the separate net follows the lines slightly more closely: 0.887 against 0.881 and 0.878 at 1.0, and 0.825 against 0.823 and 0.822 at 0.6. 0.6 and 1.0 tied in the tuning, and our tie rule took 1.0. At 1.0 the prompt suffers a little, so **we recommend 0.6.**
+- **Edge + rough art:** against two nets tuned for this pair, the gain is +5.7 (+1.0 to +10.4) in the first training and +3.6 (-1.6 to +9.4) in the released one. On Regular it is gone: -5.2 (-14.1 to +3.6) and -1.0 (-9.4 to +6.8).
+
+### Maps that disagree
+
+Looked at, not scored: one sprite's lines with another's colours, a pose against an outline, and so on. Such pairs never came up in training.
+
+- **Edge wins** over rough art and over pose, as with two nets added up. **Pose** mostly wins over rough art.
+- **Depth against segmentation:** the all-in-one net keeps the depth map's shape, two nets added up keep the segmentation's. The all-in-one net leaves stray pieces of the other map.
+
+So give it two maps that fit together.
+
+### Limits of this test
+
+- **No clear difference isn't the same as equal.** For rough art, for example, a loss of 6 points in success would still fit the result.
+- **The separate nets have a small advantage:** they were the better of two trainings, picked on these tests. The all-in-one net had more training steps than any one of them, but fewer for each map.
+- **Strengths were tuned on the first training** and used for both.
+- **The maps come from our own sprites** and hand-drawn placeholders by one author, an AI assistant. The other [limits of these tests](#limits) apply too.
+- **Not tested:** three maps at once, a blank map, and the all-in-one net beside a separate one.
+
+**The rule,** fixed before training: *clearly worse* if the 95% interval of a score's difference is on the bad side in both trainings. The all-in-one net could replace the separate ones if it were clearly worse in none of the 12 comparisons. It is in one, so it doesn't. It would be *better for two maps* if it were clearly better for at least one pair and clearly worse for none. Edge with rough art meets that, but as shown above, mostly through strength, so we don't count it as better.
+
+### Check and train it
+
+```sh
+# the tables above, with every interval (seconds, on a CPU). Here union-1 is the first training and union-2 the released file
+python research/controlnet/evaluate_union.py table research/controlnet/scores-union/turbo
+python research/controlnet/evaluate_union.py table research/controlnet/scores-union/regular
+python research/controlnet/evaluate_union.py table research/controlnet/scores-union/curve    # edge and scribble at every strength
+
+# train one on your own sprites
+python research/controlnet/train_controlnet.py --kind union --maps depth.npz segmentation.npz pose.npz --data my-sprites \
+    --val-frac 0.05 --steps 20000 --eval-every 1000 --schedule cosine --out runs/union
+```
+
+The scores of the tuning are in [`scores-union/`](scores-union) too. The drawings aren't in the repository. Drawn again with this code, the first 64 drawings of each of the 12 Turbo tasks were identical to the recorded ones of the released file.
+
+**Sources.** Adapted: xinsir's [ControlNetPlus](https://github.com/xinsir6/ControlNetPlus) code and its [controlnet-union-sdxl-1.0](https://huggingface.co/xinsir/controlnet-union-sdxl-1.0) weights' page, for the on/off numbers and the fusion. We read the code and wrote our own. It comes without training code or measurements, so the training shares are ours. It isn't the paper [ControlNet++](https://arxiv.org/abs/2404.07987), which trains one net for each map with another loss. Also read, for other ways to build such a net: InstantX's [FLUX.1-dev Union](https://huggingface.co/InstantX/FLUX.1-dev-Controlnet-Union), which tells the net the kind with a learned token and runs once for each map, and Shakker-Labs' [Union-Pro-2.0](https://huggingface.co/Shakker-Labs/FLUX.1-dev-ControlNet-Union-Pro-2.0), which doesn't tell it at all. We read both in [diffusers](https://github.com/huggingface/diffusers).
+
 ## Train one on your own sprites
 
 Install as for [training](../../docs/train-your-own.md). Your sprites are a folder of 32×32 PNGs with captions, as for a LoRA.
@@ -574,7 +700,7 @@ python research/controlnet/draw_controlnet.py --control runs/edge/control.safete
 - [`maps.py`](maps.py): the kinds of map.
 - [`estimate.py`](estimate.py): makes depth, segmentation and pose maps.
 - [`train_controlnet.py`](train_controlnet.py), [`draw_controlnet.py`](draw_controlnet.py): the two commands.
-- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape. [`evaluate_views.py`](evaluate_views.py) and [`view_judge.py`](view_judge.py): the test for another view. [`evaluate_gamedev.py`](evaluate_gamedev.py) and [`placeholders.py`](placeholders.py): the test for rough art. [`evaluate_multi.py`](evaluate_multi.py): the test for two nets.
+- [`evaluate_controlnet.py`](evaluate_controlnet.py): the test, its scores and the tables. [`evaluate_inputs.py`](evaluate_inputs.py): the test for nets that read something else than a shape. [`evaluate_views.py`](evaluate_views.py) and [`view_judge.py`](view_judge.py): the test for another view. [`evaluate_gamedev.py`](evaluate_gamedev.py) and [`placeholders.py`](placeholders.py): the test for rough art. [`evaluate_multi.py`](evaluate_multi.py): the test for two nets. [`evaluate_union.py`](evaluate_union.py): the test for the all-in-one net.
 - [`combine.py`](combine.py): other ways to combine two nets than adding them up.
 
 [`solstice_control.py`](../../solstice_control.py) in the main folder is the part that `generate.py` needs.
@@ -585,6 +711,7 @@ Test: `python -m pytest research/controlnet`
 
 - **Adapted:** Zhang, Rao and Agrawala, [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543): the frozen model, the trainable copy, the zero convolutions and the empty captions. They copy the middle block too, and work on a latent U-Net.
 - **Two nets at once:** the sum is section 3.4 of the same paper. Nair, Valanarasu and Patel, [MaxFusion](https://arxiv.org/abs/2404.09977): the rule for merging two nets, of which we use the last step only.
+- **One net for several maps:** xinsir's [ControlNetPlus](https://github.com/xinsir6/ControlNetPlus), and others, [listed with that test](#check-and-train-it).
 - **Used for the maps:** Depth Anything V2 Small, SAM 2.1 small and ViTPose++ large, all with Apache-2.0 on their model cards.
 - **Compared with:** Meng and others, [SDEdit](https://arxiv.org/abs/2108.01073), in [our version](../sdedit/README.md), alone and with our [Doodle LoRA](https://huggingface.co/ThalisAI/solstice-doodle-lora). Lugmayr and others, [RePaint](https://arxiv.org/abs/2201.09865), in [our version](../diffedit/README.md): the free method for inpaint.
 - **Related, not compared:**

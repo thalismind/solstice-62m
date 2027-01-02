@@ -164,21 +164,43 @@ python generate.py --control controlnet/edge.safetensors --control-image render.
 - Name only what this view shows.
 - Only one of the nets can be an inpaint net.
 
+**All of them in one file:** `all-in-one.safetensors` reads every kind but palette. Use it if you want one download of 71 MB, or often give two maps: it reads both in one pass. Say which kind each map is:
+
+```sh
+# one map
+python generate.py --control controlnet/all-in-one.safetensors --control-kind edge --control-image knight.png \
+  --prompt "knight made of blue ice, front view" --output ice.png
+
+# two maps, read together
+python generate.py --control controlnet/all-in-one.safetensors --control-kind edge --control-image render.png \
+  --control controlnet/all-in-one.safetensors --control-kind rough --control-image render.png \
+  --prompt "small house with cream walls, a red roof and a brown door, three-quarter view" --output house.png
+```
+
+- **It is about level with the separate nets, not better.** It follows a scribble or a segmentation map slightly less closely.
+- **Strength:** two maps share one, so give `--control-strength` once. Default for one map: 0.6 for edge, 0.8 for inpaint and depth, 1.0 for rough, 1.2 for scribble, segmentation and pose. For two maps: 1.0, or 1.2 if one is a pose.
+- **Give two maps that fit together.** If they disagree, stray pieces can be left in the sprite.
+- Three maps work too, but we didn't test that.
+
+**From a finished map:** use `--control-map pose.png` instead of `--control-image`. It works with every net. The map is a 32×32 PNG in the net's own colours, which are the same as in our [ComfyUI nodes](https://github.com/thalismind/comfyui-pixel-art-nodes/blob/main/docs/nodes.md#controlnet).
+
 | Option | What it does |
 |---|---|
 | `--control` | the ControlNet file. Its kind is read from the file. Can be given more than once |
+| `--control-kind` | all-in-one net only: which kind of map this is |
 | `--control-image` | your sprite: a 32×32 PNG with a transparent background. The map is made from it. For rough, your placeholder, without an outline |
+| `--control-map` | a finished map instead of `--control-image` |
 | `--control-lines` | edge and scribble only: the picture is a line drawing, dark lines on white or transparent. What the lines close off is filled first. **Without it, lines on a transparent background give hollow sprites, and no error** |
 | `--control-mask` or `--control-box` | inpaint only: the area to redraw, as a 32×32 picture (white is redrawn) or as a box: left, top, right and bottom in pixels |
 | `--control-colours` | palette only: 4 to 16 colours, a preset name or `"#rrggbb,#rrggbb,..."`. Or give `--control-image` to take a sprite's main colours |
-| `--control-strength` | default: 0.6 for inpaint, edge and depth, 1.2 for segmentation, scribble, palette and rough, 1.0 for pose |
+| `--control-strength` | default: 0.6 for inpaint, edge and depth, 1.2 for segmentation, scribble, palette and rough, 1.0 for pose. The all-in-one net has [its own](#controlnet) |
 | `--control-start` and `--control-end` | the part of the drawing in which the net works, from 0 (the first step) to 1 (the last). Default: all of it |
 
 - **For exact colours,** use [`--palette`](#palette-lock), not the palette net. It works together with the other nets; with inpaint it only changes the area.
 - **Rough takes its colours mostly from the prompt.** Without them it keeps the layout but often picks other colours. To keep the placeholder's own colours more closely, use [`--init-image`](#picture-and-doodle-to-sprite), which looks less finished.
 - **Depth, segmentation and pose** download a small extra model that makes the map. Pose also needs `scipy`.
 - **Works with** `--batch`, `--prompts-file`, `--lora`, and Regular as well as Turbo. It needs a `.safetensors` model of 1.0 and the torch engine, without `--compile`, `--cuda-graph`, BNS or fitted schedules.
-- **In Python:** `generate(prompt, control=solstice_control.make_control("inpaint.safetensors", image="knight.png", box=(0, 0, 32, 13)))`. For several nets, give a list.
+- **In Python:** `generate(prompt, control=solstice_control.make_control("inpaint.safetensors", image="knight.png", box=(0, 0, 32, 13)))`. For several nets, give a list. `make_control` also takes `kind="edge"` for the all-in-one net, and `map="pose.png"` for a finished map.
 
 How the nets work and how they were tested: [the ControlNet research page](https://github.com/thalismind/solstice-62m/tree/main/research/controlnet).
 

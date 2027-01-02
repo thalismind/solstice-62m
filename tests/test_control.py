@@ -243,3 +243,124 @@ def test_several_nets_on_the_command_line(toy, monkeypatch, capsys):
         with pytest.raises(SystemExit):
             command(*wrong)
         assert says in capsys.readouterr().err
+
+
+@pytest.fixture
+def union(toy):
+    """The all-in-one net with random weights."""
+    from safetensors.torch import save_file
+    torch.manual_seed(1)
+    channels = {k: {"inpaint": 5, "rough": 4}.get(k, 3) for k in ("edge", "scribble", "depth", "segmentation", "pose", "inpaint", "rough")}
+    branch = S.UnionBranch(toy_model(), channels)
+    path = toy.folder / "all-in-one.safetensors"
+    save_file({k: v.contiguous() for k, v in branch.state_dict().items()}, str(path),
+              metadata={"format_version": S.UNION_FORMAT, "kind": "union", "kinds": ",".join(channels)})
+    return path
+
+
+def test_all_in_one(toy, union, monkeypatch):
+    monkeypatch.setattr(S, "ESTIMATORS", {k: lambda source, device: (lambda rgba: torch.ones(1, 3, 32, 32)) for k in S.MODELS})
+    plain, seen = draw(), set()
+    make = lambda kind, **more: S.make_control(union, toy.sprite, kind=kind, **({"box": (0, 0, 32, 12)} if kind == "inpaint" else {}), **more)  # noqa: E731
+    assert set(S.UNION_STRENGTH) == set(S.STRENGTH) - {"palette"}
+    for kind, strength in S.UNION_STRENGTH.items():
+        assert S.settle([make(kind)])[0].strength == strength
+        got = draw(control=make(kind))
+        seen.add(got.tobytes())
+        assert (got == draw(control=make(kind, strength=strength))).all() and (got != plain).any()
+    assert len(seen) == len(S.UNION_STRENGTH)
+    edge, rough, pose = make("edge"), make("rough"), make("pose")
+    both = draw(control=[edge, rough])
+    assert (both == draw(control=[rough, edge])).all() and (both == draw(control=[make("edge", strength=1.0), rough])).all()
+    assert all((both != draw(control=one)).any() for one in (edge, rough))
+    assert [s.strength for s in S.settle([edge, pose])] == [1.2, 1.2]
+    assert (draw(control=[edge, make("rough", start=0.9999)]) == draw(control=make("edge", strength=1.0))).all()   # not there yet: absent
+    assert (draw(control=[edge, make("rough", end=0.5)]) != both).any()
+    kept = draw(control=[make("inpaint"), pose])
+    assert (kept[12:] == toy.pixels[12:]).all() and (kept[:12] != toy.pixels[:12]).any()
+    mixed = draw(control=[edge, S.make_control(toy("palette"), toy.sprite)])   # beside a net of its own
+    assert (mixed != draw(control=edge)).any()
+    for given, says in (([make("edge", strength=0.5), make("rough", strength=1.0)], "share one strength"), ([edge, edge], "given twice")):
+        with pytest.raises(ValueError, match=says):
+            draw(control=given)
+    for path, kind, says in ((union, None, "say which one"), (union, "palette", "doesn't read palette"), (toy("edge"), "depth", "reads edge maps, not depth")):
+        with pytest.raises(ValueError, match=says):
+            S.make_control(path, toy.sprite, kind=kind)
+
+
+def test_all_in_one_runs_once(toy, union, monkeypatch):
+    calls, forward = [], S.UnionBranch.forward
+    monkeypatch.setattr(S.UnionBranch, "forward", lambda self, control, *a, **k: (calls.append(tuple(control)), forward(self, control, *a, **k))[1])
+    draw(control=[S.make_control(union, toy.sprite, kind=k) for k in ("edge", "rough")])
+    assert calls == [("edge", "rough")] * 3
+
+
+def test_ready_made_maps(toy, union):
+    """A map saved as a PNG draws what the sprite it was made from draws; anything else is refused."""
+    given = {"edge": {}, "scribble": {}, "rough": {}, "inpaint": {"box": (0, 0, 32, 12)}, "palette": {}}
+    files = {}
+    for kind, more in given.items():
+        spec = S.make_control(toy(kind), toy.sprite, **more)
+        made = S.make_map(spec)
+        if kind == "inpaint":   # magenta at half opacity marks the area
+            made = made[:, :4] + made[:, 4:] * torch.tensor([1, 0, 1, 0.5]).view(1, 4, 1, 1)
+        elif kind == "palette":
+            made = torch.zeros(1, 4, 32, 32)
+            for n, colour in enumerate((*spec.colours.unique(dim=0), torch.tensor([0.2, 0.4, 0.6]))):
+                made[0, :3, n], made[0, 3, n] = colour[:, None], 1
+        pixels = (made[0].permute(1, 2, 0) * 255).round().to(torch.uint8).numpy()
+        files[kind] = toy.folder / f"map-{kind}.png"
+        Image.fromarray(pixels).save(files[kind])
+        ready = S.make_control(toy(kind), map=files[kind])
+        if kind == "palette":
+            assert len(ready.colours) == 4 and S.make_map(ready).shape == (1, 125, 32, 32)
+            continue
+        assert torch.allclose(S.make_map(ready), S.make_map(spec), atol=1e-6)
+        assert (np.abs(draw(control=ready).astype(int) - draw(control=spec)) <= 1).all(), kind
+        ours = S.make_control(union, map=files[kind], kind=kind)
+        assert (np.abs(draw(control=ours).astype(int) - draw(control=S.make_control(union, toy.sprite, kind=kind, **more))) <= 1).all(), kind
+    for kind in given:
+        for other, file in files.items():
+            if other != kind and (kind, other) != ("rough", "palette"):   # flat colours are a placeholder too
+                with pytest.raises(ValueError, match=f"isn't an? {kind} map"):
+                    S.make_control(toy(kind), map=file)
+    Image.new("RGB", (64, 64)).save(toy.folder / "large.png")
+    with pytest.raises(ValueError, match="must be 32x32, not 64x64"):
+        S.make_control(toy("depth"), map=toy.folder / "large.png")
+    for kind in ("depth", "segmentation", "pose"):
+        with pytest.raises(ValueError, match=f"isn't a {kind} map"):
+            S.make_control(toy(kind), map=toy.sprite)
+    with pytest.raises(ValueError, match="goes alone"):
+        S.make_control(toy("edge"), toy.sprite, map=files["edge"])
+
+
+def test_depth_segmentation_and_pose_maps(toy):
+    depth = torch.zeros(1, 3, 32, 32)
+    depth[:, 1, 6:26, 8:24], depth[:, 0, 6:26, 8:24] = 1, torch.linspace(0.1, 1, 16)
+    regions = torch.zeros(1, 32, 32)
+    regions[:, 6:16, 8:24], regions[:, 16:26, 8:24] = 1, 2
+    joints = torch.ones(1, 15, 3)
+    joints[0, :, 0], joints[0, :, 1], joints[0, 5, 2] = torch.linspace(4, 28, 15), torch.tensor([5.0, 20.0] * 7 + [9.0]), 0.5
+    for kind, made in (("depth", depth), ("segmentation", S.region_colours(regions)), ("pose", S.draw_pose(joints))):
+        file = toy.folder / f"{kind}.png"
+        Image.fromarray((made[0].permute(1, 2, 0) * 255).to(torch.uint8).numpy()).save(file)   # cut, not rounded
+        assert torch.allclose(S.make_map(S.make_control(toy(kind), map=file)), made, atol=1.01 / 255)
+
+
+def test_all_in_one_and_maps_on_the_command_line(toy, union, monkeypatch, capsys):
+    monkeypatch.setattr(G.solstice_hub, "checkpoint", lambda name=None: Path("toy.safetensors"))
+    out, sprite, ready = toy.folder / "out.png", str(toy.sprite), toy.folder / "edge-map.png"
+    made = S.make_map(S.make_control(toy("edge"), toy.sprite))[0].permute(1, 2, 0)
+    Image.fromarray((made * 255).to(torch.uint8).numpy()).save(ready)
+
+    def command(*given):
+        monkeypatch.setattr(sys, "argv", ["generate.py", "--prompt", "a red box", "--output", str(out), "--device", "cpu", *map(str, given)])
+        G.main()
+        return np.asarray(Image.open(out)), Image.open(out).text["parameters"]
+    got, text = command("--control", union, "--control-kind", "edge", "--control-map", ready,
+                        "--control", union, "--control-kind", "rough", "--control-image", sprite)
+    want = [S.make_control(union, map=ready, kind="edge"), S.make_control(union, toy.sprite, kind="rough")]
+    assert (got == draw(control=want)).all() and "ControlNet: all-in-one edge 1 + all-in-one rough 1" in text
+    with pytest.raises(SystemExit):
+        command("--control", union, "--control-image", sprite)
+    assert "--control-kind" in capsys.readouterr().err

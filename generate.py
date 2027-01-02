@@ -1239,7 +1239,8 @@ def control_from_args(args):
         else:
             options[max(n, 0)][name] = value
     import solstice_control
-    return [solstice_control.make_control(net, **{k.removeprefix("control_"): v for k, v in more.items()}) for net, more in zip(nets, options)]
+    return solstice_control.settle([solstice_control.make_control(net, **{k.removeprefix("control_"): v for k, v in more.items()})
+                                    for net, more in zip(nets, options)])
 
 
 def file_sha256(path, cache=HASH_CACHE):
@@ -1418,7 +1419,7 @@ def cli_parameters(args, settings, prompt, seed, extra=()):
         extra.append(("Palette", f"{args.palette} ({args.palette_mode})"))
     if getattr(args, "control_spec", None):
         extra.append(("ControlNet", " + ".join(
-            f"{c.kind} {c.strength:g}" + (f" ({c.start:g} to {c.end:g})" if (c.start, c.end) != (0, 1) else "") for c in args.control_spec)))
+            f"{'all-in-one ' if c.union else ''}{c.kind} {c.strength:g}" + (f" ({c.start:g} to {c.end:g})" if (c.start, c.end) != (0, 1) else "") for c in args.control_spec)))
     head = getattr(args, "head", None)
     if head:
         extra.append(("Head", head if head in args.head_names else Path(head).stem))
@@ -1492,10 +1493,15 @@ def main():
     parser.add_argument("--control", type=Path, action=ControlOption,
                         help="a ControlNet file from https://huggingface.co/ThalisAI/solstice-62m-controlnet: inpaint, edge, "
                              "depth, segmentation, scribble, pose, palette or rough (see solstice_control.py). Give it again for a second "
-                             "net, each followed by its own options: they add up")
+                             "net, each followed by its own options: they add up. all-in-one reads all of these but palette; "
+                             "give it again for a second map, and it reads both in one pass")
+    parser.add_argument("--control-kind", action=ControlOption,
+                        help="all-in-one: which kind of map this is: edge, scribble, depth, segmentation, pose, inpaint or rough")
     parser.add_argument("--control-image", type=Path, action=ControlOption,
                         help="the 32x32 sprite, with a transparent background, that the net follows or repaints; for a "
                              "rough net, your placeholder in flat colours; for a palette net, a sprite to take the colours from")
+    parser.add_argument("--control-map", type=Path, action=ControlOption,
+                        help="a finished map instead of --control-image: a 32x32 PNG in the layout the net reads")
     parser.add_argument("--control-lines", nargs=0, action=ControlOption,
                         help="edge and scribble: the control image is a line drawing, dark lines on white or transparent; "
                              "what they close off is filled before the map is made")
@@ -1506,7 +1512,8 @@ def main():
     parser.add_argument("--control-colours", action=ControlOption, help="palette: 4 to 16 colours, a preset or \"#rrggbb,#rrggbb,...\"")
     parser.add_argument("--control-strength", type=float, action=ControlOption,
                         help="default: the one recommended for the kind of net (0.6 for inpaint, edge and depth, 1.2 for "
-                             "segmentation, scribble, palette and rough, 1.0 for pose)")
+                             "segmentation, scribble, palette and rough, 1.0 for pose). All-in-one: 0.6 for edge, 0.8 for inpaint and "
+                             "depth, 1.0 for rough, 1.2 for the others; one strength for two maps, 1.0, or 1.2 with a pose")
     parser.add_argument("--control-start", type=float, action=ControlOption,
                         help="the net joins in after this part of the drawing, 0 to 1 (default 0: from the start)")
     parser.add_argument("--control-end", type=float, action=ControlOption,

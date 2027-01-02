@@ -110,6 +110,7 @@ python generate.py --control controlnet/edge.safetensors --control-image images/
 |---|---|
 | Edge net | `--control-strength 0.6`, the default. Follows your lines closely |
 | Scribble net, for a loose sketch | `controlnet/scribble.safetensors` at 1.2, its default. Changes more |
+| All-in-one net, for lines and colours together | `controlnet/all-in-one.safetensors` with [two maps](usage.md#controlnet): your outline as `edge`, a flat placeholder as `rough` |
 | Isometric LoRA with the net | 0.5 keeps the contrast of stone. 1.0 is flatter on stone |
 | Model | Turbo 20-step with Prism 60M. Regular works with the same settings |
 

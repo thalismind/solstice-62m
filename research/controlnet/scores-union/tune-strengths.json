@@ -1,0 +1,14 @@
+{
+ "edge": 1.0,
+ "scribble": 1.2,
+ "depth": 0.8,
+ "segmentation": 1.2,
+ "inpaint": 0.8,
+ "rough": 1.0,
+ "pose": 1.2,
+ "new-pose": 1.2,
+ "new-hat": 1.0,
+ "line-art": 1.0,
+ "depth-parts": 1.0,
+ "posed-rough": 1.2
+}
